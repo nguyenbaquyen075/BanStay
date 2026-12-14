@@ -1,0 +1,585 @@
+[
+  {
+    "id": 1,
+    "slug": "nha-ven-song-lo",
+    "name": "Nhà Ven Sông Lô",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Nhà sàn có hiên rộng để ngồi uống trà và ngắm bản vào buổi sáng.",
+    "price": 450000,
+    "rating": 4.7,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 2,
+    "slug": "hien-nha-thon-tha",
+    "name": "Hiên Nhà Thôn Tha",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Nhà nhỏ trong bản, có sân chung và góc nghỉ sau một ngày đi đường.",
+    "price": 600000,
+    "rating": 4.8,
+    "maxGuests": 6,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-2.jpg"
+  },
+  {
+    "id": 3,
+    "slug": "bep-am-ha-thanh",
+    "name": "Bếp Ấm Hạ Thành",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Gian nhà ấm cúng với bếp chung, thuận tiện cho nhóm bạn và gia đình.",
+    "price": 750000,
+    "rating": 4.9,
+    "maxGuests": 8,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-3.jpg"
+  },
+  {
+    "id": 4,
+    "slug": "nha-san-ban-tuy",
+    "name": "Nhà Sàn Bản Tùy",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Nhà gỗ nép bên sườn đồi, có chỗ ngồi ngoài trời nhìn ra thung lũng.",
+    "price": 400000,
+    "rating": 4.4,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 5,
+    "slug": "vuon-che-phuong-thien",
+    "name": "Vườn Chè Phương Thiện",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Sân nhà nhìn ra vườn, thích hợp để nghỉ chân giữa hai chặng đường.",
+    "price": 550000,
+    "rating": 4.5,
+    "maxGuests": 6,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-2.jpg"
+  },
+  {
+    "id": 6,
+    "slug": "nha-ben-suoi-tien",
+    "name": "Nhà Bên Suối Tiên",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Nhà trong bản yên tĩnh, chủ nhà có thể gợi ý các lối đi bộ gần đó.",
+    "price": 700000,
+    "rating": 4.6,
+    "maxGuests": 8,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-3.jpg"
+  },
+  {
+    "id": 7,
+    "slug": "goc-pho-ha-giang",
+    "name": "Góc Phố Hà Giang",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Nhà sàn có hiên rộng để ngồi uống trà và ngắm bản vào buổi sáng.",
+    "price": 350000,
+    "rating": 4.7,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 8,
+    "slug": "nha-go-phuong-do",
+    "name": "Nhà Gỗ Phương Độ",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Nhà nhỏ trong bản, có sân chung và góc nghỉ sau một ngày đi đường.",
+    "price": 500000,
+    "rating": 4.8,
+    "maxGuests": 6,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-2.jpg"
+  },
+  {
+    "id": 9,
+    "slug": "ban-nho-cao-banh",
+    "name": "Bản Nhỏ Cao Bành",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Gian nhà ấm cúng với bếp chung, thuận tiện cho nhóm bạn và gia đình.",
+    "price": 650000,
+    "rating": 4.9,
+    "maxGuests": 8,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-3.jpg"
+  },
+  {
+    "id": 10,
+    "slug": "hien-co-lang-mtp",
+    "name": "Hiên Cọ Làng MTP",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Nhà gỗ nép bên sườn đồi, có chỗ ngồi ngoài trời nhìn ra thung lũng.",
+    "price": 800000,
+    "rating": 4.4,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 11,
+    "slug": "vuon-man-na-thac",
+    "name": "Vườn Mận Nà Thác",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Sân nhà nhìn ra vườn, thích hợp để nghỉ chân giữa hai chặng đường.",
+    "price": 450000,
+    "rating": 4.5,
+    "maxGuests": 6,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-2.jpg"
+  },
+  {
+    "id": 12,
+    "slug": "nha-doi-khuoi-my",
+    "name": "Nhà Đồi Khuổi My",
+    "stopId": "tp-ha-giang",
+    "province": "Hà Giang",
+    "description": "Nhà trong bản yên tĩnh, chủ nhà có thể gợi ý các lối đi bộ gần đó.",
+    "price": 600000,
+    "rating": 4.6,
+    "maxGuests": 8,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-3.jpg"
+  },
+  {
+    "id": 13,
+    "slug": "nha-vai-lanh-lung-tam",
+    "name": "Nhà Vải Lanh Lùng Tám",
+    "stopId": "quan-ba",
+    "province": "Hà Giang",
+    "description": "Nhà nhỏ trong bản, có sân chung và góc nghỉ sau một ngày đi đường.",
+    "price": 550000,
+    "rating": 4.4,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 14,
+    "slug": "hien-da-nam-dam",
+    "name": "Hiên Đá Nặm Đăm",
+    "stopId": "quan-ba",
+    "province": "Hà Giang",
+    "description": "Gian nhà ấm cúng với bếp chung, thuận tiện cho nhóm bạn và gia đình.",
+    "price": 700000,
+    "rating": 4.5,
+    "maxGuests": 6,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-2.jpg"
+  },
+  {
+    "id": 15,
+    "slug": "nha-go-tam-son",
+    "name": "Nhà Gỗ Tam Sơn",
+    "stopId": "quan-ba",
+    "province": "Hà Giang",
+    "description": "Nhà gỗ nép bên sườn đồi, có chỗ ngồi ngoài trời nhìn ra thung lũng.",
+    "price": 350000,
+    "rating": 4.6,
+    "maxGuests": 8,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-3.jpg"
+  },
+  {
+    "id": 16,
+    "slug": "may-qua-cong-troi",
+    "name": "Mây Qua Cổng Trời",
+    "stopId": "quan-ba",
+    "province": "Hà Giang",
+    "description": "Sân nhà nhìn ra vườn, thích hợp để nghỉ chân giữa hai chặng đường.",
+    "price": 500000,
+    "rating": 4.7,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 17,
+    "slug": "bep-lua-can-ty",
+    "name": "Bếp Lửa Cán Tỷ",
+    "stopId": "quan-ba",
+    "province": "Hà Giang",
+    "description": "Nhà trong bản yên tĩnh, chủ nhà có thể gợi ý các lối đi bộ gần đó.",
+    "price": 650000,
+    "rating": 4.8,
+    "maxGuests": 6,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-2.jpg"
+  },
+  {
+    "id": 18,
+    "slug": "nha-ben-nui-doi",
+    "name": "Nhà Bên Núi Đôi",
+    "stopId": "quan-ba",
+    "province": "Hà Giang",
+    "description": "Nhà sàn có hiên rộng để ngồi uống trà và ngắm bản vào buổi sáng.",
+    "price": 800000,
+    "rating": 4.9,
+    "maxGuests": 8,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-3.jpg"
+  },
+  {
+    "id": 19,
+    "slug": "nha-ben-doi-thong",
+    "name": "Nhà Bên Đồi Thông",
+    "stopId": "yen-minh",
+    "province": "Hà Giang",
+    "description": "Gian nhà ấm cúng với bếp chung, thuận tiện cho nhóm bạn và gia đình.",
+    "price": 650000,
+    "rating": 4.7,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 20,
+    "slug": "hien-nang-lao-va-chai",
+    "name": "Hiên Nắng Lao Và Chải",
+    "stopId": "yen-minh",
+    "province": "Hà Giang",
+    "description": "Nhà gỗ nép bên sườn đồi, có chỗ ngồi ngoài trời nhìn ra thung lũng.",
+    "price": 800000,
+    "rating": 4.8,
+    "maxGuests": 6,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-2.jpg"
+  },
+  {
+    "id": 21,
+    "slug": "nha-san-du-gia",
+    "name": "Nhà Sàn Du Già",
+    "stopId": "yen-minh",
+    "province": "Hà Giang",
+    "description": "Sân nhà nhìn ra vườn, thích hợp để nghỉ chân giữa hai chặng đường.",
+    "price": 450000,
+    "rating": 4.9,
+    "maxGuests": 8,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-3.jpg"
+  },
+  {
+    "id": 22,
+    "slug": "bep-am-duong-thuong",
+    "name": "Bếp Ấm Đường Thượng",
+    "stopId": "yen-minh",
+    "province": "Hà Giang",
+    "description": "Nhà trong bản yên tĩnh, chủ nhà có thể gợi ý các lối đi bộ gần đó.",
+    "price": 600000,
+    "rating": 4.4,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 23,
+    "slug": "nha-da-mau-due",
+    "name": "Nhà Đá Mậu Duệ",
+    "stopId": "yen-minh",
+    "province": "Hà Giang",
+    "description": "Nhà sàn có hiên rộng để ngồi uống trà và ngắm bản vào buổi sáng.",
+    "price": 750000,
+    "rating": 4.5,
+    "maxGuests": 6,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-2.jpg"
+  },
+  {
+    "id": 24,
+    "slug": "vuon-ngo-na-khe",
+    "name": "Vườn Ngô Na Khê",
+    "stopId": "yen-minh",
+    "province": "Hà Giang",
+    "description": "Nhà nhỏ trong bản, có sân chung và góc nghỉ sau một ngày đi đường.",
+    "price": 400000,
+    "rating": 4.6,
+    "maxGuests": 8,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-3.jpg"
+  },
+  {
+    "id": 25,
+    "slug": "nha-go-bach-dich",
+    "name": "Nhà Gỗ Bạch Đích",
+    "stopId": "yen-minh",
+    "province": "Hà Giang",
+    "description": "Gian nhà ấm cúng với bếp chung, thuận tiện cho nhóm bạn và gia đình.",
+    "price": 550000,
+    "rating": 4.7,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 26,
+    "slug": "nha-may-dong-van",
+    "name": "Nhà Mây Đồng Văn",
+    "stopId": "dong-van",
+    "province": "Hà Giang",
+    "description": "Nhà trình tường, không gian ấm cúng, nhìn ra núi đá và thung\nlũng Đồng Văn, phù hợp để nhóm, gia đình.",
+    "price": 450000,
+    "rating": 4.4,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 27,
+    "slug": "tuong-trinh-sung-la",
+    "name": "Tường Trình Sủng Là",
+    "stopId": "dong-van",
+    "province": "Hà Giang",
+    "description": "Nhà gỗ truyền thống của người Mông tại Sủng Là, gần\nlàng văn hóa, không gian yên bình, đậm bản sắc.",
+    "price": 520000,
+    "rating": 4.5,
+    "maxGuests": 6,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-2.jpg"
+  },
+  {
+    "id": 28,
+    "slug": "nha-go-pho-cao",
+    "name": "Nhà Gỗ Phó Cáo",
+    "stopId": "dong-van",
+    "province": "Hà Giang",
+    "description": "Nhà gỗ trong bản Phó Cáo, gần chợ, thuận tiện khám\nphá các điểm du lịch lận cận.",
+    "price": 420000,
+    "rating": 4.6,
+    "maxGuests": 8,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-3.jpg"
+  },
+  {
+    "id": 29,
+    "slug": "nha-may-pa-vi",
+    "name": "Nhà Mây Pả Vi",
+    "stopId": "meo-vac",
+    "province": "Hà Giang",
+    "description": "Sân nhà nhìn ra vườn, thích hợp để nghỉ chân giữa hai chặng đường.",
+    "price": 350000,
+    "rating": 4.7,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-2.jpg"
+  },
+  {
+    "id": 30,
+    "slug": "bep-da-khau-vai",
+    "name": "Bếp Đá Khâu Vai",
+    "stopId": "meo-vac",
+    "province": "Hà Giang",
+    "description": "Nhà trong bản yên tĩnh, chủ nhà có thể gợi ý các lối đi bộ gần đó.",
+    "price": 500000,
+    "rating": 4.8,
+    "maxGuests": 6,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-3.jpg"
+  },
+  {
+    "id": 31,
+    "slug": "hien-nui-ma-pi-leng",
+    "name": "Hiên Núi Mã Pì Lèng",
+    "stopId": "meo-vac",
+    "province": "Hà Giang",
+    "description": "Nhà sàn có hiên rộng để ngồi uống trà và ngắm bản vào buổi sáng.",
+    "price": 650000,
+    "rating": 4.9,
+    "maxGuests": 8,
+    "roomsLeft": "Còn 1 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng"
+    ],
+    "image": "/images/design/home-1.jpg"
+  },
+  {
+    "id": 32,
+    "slug": "nha-ben-song-nho-que",
+    "name": "Nhà Bên Sông Nho Quế",
+    "stopId": "meo-vac",
+    "province": "Hà Giang",
+    "description": "Nhà nhỏ trong bản, có sân chung và góc nghỉ sau một ngày đi đường.",
+    "price": 800000,
+    "rating": 4.4,
+    "maxGuests": 4,
+    "roomsLeft": "Còn 2 phòng gia đình",
+    "amenities": [
+      "Wi-Fi",
+      "Bữa sáng",
+      "Nước nóng",
+      "Chỗ đỗ xe"
+    ],
+    "image": "/images/design/home-2.jpg"
+  }
+]

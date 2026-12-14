@@ -1,0 +1,54 @@
+import { Link } from 'react-router-dom';
+import Icon from './Icon';
+export default function Header({ open }) {
+  return (
+    <header className="top">
+      <div className="top-inner">
+        <Link className="brand" to="/">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 65 40"
+            width="64"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+          >
+            <path d="m2 35 15-18 3 4L34 4l12 17 5-5 12 19c-17-5-43-4-61 0Z" />
+            <path d="m19 27 15-19 5 9-4-2m3 12 10-7 6 7" />
+          </svg>
+          <span>
+            HaGiang Stay<small>Đặt homestay Hà Giang</small>
+          </span>
+        </Link>
+        <nav aria-label="Điều hướng chính">
+          <Link to="/">Trang chủ</Link>
+          <Link className="active" to="/#ket-qua">
+            Homestay
+          </Link>
+          {['Điểm đến', 'Trải nghiệm', 'Ưu đãi'].map((n) => (
+            <button key={n} onClick={() => open(n)}>
+              {n}
+            </button>
+          ))}
+        </nav>
+        <div className="actions">
+          {[
+            ['heart', 'Yêu thích'],
+            ['headset', 'Hỗ trợ 24/7'],
+            ['user', 'Đăng nhập'],
+          ].map(([icon, n]) => (
+            <button
+              aria-label={n}
+              key={n}
+              className={icon === 'user' ? 'green' : ''}
+              onClick={() => open(n)}
+            >
+              <Icon name={icon} />
+              <span>{n}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </header>
+  );
+}

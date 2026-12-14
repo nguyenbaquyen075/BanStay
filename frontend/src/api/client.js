@@ -1,0 +1,27 @@
+import axios from 'axios';
+
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
+
+function checkHome(home) {
+  if (!home?.areaId || !Array.isArray(home.gallery)) {
+    throw new Error('Dữ liệu homestay cần được cập nhật.');
+  }
+  return home;
+}
+
+export const homestayApi = {
+  list: (params, signal) =>
+    api.get('/homestays', { params, signal }).then(({ data }) => {
+      data.data.forEach(checkHome);
+      return data;
+    }),
+  detail: (slug, signal) =>
+    api
+      .get(`/homestays/${encodeURIComponent(slug)}`, { signal })
+      .then((r) => checkHome(r.data.data)),
+  areas: (signal) => api.get('/areas', { signal }).then((r) => r.data.data),
+};
+
+export const formatNumber = (number) =>
+  new Intl.NumberFormat('vi-VN').format(number);
+export const formatPrice = (number) => `${formatNumber(number)} VNĐ`;

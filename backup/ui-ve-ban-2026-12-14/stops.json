@@ -1,0 +1,42 @@
+[
+  {
+    "id": "tp-ha-giang",
+    "slug": "tp-ha-giang",
+    "name": "TP Hà Giang",
+    "distanceKm": 0,
+    "altitudeM": 500,
+    "order": 1
+  },
+  {
+    "id": "quan-ba",
+    "slug": "quan-ba",
+    "name": "Quản Bạ",
+    "distanceKm": 45,
+    "altitudeM": 1000,
+    "order": 2
+  },
+  {
+    "id": "yen-minh",
+    "slug": "yen-minh",
+    "name": "Yên Minh",
+    "distanceKm": 100,
+    "altitudeM": 600,
+    "order": 3
+  },
+  {
+    "id": "dong-van",
+    "slug": "dong-van",
+    "name": "Đồng Văn",
+    "distanceKm": 145,
+    "altitudeM": 1000,
+    "order": 4
+  },
+  {
+    "id": "meo-vac",
+    "slug": "meo-vac",
+    "name": "Mèo Vạc",
+    "distanceKm": 165,
+    "altitudeM": 1100,
+    "order": 5
+  }
+]
