@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Dialog from './components/Dialog';
+import Footer from './components/Footer';
+import HomestayList from './pages/HomestayList';
 import Home from './pages/Home';
 import HomestayDetail from './pages/HomestayDetail';
 import NotFound from './pages/NotFound';
@@ -12,6 +14,15 @@ import ExperienceList from './pages/ExperienceList';
 import ExperienceDetail from './pages/ExperienceDetail';
 import OfferList from './pages/OfferList';
 import OfferDetail from './pages/OfferDetail';
+
+const pageTitles = {
+  '/': 'HaGiang Stay – Homestay, điểm đến và trải nghiệm Hà Giang',
+  '/homestay': 'Homestay Hà Giang · HaGiang Stay',
+  '/diem-den': 'Điểm đến Hà Giang · HaGiang Stay',
+  '/trai-nghiem': 'Trải nghiệm & tour Hà Giang · HaGiang Stay',
+  '/uu-dai': 'Ưu đãi · HaGiang Stay',
+};
+const detailPages = /^\/(homestays|diem-den|trai-nghiem|tour|uu-dai)\/./;
 
 const notices = {
   'Hỗ trợ 24/7': 'Kênh hỗ trợ trực tuyến đang được cập nhật.',
@@ -43,11 +54,16 @@ export default function App() {
   });
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    if (hash === '#ket-qua')
+    if (pathname === '/homestay' && hash === '#ket-qua')
       document.getElementById('ket-qua')?.scrollIntoView();
     else if (hash === '#uu-dai-noi-bat') document.getElementById('uu-dai-noi-bat')?.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [pathname, hash]);
+  useEffect(() => {
+    const path = pathname.replace(/\/$/, '') || '/';
+    if (pageTitles[path]) document.title = pageTitles[path];
+    else if (!detailPages.test(path)) document.title = 'Không tìm thấy trang · HaGiang Stay';
+  }, [pathname]);
   function toggle(h) {
     setSaved((previous) => {
       const next = { ...previous };
@@ -68,7 +84,8 @@ export default function App() {
     <>
       <Header open={setModal} />
       <Routes>
-        <Route path="/" element={<Home saved={saved} toggle={toggle} />} />
+        <Route path="/" element={<Home saved={saved} toggle={toggle} offerFavorites={offers} toggleOffer={toggleOffer} />} />
+        <Route path="/homestay" element={<HomestayList saved={saved} toggle={toggle} />} />
         <Route
           path="/homestays/:slug"
           element={
@@ -76,14 +93,15 @@ export default function App() {
           }
         />
         <Route path="/diem-den" element={<DestinationList />} />
-        <Route path="/diem-den/:slug" element={<DestinationDetail />} />
+        <Route path="/diem-den/:slug" element={<DestinationDetail key={pathname} />} />
         <Route path="/trai-nghiem" element={<ExperienceList />} />
-        <Route path="/trai-nghiem/:slug" element={<ExperienceDetail />} />
-        <Route path="/tour/:slug" element={<ExperienceDetail tour />} />
+        <Route path="/trai-nghiem/:slug" element={<ExperienceDetail key={pathname} />} />
+        <Route path="/tour/:slug" element={<ExperienceDetail key={pathname} tour />} />
         <Route path="/uu-dai" element={<OfferList favorites={offers} toggle={toggleOffer} />} />
-        <Route path="/uu-dai/:slug" element={<OfferDetail />} />
+        <Route path="/uu-dai/:slug" element={<OfferDetail key={pathname} favorites={offers} toggle={toggleOffer} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <Footer />
       {modal && (
         <Dialog title={modal} close={close}>
           {modal === 'Yêu thích' ? (

@@ -20,15 +20,15 @@ export function OfferPrice({ item }) {
 export default function OfferCard({ item, search, saved, toggle }) {
   const path = '/uu-dai/' + item.slug;
   return <article className="place-card exp-card offer-card">
-    <Link to={path} state={{ search }}>
+    <div className="card-content">
       <DestinationMedia place={item} />
       <div className="offer-tags"><b>-{item.discountPercent}%</b>{item.demo && <small>Minh hoạ</small>}</div>
-      <div className="place-copy"><h3>{item.title}</h3>
+      <div className="place-copy"><h3><Link className="card-link" to={path} state={{ search }}>{item.title}</Link></h3>
         <div className="place-meta"><span><Icon name={item.tourSlug ? 'flag' : 'bed'} size={16} />{item.duration}</span>
           <span><Icon name="users" size={16} />{item.groupSize}</span></div>
         <div className="exp-offer"><OfferPrice item={item} /><span className="green">Đặt ngay</span></div>
       </div>
-    </Link>
+    </div>
     <button className="place-heart" aria-pressed={saved} aria-label={`${saved ? 'Bỏ yêu thích' : 'Yêu thích'} ${item.title}`}
       onClick={() => toggle(item)}><Icon name="heart" size={22} /></button>
   </article>;

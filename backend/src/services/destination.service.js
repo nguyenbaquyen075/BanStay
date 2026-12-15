@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs';
-
-const places = JSON.parse(readFileSync(new URL('../data/destinations.json', import.meta.url), 'utf8'));
+import places from '../data/destinations.json' with { type: 'json' };
 const areas = [];
 for (const place of places) {
   const area = areas.find(({ id }) => id === place.areaId);

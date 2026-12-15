@@ -1,3 +1,5 @@
+import ScenicBanner from '../components/ScenicBanner';
+import useReveal from '../hooks/useReveal';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { experienceApi, tourApi } from '../api/client';
@@ -18,13 +20,14 @@ function Collection({ tour = false, featured, search, q, category, page, saved, 
   const load = useCallback(signal => api.list(featured ? { featured: true, limit: 4 } :
     { q, category: tour ? undefined : category, page: /^\d+$/.test(page) && Number.isSafeInteger(+page) && +page > 0 ? page : 1, limit: 8 }, signal), [api, featured, q, tour, category, page]);
   const { data, loading, error, retry } = useResource(load);
+  const reveal = useReveal('header h2, .place-card', data);
   const meta = data?.meta;
   const label = tour ? 'tour' : 'trải nghiệm';
   useEffect(() => {
     if (!featured && meta && String(page) !== String(meta.page)) changePage(meta.page, true);
   }, [featured, meta, page, changePage]);
 
-  return <section className="exp-section">
+  return <section className="exp-section" ref={reveal}>
     <header>
       <h2><Icon name={tour ? 'mountain' : 'star'} size={30} />
         {featured ? (tour ? 'Tour trải nghiệm nổi bật' : 'Trải nghiệm nổi bật') : (tour ? 'Tất cả tour' : 'Danh sách trải nghiệm')}
@@ -34,7 +37,7 @@ function Collection({ tour = false, featured, search, q, category, page, saved, 
     </header>
     {loading && <p role="status">Đang tải {label}…</p>}
     {error && <p role="alert">Chưa tải được {label}. <button onClick={retry}>Thử lại</button></p>}
-    {meta?.total === 0 && <p>Không tìm thấy {label} phù hợp. <Link to={'?view=' + (tour ? 'tours' : 'experiences')}>Xóa bộ lọc</Link></p>}
+    {meta?.total === 0 && <p className="place-empty"><Icon name="mountain" size={32} />Không tìm thấy {label} phù hợp. <Link to={'?view=' + (tour ? 'tours' : 'experiences')}>Xóa bộ lọc</Link></p>}
     <div className="place-grid">{data?.data.map(item =>
       <ExperienceCard key={item.slug} {...{ item, tour, search, saved, toggle }} />)}</div>
     {!featured && meta?.totalPages > 1 && <nav className="place-pages" aria-label="Phân trang">
@@ -74,20 +77,22 @@ export default function ExperienceList() {
   }
   const shared = { search, q, category, page, saved, toggle, changePage, featured };
   return <main className="places experiences">
-    <nav className="place-crumb" aria-label="Đường dẫn">
-      <Link to="/"><Icon name="home" size={18} />Trang chủ</Link><span aria-hidden="true">›</span>
-      <span aria-current="page">Trải nghiệm</span>
-    </nav>
-    <header className="place-intro">
-      <div><h1>Trải nghiệm Hà Giang</h1>
-        <p>Khám phá những hoạt động, văn hóa và cuộc sống bản địa đặc sắc tại vùng cao Hà Giang.</p></div>
-      <form role="search" onSubmit={event => { event.preventDefault(); filter(q.trim(), category, tours); }}>
-        <label><Icon name="search" /><input type="search" value={q} aria-label={tours ? 'Tìm tour' : 'Tìm trải nghiệm'}
-          placeholder={tours ? 'Tìm tour theo tên hoặc điểm đến…' : 'Tìm trải nghiệm (ví dụ: đi bộ, văn hóa, ẩm thực…)'}
-          onChange={event => filter(event.target.value, category, tours, !featured && !!q)} /></label>
-        <button className="green">Tìm kiếm</button>
-      </form>
-    </header>
+    <ScenicBanner slug="song-nho-que-va-hem-tu-san">
+      <nav className="place-crumb" aria-label="Đường dẫn">
+        <Link to="/"><Icon name="home" size={18} />Trang chủ</Link><span aria-hidden="true">›</span>
+        <span aria-current="page">Trải nghiệm</span>
+      </nav>
+      <header className="place-intro">
+        <div><h1>Trải nghiệm Hà Giang</h1>
+          <p>Khám phá những hoạt động, văn hóa và cuộc sống bản địa đặc sắc tại vùng cao Hà Giang.</p></div>
+        <form role="search" onSubmit={event => { event.preventDefault(); filter(q.trim(), category, tours); }}>
+          <label><Icon name="search" /><input type="search" value={q} aria-label={tours ? 'Tìm tour' : 'Tìm trải nghiệm'}
+            placeholder={tours ? 'Tìm tour theo tên hoặc điểm đến…' : 'Tìm trải nghiệm (ví dụ: đi bộ, văn hóa, ẩm thực…)'}
+            onChange={event => filter(event.target.value, category, tours, !featured && !!q)} /></label>
+          <button className="green">Tìm kiếm</button>
+        </form>
+      </header>
+    </ScenicBanner>
     <div className="place-categories exp-categories" role="group" aria-label="Loại trải nghiệm">
       {Object.entries(experienceCategories).map(([id, [name, icon]]) => <button key={id}
         aria-pressed={category === id} onClick={() => filter(q, id, false)}><Icon name={icon} size={25} />{name}</button>)}

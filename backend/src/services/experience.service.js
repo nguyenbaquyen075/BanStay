@@ -1,11 +1,8 @@
-import { readFileSync } from 'node:fs';
+import experienceData from '../data/experiences.json' with { type: 'json' };
+import tourData from '../data/tours.json' with { type: 'json' };
 
-function readCatalog(file) {
-  return JSON.parse(readFileSync(new URL('../data/' + file, import.meta.url), 'utf8'));
-}
-
-export const experiences = readCatalog('experiences.json');
-export const tours = readCatalog('tours.json');
+export const experiences = experienceData;
+export const tours = tourData;
 
 const categoryNames = {
   'thien-nhien': 'Khám phá thiên nhiên',

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useResource from '../api/useResource';
+import usePageTitle from '../hooks/usePageTitle';
 import { homestayApi, formatPrice } from '../api/client';
 import { Amenities, priceLabel, priceUnit } from '../components/StayCard';
 import Icon from '../components/Icon';
@@ -12,6 +13,7 @@ export default function HomestayDetail({ saved, toggle }) {
     [slug],
   );
   const { data: h, error, retry } = useResource(load);
+  usePageTitle(h?.name);
   const [photo, setPhoto] = useState(null);
   if (error?.response?.status === 404) return <NotFound />;
   if (error)
@@ -23,7 +25,7 @@ export default function HomestayDetail({ saved, toggle }) {
   if (!h) return <main className="detail">Đang tải homestay…</main>;
   return (
     <main className="detail panel">
-      <Link to="/">← Tất cả homestay</Link>
+      <Link to="/homestay#ket-qua">← Tất cả homestay</Link>
       <div className="detail-title">
         <h1>{h.name}</h1>
         <button

@@ -1,3 +1,5 @@
+import ScenicBanner from '../components/ScenicBanner';
+import useReveal from '../hooks/useReveal';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { destinationApi } from '../api/client';
@@ -50,6 +52,7 @@ export default function DestinationList() {
     ...Object.fromEntries(new URLSearchParams(query)), limit: 8,
   }, signal), [query]);
   const result = useResource(load);
+  const reveal = useReveal('.place-toolbar h2, .place-card', result.data);
   const meta = result.data?.meta;
   const requestedPage = params.get('page');
   useEffect(() => {
@@ -91,21 +94,23 @@ export default function DestinationList() {
   );
   return (
     <main className="places">
-      <nav className="place-crumb" aria-label="Đường dẫn">
-        <Link to="/"><Icon name="home" size={18} /> Trang chủ</Link><span aria-hidden="true">›</span>
-        <span aria-current="page">Điểm đến</span>
-      </nav>
-      <header className="place-intro">
-        <div><h1>Điểm đến tại Hà Giang</h1>
-          <p>Khám phá những địa danh hùng vĩ, bản làng yên bình và vẻ đẹp nguyên sơ của vùng cao Hà Giang.</p>
-        </div>
-        <form role="search" onSubmit={event => { event.preventDefault(); update('q', draft.trim()); }}>
-          <label><Icon name="search" /><input type="search" value={draft} onChange={event => setDraft(event.target.value)}
-            aria-label="Tìm kiếm điểm đến" placeholder="Tìm kiếm điểm đến (ví dụ: Mã Pí Lèng, Lũng Cú…)" /></label>
-          <button className="green">Tìm kiếm</button>
-        </form>
-      </header>
-      <div className="place-layout">
+      <ScenicBanner slug="deo-ma-pi-leng">
+        <nav className="place-crumb" aria-label="Đường dẫn">
+          <Link to="/"><Icon name="home" size={18} /> Trang chủ</Link><span aria-hidden="true">›</span>
+          <span aria-current="page">Điểm đến</span>
+        </nav>
+        <header className="place-intro">
+          <div><h1>Điểm đến tại Hà Giang</h1>
+            <p>Khám phá những địa danh hùng vĩ, bản làng yên bình và vẻ đẹp nguyên sơ của vùng cao Hà Giang.</p>
+          </div>
+          <form role="search" onSubmit={event => { event.preventDefault(); update('q', draft.trim()); }}>
+            <label><Icon name="search" /><input type="search" value={draft} onChange={event => setDraft(event.target.value)}
+              aria-label="Tìm kiếm điểm đến" placeholder="Tìm kiếm điểm đến (ví dụ: Mã Pí Lèng, Lũng Cú…)" /></label>
+            <button className="green">Tìm kiếm</button>
+          </form>
+        </header>
+      </ScenicBanner>
+      <div className="place-layout" ref={reveal}>
         <aside>{filters}</aside>
         <section aria-label="Danh sách điểm đến">
           <div className="place-categories" aria-label="Danh mục" role="group">
@@ -124,18 +129,18 @@ export default function DestinationList() {
           </div>
           {result.loading && <p role="status">Đang tải điểm đến…</p>}
           {result.error && <p role="alert">Chưa tải được điểm đến. <button onClick={result.retry}>Thử lại</button> <button onClick={reset}>Xóa bộ lọc</button></p>}
-          {meta?.total === 0 && <p>Không tìm thấy điểm đến phù hợp. <button onClick={reset}>Xóa bộ lọc</button></p>}
+          {meta?.total === 0 && <p className="place-empty"><Icon name="mountain" size={32} />Không tìm thấy điểm đến phù hợp. <button onClick={reset}>Xóa bộ lọc</button></p>}
           <div className="place-grid">
             {result.data?.data.map(place => {
               const favorite = saved.includes(place.slug);
               return <article className="place-card" key={place.slug}>
-                <Link to={'/diem-den/' + place.slug} state={{ search: query }} aria-label={place.name}>
+                <div className="card-content">
                   <DestinationMedia place={place} />
-                  <div className="place-copy"><h3>{place.name}</h3>
+                  <div className="place-copy"><h3><Link className="card-link" to={'/diem-den/' + place.slug} state={{ search: query }}>{place.name}</Link></h3>
                     <div className="place-meta"><span><Icon name="pin" size={15} />{place.area}</span><small>{categories[place.category][0]}</small></div>
                     <p>{place.summary}</p>
                   </div>
-                </Link>
+                </div>
                 <button className="place-heart" aria-pressed={favorite}
                   aria-label={`${favorite ? 'Bỏ yêu thích' : 'Yêu thích'} ${place.name}`}
                   onClick={() => setSaved(previous => previous.includes(place.slug)

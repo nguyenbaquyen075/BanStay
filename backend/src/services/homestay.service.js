@@ -1,11 +1,5 @@
-import { readFileSync } from 'node:fs';
-
-const homestays = JSON.parse(
-  readFileSync(new URL('../data/homestays.json', import.meta.url), 'utf-8'),
-);
-const areas = JSON.parse(
-  readFileSync(new URL('../data/areas.json', import.meta.url), 'utf-8'),
-);
+import homestays from '../data/homestays.json' with { type: 'json' };
+import areas from '../data/areas.json' with { type: 'json' };
 const sorts = new Map([
   ['price_asc', (a, b) => a.price - b.price],
   ['price_desc', (a, b) => b.price - a.price],

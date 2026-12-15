@@ -23,7 +23,74 @@
     "image": "/images/homes/nha-co-chu-than-1.webp",
     "createdAt": "2026-12-15",
     "featured": true,
-    "demo": true
+    "demo": true,
+    "subtitle": "Nghỉ một đêm trong căn nhà gỗ giữa phố cổ Đồng Văn.",
+    "departure": null,
+    "transport": null,
+    "intro": [
+      "Ở số 10 phố cổ, Nhà cổ Chú Thân có khung gỗ thông đỏ và mái ngói âm dương. Từ cửa nhà, bạn có thể đi bộ khám phá những con phố quanh nơi nghỉ."
+    ],
+    "features": [
+      {
+        "icon": "home",
+        "title": "Kiến trúc",
+        "text": "Nhà gỗ thông đỏ"
+      },
+      {
+        "icon": "pin",
+        "title": "Địa chỉ",
+        "text": "Số 10 phố cổ"
+      },
+      {
+        "icon": "walk",
+        "title": "Tản bộ",
+        "text": "Phố cổ Đồng Văn"
+      },
+      {
+        "icon": "bed",
+        "title": "Lưu trú",
+        "text": "Một đêm"
+      }
+    ],
+    "highlights": [
+      "Ngắm mái ngói âm dương ngay tại nơi nghỉ.",
+      "Dễ dành buổi sáng đi bộ trong phố cổ.",
+      "Giảm 20% theo mức giá minh hoạ."
+    ],
+    "excludes": [
+      "Chi tiêu cá nhân ngoài tiền lưu trú."
+    ],
+    "policies": [
+      "Giá tính cho một đêm lưu trú.",
+      "Không cộng dồn với chương trình giảm giá khác.",
+      "Thời gian áp dụng minh hoạ từ 01/01/2027 đến 31/12/2027."
+    ],
+    "gallery": [
+      {
+        "src": "/images/homes/nha-co-chu-than-1.webp",
+        "alt": "Nhà cổ Homestay Chú Thân – ảnh 1",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/nha-co-homestay-dong-van-homestay-chu-than-ha-giang-mang-dam-chat-dan-toc-mong-10162"
+      },
+      {
+        "src": "/images/homes/nha-co-chu-than-2.webp",
+        "alt": "Nhà cổ Homestay Chú Thân – ảnh 2",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/nha-co-homestay-dong-van-homestay-chu-than-ha-giang-mang-dam-chat-dan-toc-mong-10162"
+      },
+      {
+        "src": "/images/homes/nha-co-chu-than-3.webp",
+        "alt": "Nhà cổ Homestay Chú Thân – ảnh 3",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/nha-co-homestay-dong-van-homestay-chu-than-ha-giang-mang-dam-chat-dan-toc-mong-10162"
+      },
+      {
+        "src": "/images/homes/nha-co-chu-than-4.webp",
+        "alt": "Nhà cổ Homestay Chú Thân – ảnh 4",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/nha-co-homestay-dong-van-homestay-chu-than-ha-giang-mang-dam-chat-dan-toc-mong-10162"
+      }
+    ]
   },
   {
     "slug": "hen-ma-pi-leng",
@@ -52,7 +119,76 @@
     "creditUrl": "https://commons.wikimedia.org/wiki/File:M%C3%A3_P%C3%AD_L%C3%A8ng,_Vietnam.jpg",
     "createdAt": "2026-12-14",
     "featured": true,
-    "demo": true
+    "demo": true,
+    "subtitle": "Theo đường đèo từ Hà Giang qua Quản Bạ đến phố cổ Đồng Văn và Mã Pí Lèng.",
+    "departure": "TP. Hà Giang",
+    "transport": "Xe du lịch",
+    "intro": [
+      "Tuyến đi nối những góc nhìn khác nhau của cao nguyên đá, từ dáng núi đôi ở Quản Bạ đến những khúc cua dốc Thẩm Mã. Sau buổi chiều ngắm Mã Pí Lèng, bạn trở về Đồng Văn nghỉ đêm và dạo phố cổ vào sáng hôm sau."
+    ],
+    "features": [
+      {
+        "icon": "mountain",
+        "title": "Ngắm núi",
+        "text": "Núi Đôi Quản Bạ"
+      },
+      {
+        "icon": "map",
+        "title": "Cung đường",
+        "text": "Dốc Thẩm Mã"
+      },
+      {
+        "icon": "camera",
+        "title": "Góc nhìn",
+        "text": "Đèo Mã Pí Lèng"
+      },
+      {
+        "icon": "walk",
+        "title": "Tản bộ",
+        "text": "Phố cổ Đồng Văn"
+      }
+    ],
+    "highlights": [
+      "Ngắm Mã Pí Lèng trong ngày thứ hai.",
+      "Nghỉ lần lượt ở Yên Minh và Đồng Văn.",
+      "Có buổi sáng dạo phố cổ trước khi về Hà Giang.",
+      "Giảm 30% theo mức giá minh hoạ."
+    ],
+    "excludes": [
+      "Thuyền Nho Quế",
+      "Chi tiêu cá nhân"
+    ],
+    "policies": [
+      "Giá tính riêng cho từng khách trong nhóm.",
+      "Không cộng dồn với chương trình giảm giá khác.",
+      "Thời gian áp dụng minh hoạ từ 01/01/2027 đến 31/12/2027."
+    ],
+    "gallery": [
+      {
+        "src": "/images/places/deo-ma-pi-leng.webp",
+        "alt": "Đèo Mã Pí Lèng",
+        "credit": "Hoach Le Dinh · CC0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:M%C3%A3_P%C3%AD_L%C3%A8ng,_Vietnam.jpg"
+      },
+      {
+        "src": "/images/places/nui-doi-quan-ba.webp",
+        "alt": "Núi Đôi Quản Bạ",
+        "credit": "Benjamin Smith · CC BY-SA 4.0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Qu%E1%BA%A3n_B%E1%BA%A1,_Vietnam_-_2.jpg"
+      },
+      {
+        "src": "/images/places/doc-tham-ma.webp",
+        "alt": "Dốc Thẩm Mã",
+        "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:D%E1%BB%91c_Th%E1%BA%A9m_M%C3%A3_2022_-_NKS.jpg"
+      },
+      {
+        "src": "/images/places/pho-co-dong-van.webp",
+        "alt": "Phố cổ Đồng Văn",
+        "credit": "HuangWending18072009 · CC0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Dong_Van_old_town.jpg"
+      }
+    ]
   },
   {
     "slug": "theo-mua-lua",
@@ -81,7 +217,57 @@
     "creditUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_B%E1%BA%A3n_Ph%C3%B9ng_1_-_NKS.jpg",
     "createdAt": "2026-12-13",
     "featured": true,
-    "demo": true
+    "demo": true,
+    "subtitle": "Đi từ Vinh Quang lên Bản Phùng, theo lối bản ngắm ruộng bậc thang.",
+    "departure": "Vinh Quang",
+    "transport": "Xe du lịch",
+    "intro": [
+      "Một đêm ở Bản Phùng cho bạn thời gian ngắm các thửa ruộng cả chiều hôm trước lẫn sáng hôm sau. Màu lúa thay đổi theo thời điểm và lịch thu hoạch của từng thửa."
+    ],
+    "features": [
+      {
+        "icon": "pin",
+        "title": "Khởi hành",
+        "text": "Vinh Quang"
+      },
+      {
+        "icon": "leaf",
+        "title": "Cảnh quan",
+        "text": "Ruộng bậc thang"
+      },
+      {
+        "icon": "walk",
+        "title": "Đi bộ",
+        "text": "Lối Bản Phùng"
+      },
+      {
+        "icon": "bed",
+        "title": "Nghỉ đêm",
+        "text": "Tại bản"
+      }
+    ],
+    "highlights": [
+      "Đi bộ ngắm ruộng quanh nơi nghỉ.",
+      "Sáng hôm sau có thêm thời gian ra điểm ngắm ruộng.",
+      "Giảm 15% theo mức giá minh hoạ."
+    ],
+    "excludes": [
+      "Di chuyển đến Vinh Quang",
+      "Chi tiêu cá nhân"
+    ],
+    "policies": [
+      "Giá tính riêng cho từng khách trong nhóm.",
+      "Không cộng dồn với chương trình giảm giá khác.",
+      "Thời gian áp dụng minh hoạ từ 01/09/2027 đến 31/12/2027."
+    ],
+    "gallery": [
+      {
+        "src": "/images/places/ruong-bac-thang-hoang-su-phi.webp",
+        "alt": "Ruộng bậc thang Hoàng Su Phì",
+        "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_B%E1%BA%A3n_Ph%C3%B9ng_1_-_NKS.jpg"
+      }
+    ]
   },
   {
     "slug": "buoc-chan-lung-cu",
@@ -110,7 +296,75 @@
     "creditUrl": "https://commons.wikimedia.org/wiki/File:Lung_Cu_flag_tower_of_Ha_Giang_in_2014_06.jpg",
     "createdAt": "2026-12-12",
     "featured": true,
-    "demo": true
+    "demo": true,
+    "subtitle": "Từ Đồng Văn lên cột cờ Lũng Cú rồi dừng chân ở Lô Lô Chải.",
+    "departure": "Thị trấn Đồng Văn",
+    "transport": "Xe du lịch",
+    "intro": [
+      "Ngày đầu dành cho cột cờ Lũng Cú và một buổi chiều đi bộ trong bản Lô Lô Chải. Sau đêm nghỉ ở bản, đường về Đồng Văn qua Sà Phìn với điểm dừng ở dinh thự họ Vương."
+    ],
+    "features": [
+      {
+        "icon": "flag",
+        "title": "Điểm đến",
+        "text": "Cột cờ Lũng Cú"
+      },
+      {
+        "icon": "walk",
+        "title": "Dạo bản",
+        "text": "Lô Lô Chải"
+      },
+      {
+        "icon": "temple",
+        "title": "Kiến trúc",
+        "text": "Dinh thự họ Vương"
+      },
+      {
+        "icon": "pin",
+        "title": "Trở về",
+        "text": "Đồng Văn"
+      }
+    ],
+    "highlights": [
+      "Kết hợp thăm cột cờ và dạo bản trong cùng một ngày.",
+      "Ghé Sà Phìn trên đường trở về Đồng Văn.",
+      "Giảm 25% theo mức giá minh hoạ."
+    ],
+    "excludes": [
+      "Di chuyển đến Đồng Văn trước chuyến đi",
+      "Mua sắm riêng"
+    ],
+    "policies": [
+      "Giá tính riêng cho từng khách trong nhóm.",
+      "Không cộng dồn với chương trình giảm giá khác.",
+      "Thời gian áp dụng minh hoạ từ 01/01/2027 đến 31/12/2027."
+    ],
+    "gallery": [
+      {
+        "src": "/images/places/cot-co-lung-cu.webp",
+        "alt": "Cột cờ Lũng Cú",
+        "credit": "Vuong Tri Binh · CC BY-SA 4.0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Lung_Cu_flag_tower_of_Ha_Giang_in_2014_06.jpg"
+      },
+      {
+        "src": "/images/places/pho-co-dong-van.webp",
+        "alt": "Phố cổ Đồng Văn",
+        "credit": "HuangWending18072009 · CC0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Dong_Van_old_town.jpg"
+      },
+      {
+        "src": "/images/places/lang-lo-lo-chai.webp",
+        "alt": "Làng Lô Lô Chải",
+        "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:L%C3%B4_L%C3%B4_Ch%E1%BA%A3i_2022_-_NKS.jpg"
+      },
+      {
+        "src": "/images/places/dinh-thu-ho-vuong.webp",
+        "alt": "Dinh thự họ Vương",
+        "credit": "Khánh Hmoong · CC BY 2.0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg"
+      }
+    ]
   },
   {
     "slug": "nghi-ben-suoi",
@@ -136,7 +390,74 @@
     "image": "/images/homes/du-gia-stream-lodge-1.webp",
     "createdAt": "2026-12-11",
     "featured": false,
-    "demo": true
+    "demo": true,
+    "subtitle": "Dừng chân bên dòng suối giữa ruộng lúa và núi ở Du Già.",
+    "departure": null,
+    "transport": null,
+    "intro": [
+      "Du Già Stream Lodge nằm ở khu vực cầu Du Già. Dòng suối và những thửa ruộng quanh nhà tạo nên khung cảnh cho một đêm nghỉ giữa đường khám phá Yên Minh."
+    ],
+    "features": [
+      {
+        "icon": "waves",
+        "title": "Cảnh quan",
+        "text": "Suối Du Già"
+      },
+      {
+        "icon": "leaf",
+        "title": "Quanh nhà",
+        "text": "Đồng lúa"
+      },
+      {
+        "icon": "pin",
+        "title": "Vị trí",
+        "text": "Cầu Du Già"
+      },
+      {
+        "icon": "bed",
+        "title": "Lưu trú",
+        "text": "Một đêm"
+      }
+    ],
+    "highlights": [
+      "Nơi nghỉ nằm bên suối.",
+      "Quanh nhà có cả ruộng lúa và sườn núi.",
+      "Giảm 15% theo mức giá minh hoạ."
+    ],
+    "excludes": [
+      "Chi tiêu cá nhân ngoài tiền lưu trú."
+    ],
+    "policies": [
+      "Giá tính cho một đêm lưu trú.",
+      "Không cộng dồn với chương trình giảm giá khác.",
+      "Thời gian áp dụng minh hoạ từ 01/01/2027 đến 31/12/2027."
+    ],
+    "gallery": [
+      {
+        "src": "/images/homes/du-gia-stream-lodge-1.webp",
+        "alt": "Du Già Stream Lodge – ảnh 1",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/du-gia-stream-lodge-thien-duong-nghi-duong-ben-suoi-10503"
+      },
+      {
+        "src": "/images/homes/du-gia-stream-lodge-2.webp",
+        "alt": "Du Già Stream Lodge – ảnh 2",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/du-gia-stream-lodge-thien-duong-nghi-duong-ben-suoi-10503"
+      },
+      {
+        "src": "/images/homes/du-gia-stream-lodge-3.webp",
+        "alt": "Du Già Stream Lodge – ảnh 3",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/du-gia-stream-lodge-thien-duong-nghi-duong-ben-suoi-10503"
+      },
+      {
+        "src": "/images/homes/du-gia-stream-lodge-4.webp",
+        "alt": "Du Già Stream Lodge – ảnh 4",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/du-gia-stream-lodge-thien-duong-nghi-duong-ben-suoi-10503"
+      }
+    ]
   },
   {
     "slug": "phieu-hen-dong-van",
@@ -162,7 +483,74 @@
     "image": "/images/homes/bui-homestay-dong-van-1.webp",
     "createdAt": "2026-12-10",
     "featured": false,
-    "demo": true
+    "demo": true,
+    "subtitle": "Nghỉ ở nhà sàn Bụi Homestay gần cổng chào Đồng Văn.",
+    "departure": null,
+    "transport": null,
+    "intro": [
+      "Gỗ, tre và mây là những vật liệu đặc trưng của nhà sàn Bụi. Nơi nghỉ cách trung tâm Đồng Văn khoảng 2,6 km, phù hợp để dành một buổi tự khám phá phố cổ."
+    ],
+    "features": [
+      {
+        "icon": "home",
+        "title": "Kiến trúc",
+        "text": "Nhà sàn gỗ"
+      },
+      {
+        "icon": "pin",
+        "title": "Vị trí",
+        "text": "Cổng chào Đồng Văn"
+      },
+      {
+        "icon": "map",
+        "title": "Đến trung tâm",
+        "text": "Khoảng 2,6 km"
+      },
+      {
+        "icon": "ticket",
+        "title": "Voucher",
+        "text": "Một đêm nghỉ"
+      }
+    ],
+    "highlights": [
+      "Không gian nhà sàn với tre và mây.",
+      "Có thể kết hợp chuyến nghỉ với thời gian tự khám phá Đồng Văn.",
+      "Giảm 10% theo mức giá minh hoạ."
+    ],
+    "excludes": [
+      "Chi tiêu cá nhân ngoài tiền lưu trú."
+    ],
+    "policies": [
+      "Giá tính cho một đêm lưu trú.",
+      "Mỗi lượt lưu trú sử dụng một voucher.",
+      "Thời gian áp dụng minh hoạ từ 01/01/2027 đến 31/12/2027."
+    ],
+    "gallery": [
+      {
+        "src": "/images/homes/bui-homestay-dong-van-1.webp",
+        "alt": "Bụi Homestay Đồng Văn – ảnh 1",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/bui-homestay-ha-giang-diem-den-binh-yen-noi-cao-nguyen-xanh-9937"
+      },
+      {
+        "src": "/images/homes/bui-homestay-dong-van-2.webp",
+        "alt": "Bụi Homestay Đồng Văn – ảnh 2",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/bui-homestay-ha-giang-diem-den-binh-yen-noi-cao-nguyen-xanh-9937"
+      },
+      {
+        "src": "/images/homes/bui-homestay-dong-van-3.webp",
+        "alt": "Bụi Homestay Đồng Văn – ảnh 3",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/bui-homestay-ha-giang-diem-den-binh-yen-noi-cao-nguyen-xanh-9937"
+      },
+      {
+        "src": "/images/homes/bui-homestay-dong-van-4.webp",
+        "alt": "Bụi Homestay Đồng Văn – ảnh 4",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/bui-homestay-ha-giang-diem-den-binh-yen-noi-cao-nguyen-xanh-9937"
+      }
+    ]
   },
   {
     "slug": "sang-o-meo-vac",
@@ -187,7 +575,74 @@
     "image": "/images/homes/auberge-de-meo-vac-1.webp",
     "createdAt": "2026-12-09",
     "featured": false,
-    "demo": true
+    "demo": true,
+    "subtitle": "Qua đêm trong ngôi nhà truyền thống của người Mông ở Chúng Pả A.",
+    "departure": null,
+    "transport": null,
+    "intro": [
+      "Auberge de Mèo Vạc nằm trong thị trấn Mèo Vạc. Kiến trúc nhà Mông xưa là nét riêng của điểm dừng này khi bạn dành một đêm ở phía đông cao nguyên đá."
+    ],
+    "features": [
+      {
+        "icon": "home",
+        "title": "Kiến trúc",
+        "text": "Nhà người Mông"
+      },
+      {
+        "icon": "pin",
+        "title": "Địa điểm",
+        "text": "Chúng Pả A"
+      },
+      {
+        "icon": "map",
+        "title": "Thị trấn",
+        "text": "Mèo Vạc"
+      },
+      {
+        "icon": "bed",
+        "title": "Lưu trú",
+        "text": "Một đêm"
+      }
+    ],
+    "highlights": [
+      "Tìm hiểu kiến trúc địa phương ngay tại nơi nghỉ.",
+      "Dừng chân trong thị trấn Mèo Vạc.",
+      "Giảm 12% theo mức giá minh hoạ."
+    ],
+    "excludes": [
+      "Chi tiêu cá nhân ngoài tiền lưu trú."
+    ],
+    "policies": [
+      "Giá tính cho một đêm lưu trú.",
+      "Không cộng dồn với chương trình giảm giá khác.",
+      "Thời gian áp dụng minh hoạ từ 01/01/2027 đến 31/12/2027."
+    ],
+    "gallery": [
+      {
+        "src": "/images/homes/auberge-de-meo-vac-1.webp",
+        "alt": "Auberge de Mèo Vạc – ảnh 1",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/auberge-de-meovac-homestay-mang-den-dich-vu-dang-cap-noi-nui-rung-9767"
+      },
+      {
+        "src": "/images/homes/auberge-de-meo-vac-2.webp",
+        "alt": "Auberge de Mèo Vạc – ảnh 2",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/auberge-de-meovac-homestay-mang-den-dich-vu-dang-cap-noi-nui-rung-9767"
+      },
+      {
+        "src": "/images/homes/auberge-de-meo-vac-3.webp",
+        "alt": "Auberge de Mèo Vạc – ảnh 3",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/auberge-de-meovac-homestay-mang-den-dich-vu-dang-cap-noi-nui-rung-9767"
+      },
+      {
+        "src": "/images/homes/auberge-de-meo-vac-4.webp",
+        "alt": "Auberge de Mèo Vạc – ảnh 4",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/auberge-de-meovac-homestay-mang-den-dich-vu-dang-cap-noi-nui-rung-9767"
+      }
+    ]
   },
   {
     "slug": "sac-hoa-sung-la",
@@ -216,7 +671,63 @@
     "creditUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg",
     "createdAt": "2026-12-08",
     "featured": false,
-    "demo": true
+    "demo": true,
+    "subtitle": "Dạo làng Lũng Cẩm và ghé Nhà của Pao trong chuyến đi từ Đồng Văn.",
+    "departure": "Thị trấn Đồng Văn",
+    "transport": "Xe du lịch",
+    "intro": [
+      "Tuyến đi dành buổi sáng cho thung lũng Sủng Là và làng Lũng Cẩm. Trên đường trở về, bạn ghé dinh thự họ Vương. Cảnh hoa trong thung lũng thay đổi theo mùa và thời tiết."
+    ],
+    "features": [
+      {
+        "icon": "leaf",
+        "title": "Thung lũng",
+        "text": "Sủng Là"
+      },
+      {
+        "icon": "walk",
+        "title": "Dạo làng",
+        "text": "Lũng Cẩm"
+      },
+      {
+        "icon": "home",
+        "title": "Ghé thăm",
+        "text": "Nhà của Pao"
+      },
+      {
+        "icon": "temple",
+        "title": "Kiến trúc",
+        "text": "Dinh thự họ Vương"
+      }
+    ],
+    "highlights": [
+      "Tham quan Lũng Cẩm và Nhà của Pao trong cùng một buổi.",
+      "Khởi hành và kết thúc tại Đồng Văn trong ngày.",
+      "Giảm 17% theo mức giá minh hoạ."
+    ],
+    "excludes": [
+      "Lưu trú",
+      "Chi tiêu cá nhân"
+    ],
+    "policies": [
+      "Giá tính riêng cho từng khách trong nhóm.",
+      "Không cộng dồn với chương trình giảm giá khác.",
+      "Thời gian áp dụng minh hoạ từ 01/09/2027 đến 31/12/2027."
+    ],
+    "gallery": [
+      {
+        "src": "/images/places/lang-van-hoa-lung-cam.webp",
+        "alt": "Làng văn hóa Lũng Cẩm",
+        "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg"
+      },
+      {
+        "src": "/images/places/dinh-thu-ho-vuong.webp",
+        "alt": "Dinh thự họ Vương",
+        "credit": "Khánh Hmoong · CC BY 2.0 · Wikimedia Commons",
+        "creditUrl": "https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg"
+      }
+    ]
   },
   {
     "slug": "dung-chan-cuc-bac",
@@ -241,7 +752,74 @@
     "image": "/images/homes/cuc-bac-homestay-1.webp",
     "createdAt": "2026-12-07",
     "featured": false,
-    "demo": true
+    "demo": true,
+    "subtitle": "Đón buổi sáng ở Lô Lô Chải với góc nhìn về cột cờ Lũng Cú.",
+    "departure": null,
+    "transport": null,
+    "intro": [
+      "Cực Bắc Homestay là ngôi nhà nhỏ trong làng Lô Lô Chải. Từ ban công có thể nhìn về phía cột cờ, một điểm mốc dễ nhận ra giữa núi đồi Lũng Cú."
+    ],
+    "features": [
+      {
+        "icon": "home",
+        "title": "Bản làng",
+        "text": "Lô Lô Chải"
+      },
+      {
+        "icon": "flag",
+        "title": "Tầm nhìn",
+        "text": "Cột cờ Lũng Cú"
+      },
+      {
+        "icon": "camera",
+        "title": "Góc ngắm",
+        "text": "Ban công"
+      },
+      {
+        "icon": "bed",
+        "title": "Lưu trú",
+        "text": "Một đêm"
+      }
+    ],
+    "highlights": [
+      "Nghỉ ngay trong làng Lô Lô Chải.",
+      "Có góc nhìn về cột cờ từ ban công.",
+      "Giảm 20% theo mức giá minh hoạ."
+    ],
+    "excludes": [
+      "Chi tiêu cá nhân ngoài tiền lưu trú."
+    ],
+    "policies": [
+      "Giá tính cho một đêm lưu trú.",
+      "Không cộng dồn với chương trình giảm giá khác.",
+      "Thời gian áp dụng minh hoạ từ 01/01/2027 đến 31/12/2027."
+    ],
+    "gallery": [
+      {
+        "src": "/images/homes/cuc-bac-homestay-1.webp",
+        "alt": "Cực Bắc Homestay – ảnh 1",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/cuc-bac-homestay-ha-giang-diem-den-binh-di-tai-ngoi-lang-dan-toc-10254"
+      },
+      {
+        "src": "/images/homes/cuc-bac-homestay-2.webp",
+        "alt": "Cực Bắc Homestay – ảnh 2",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/cuc-bac-homestay-ha-giang-diem-den-binh-di-tai-ngoi-lang-dan-toc-10254"
+      },
+      {
+        "src": "/images/homes/cuc-bac-homestay-3.webp",
+        "alt": "Cực Bắc Homestay – ảnh 3",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/cuc-bac-homestay-ha-giang-diem-den-binh-di-tai-ngoi-lang-dan-toc-10254"
+      },
+      {
+        "src": "/images/homes/cuc-bac-homestay-4.webp",
+        "alt": "Cực Bắc Homestay – ảnh 4",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/cuc-bac-homestay-ha-giang-diem-den-binh-di-tai-ngoi-lang-dan-toc-10254"
+      }
+    ]
   },
   {
     "slug": "phieu-nghi-lang-tay",
@@ -266,6 +844,73 @@
     "image": "/images/homes/lang-tay-homestay-1.webp",
     "createdAt": "2026-12-06",
     "featured": false,
-    "demo": true
+    "demo": true,
+    "subtitle": "Ở nhà sàn của người Tày tại thôn Tiến Thắng, Phương Thiện.",
+    "departure": null,
+    "transport": null,
+    "intro": [
+      "Làng Tày Homestay có nhà sàn truyền thống và khoảng sân rộng. Từ ban công đến sân nhà, bạn có nhiều góc để ngồi nghỉ sau một ngày trên đường."
+    ],
+    "features": [
+      {
+        "icon": "home",
+        "title": "Kiến trúc",
+        "text": "Nhà sàn Tày"
+      },
+      {
+        "icon": "pin",
+        "title": "Địa điểm",
+        "text": "Tiến Thắng"
+      },
+      {
+        "icon": "leaf",
+        "title": "Không gian",
+        "text": "Sân rộng"
+      },
+      {
+        "icon": "ticket",
+        "title": "Voucher",
+        "text": "Một đêm nghỉ"
+      }
+    ],
+    "highlights": [
+      "Trải nghiệm không gian nhà sàn truyền thống.",
+      "Có khoảng sân để nghỉ chân trong bản.",
+      "Giảm 10% theo mức giá minh hoạ."
+    ],
+    "excludes": [
+      "Chi tiêu cá nhân ngoài tiền lưu trú."
+    ],
+    "policies": [
+      "Giá tính cho một đêm lưu trú.",
+      "Mỗi lượt lưu trú sử dụng một voucher.",
+      "Thời gian áp dụng minh hoạ từ 01/01/2027 đến 31/12/2027."
+    ],
+    "gallery": [
+      {
+        "src": "/images/homes/lang-tay-homestay-1.webp",
+        "alt": "Làng Tày Homestay – ảnh 1",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/lang-tay-homestay-ha-giang-diem-den-dang-tien-noi-cao-nguyen-9958"
+      },
+      {
+        "src": "/images/homes/lang-tay-homestay-2.webp",
+        "alt": "Làng Tày Homestay – ảnh 2",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/lang-tay-homestay-ha-giang-diem-den-dang-tien-noi-cao-nguyen-9958"
+      },
+      {
+        "src": "/images/homes/lang-tay-homestay-3.webp",
+        "alt": "Làng Tày Homestay – ảnh 3",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/lang-tay-homestay-ha-giang-diem-den-dang-tien-noi-cao-nguyen-9958"
+      },
+      {
+        "src": "/images/homes/lang-tay-homestay-4.webp",
+        "alt": "Làng Tày Homestay – ảnh 4",
+        "credit": "MIA.vn",
+        "creditUrl": "https://mia.vn/cam-nang-du-lich/lang-tay-homestay-ha-giang-diem-den-dang-tien-noi-cao-nguyen-9958"
+      }
+    ]
   }
 ]

@@ -1,6 +1,12 @@
 import axios from 'axios';
 
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || '/api',
+  // Bản demo tĩnh (VITE_STATIC_API=1): dữ liệu được xử lý ngay trong trình duyệt.
+  ...(import.meta.env.VITE_STATIC_API === '1' && {
+    adapter: (config) => import('./staticApi.js').then((module) => module.default(config)),
+  }),
+});
 
 function checkHome(home) {
   if (!home?.areaId || !Array.isArray(home.gallery)) {

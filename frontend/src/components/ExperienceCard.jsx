@@ -16,11 +16,11 @@ export default function ExperienceCard({ item, tour, search, saved, toggle }) {
   const favorite = saved.includes(path);
   const category = experienceCategories[item.category];
   return <article className="place-card exp-card">
-    <Link to={path} state={{ search }}>
+    <div className="card-content">
       <DestinationMedia place={item} icon={category?.[1]} />
       {tour && <span className="exp-duration"><Icon name="calendar" size={16} />{item.duration}</span>}
       <div className="place-copy">
-        <h3>{item.name}</h3>
+        <h3><Link className="card-link" to={path} state={{ search }}>{item.name}</Link></h3>
         {tour ? <>
           <div className="place-meta"><span><Icon name="users" size={16} />Nhóm nhỏ</span>
             <span><Icon name="car" size={16} />{item.transport}</span></div>
@@ -28,7 +28,7 @@ export default function ExperienceCard({ item, tour, search, saved, toggle }) {
         </> : <div className="place-meta"><span><Icon name="pin" size={16} />{item.area}, Hà Giang</span>
           <small>{category[0]}</small></div>}
       </div>
-    </Link>
+    </div>
     <button className="place-heart" aria-pressed={favorite}
       aria-label={`${favorite ? 'Bỏ yêu thích' : 'Yêu thích'} ${item.name}`} onClick={() => toggle(path)}>
       <Icon name="heart" size={22} />

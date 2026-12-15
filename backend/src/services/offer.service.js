@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
 
-const offers = JSON.parse(readFileSync(new URL('../data/offers.json', import.meta.url), 'utf8'));
+import offers from '../data/offers.json' with { type: 'json' };
+import { findBySlug, tours } from './experience.service.js';
+
 const types = new Map(Object.entries({ homestay: 'Ưu đãi homestay', combo: 'Combo du lịch',
   voucher: 'Voucher giảm giá', 'dac-biet': 'Ưu đãi đặc biệt', 'theo-mua': 'Ưu đãi theo mùa' }));
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short' });
@@ -35,4 +36,7 @@ export function listOffers({ q = '', type = '', sort = 'newest', page, limit }, 
   } };
 }
 
-export const getOffer = slug => offers.find(item => item.slug === slug);
+export function getOffer(slug) {
+  const offer = findBySlug(offers, slug);
+  return offer && { ...offer, tour: findBySlug(tours, offer.tourSlug) ?? null };
+}

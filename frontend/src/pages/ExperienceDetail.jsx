@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { experienceApi, tourApi } from '../api/client';
 import useResource from '../api/useResource';
+import usePageTitle from '../hooks/usePageTitle';
 import DestinationMedia from '../components/DestinationMedia';
 import { experienceCategories } from '../components/ExperienceCard';
 import NearbyHomes from '../components/NearbyHomes';
@@ -33,6 +34,7 @@ export default function ExperienceDetail({ tour = false }) {
   const api = tour ? tourApi : experienceApi;
   const load = useCallback(signal => api.detail(slug, signal), [api, slug]);
   const { data: item, error, loading, retry } = useResource(load);
+  usePageTitle(item?.name);
   const label = tour ? 'tour' : 'trải nghiệm';
   return <main className="places place-detail">
     <Link className="place-back" to={{ pathname: '/trai-nghiem', search: state?.search ?? (tour ? 'view=tours' : '') }}>
@@ -41,12 +43,13 @@ export default function ExperienceDetail({ tour = false }) {
     {error && <p role="alert">{error.response?.status === 404 ? 'Không tìm thấy ' + label + '.' :
       <>Chưa tải được {label}. <button onClick={retry}>Thử lại</button></>}</p>}
     {item && <>
-      <header><h1>{item.name}</h1><div className="place-meta">
-        {tour ? <><span><Icon name="calendar" size={17} />{item.duration}</span>
-          <strong>Lịch trình gợi ý – liên hệ để được báo giá</strong></> :
-          <><span><Icon name="pin" size={17} />{item.area}, Hà Giang</span><span>{experienceCategories[item.category][0]}</span></>}
-      </div></header>
-      <DestinationMedia place={item} large icon={experienceCategories[item.category]?.[1]} />
+      <DestinationMedia place={item} large icon={experienceCategories[item.category]?.[1]}>
+        <header><h1>{item.name}</h1><div className="place-meta">
+          {tour ? <><span><Icon name="calendar" size={17} />{item.duration}</span>
+            <strong>Lịch trình gợi ý – liên hệ để được báo giá</strong></> :
+            <><span><Icon name="pin" size={17} />{item.area}, Hà Giang</span><span>{experienceCategories[item.category][0]}</span></>}
+        </div></header>
+      </DestinationMedia>
       {tour ? <TourStory item={item} /> : <>
         <div className="place-story exp-story">
           <section><h2>Giới thiệu</h2>{item.description.map(text => <p key={text}>{text}</p>)}

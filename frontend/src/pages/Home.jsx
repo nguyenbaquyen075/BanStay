@@ -1,161 +1,55 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { homestayApi } from '../api/client';
+import HomestayList from './HomestayList';
+import { destinationApi, experienceApi, homestayApi, offerApi, tourApi } from '../api/client';
 import useResource from '../api/useResource';
-import Hero from '../components/Hero';
-import Filters, { emptyFilters } from '../components/Filters';
-import StayCard from '../components/StayCard';
-import StayMap from '../components/StayMap';
-import Icon from '../components/Icon';
-import Dialog from '../components/Dialog';
+import {
+  Section, AreaGrid, DestinationMosaic, PlaceTicker, SeasonCalendar, ExperienceRail, TourGrid, OfferGrid, BookingBanner, maxDiscount, useStoredList,
+} from '../components/HomeHighlights';
 
-export default function Home({ saved, toggle }) {
-  const [params, setParams] = useSearchParams();
-  const preset = params.get('area') || '';
-  const [filters, setFilters] = useState(emptyFilters);
-  const selected = { ...filters, areas: preset ? preset.split(',') : [] };
-  const [search, setSearch] = useState({ guests: '2' });
-  const [sort, setSort] = useState('');
-  const [page, setPage] = useState(1);
-  const [compact, setCompact] = useState(false);
-  const [drawer, setDrawer] = useState(false);
-  const areas = useResource(homestayApi.areas);
-  const load = useCallback(
-    (signal) =>
-      homestayApi.list(
-        {
-          ...search,
-          area: preset || undefined,
-          minRating: filters.scores.length
-            ? Math.min(...filters.scores)
-            : undefined,
-          amenities: filters.amenities.join(',') || undefined,
-          sort: sort || undefined,
-          page,
-          limit: 3,
-        },
-        signal,
-      ),
-    [search, preset, filters, sort, page],
-  );
-  const result = useResource(load);
-  useEffect(() => setPage(1), [preset]);
-  function update(f) {
-    setFilters(f);
-    setParams(f.areas.length ? { area: f.areas.join(',') } : {}, {
-      replace: true,
-      preventScrollReset: true,
-    });
-    setPage(1);
-  }
-  function submit({ destination, guests, checkIn, checkOut }) {
-    update({ ...selected, areas: destination ? [destination] : [] });
-    setSearch({
-      guests,
-      checkIn: checkIn || undefined,
-      checkOut: checkOut || undefined,
-    });
-    document.getElementById('ket-qua')?.scrollIntoView({ block: 'nearest' });
-  }
-  const filterBox = (
-    <Filters areas={areas.data || []} filters={selected} update={update} />
-  );
-  const total = result.data?.pagination.total;
-  return (
-    <>
-      <Hero areas={areas.data || []} onSearch={submit} />
-      <main className="workspace" id="ket-qua">
-        <aside className="sidebar">{filterBox}</aside>
-        <section className="results">
-          <header className="result-head">
-            <h2>
-              {total === undefined
-                ? 'Homestay tại Hà Giang'
-                : `Có ${total} homestay tại Hà Giang`}
-            </h2>
-            <button className="filter-trigger" onClick={() => setDrawer(true)}>
-              <Icon name="sliders" />
-              Bộ lọc
-            </button>
-            <label className="sort">
-              Sắp xếp:{' '}
-              <select
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value);
-                  setPage(1);
-                }}
-              >
-                <option value="">Được yêu thích</option>
-                <option value="price_asc">Giá thấp đến cao</option>
-                <option value="price_desc">Giá cao đến thấp</option>
-              </select>
-            </label>
-            <div className="switch">
-              {['grid', 'list'].map((n, i) => (
-                <button
-                  key={n}
-                  aria-label={i ? 'Danh sách' : 'Lưới'}
-                  aria-pressed={compact === Boolean(i)}
-                  onClick={() => setCompact(Boolean(i))}
-                >
-                  <Icon name={n} size={16} />
-                </button>
-              ))}
-            </div>
-          </header>
-          {result.loading && <p role="status">Đang tìm homestay…</p>}
-          {(result.error || areas.error) && (
-            <p role="alert">
-              Chưa tải được dữ liệu homestay.{' '}
-              <button
-                onClick={() => {
-                  areas.retry();
-                  result.retry();
-                }}
-              >
-                Thử lại
-              </button>
-            </p>
-          )}
-          <div className={'cards ' + (compact ? 'compact' : '')}>
-            {result.data?.data.map((h) => (
-              <StayCard
-                key={h.slug}
-                home={h}
-                saved={Boolean(saved[h.slug])}
-                toggle={toggle}
-              />
-            ))}
-          </div>
-          {total === 0 && <p>Không tìm thấy homestay phù hợp.</p>}
-          {total > 3 && (
-            <nav className="pages" aria-label="Phân trang">
-              <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-                ← Trước
-              </button>
-              <span>
-                {page} / {Math.ceil(total / 3)}
-              </span>
-              <button
-                disabled={page * 3 >= total}
-                onClick={() => setPage(page + 1)}
-              >
-                Sau →
-              </button>
-            </nav>
-          )}
-        </section>
-        <StayMap highlight={result.data?.data.map((h) => h.slug) ?? []} />
-      </main>
-      {drawer && (
-        <Dialog title="Bộ lọc" drawer close={() => setDrawer(false)}>
-          {filterBox}
-          <button className="green" onClick={() => setDrawer(false)}>
-            Xem kết quả
-          </button>
-        </Dialog>
-      )}
-    </>
-  );
+const destinations = signal => destinationApi.list({ sort: 'featured', limit: 20 }, signal);
+const experiences = signal => experienceApi.list({ limit: 20 }, signal);
+const tours = signal => tourApi.list({ limit: 4 }, signal);
+const offers = signal => offerApi.list({ sort: 'discount', limit: 4 }, signal);
+const homes = signal => homestayApi.list({ limit: 50 }, signal);
+const areaList = signal => homestayApi.areas(signal);
+
+export default function Home({ saved, toggle, offerFavorites, toggleOffer }) {
+  const places = useResource(destinations);
+  const activities = useResource(experiences);
+  const routes = useResource(tours);
+  const deals = useResource(offers);
+  const stays = useResource(homes);
+  const areas = useResource(areaList);
+  const [expSaved, toggleExp] = useStoredList('hagiang-exp-favorites');
+  const areaState = areas.loading || stays.loading ? { loading: true } :
+    areas.error || stays.error ? { error: true, retry: () => { areas.retry(); stays.retry(); } } : { data: areas.data };
+  const discount = maxDiscount(deals.data?.data);
+  return <>
+    <HomestayList saved={saved} toggle={toggle} more="/homestay" />
+    <div className="home-highlights">
+      <Section title={<>Khám phá theo <mark>khu vực</mark></>} label="Khám phá theo khu vực" description="Chọn vùng bạn sẽ dừng chân và xem các homestay ở đó." to="/homestay"
+        more="Xem tất cả homestay" resource={areaState}>
+        <AreaGrid areas={areas.data || []} homes={stays.data?.data || []} />
+      </Section>
+      <PlaceTicker items={places.data?.data || []} />
+      <Section title={<>Điểm đến <mark>nổi bật</mark></>} label="Điểm đến nổi bật" description="Núi đèo, sông suối và bản làng nên ghé trên cung đường Hà Giang." to="/diem-den" resource={places}>
+        <DestinationMosaic items={places.data?.data || []} />
+      </Section>
+      <Section title={<>Hà Giang <mark>theo mùa</mark></>} label="Hà Giang theo mùa"
+        description="Mỗi mùa cung đường mang một màu khác. Chọn mùa để xem nên đi đâu.">
+        <SeasonCalendar places={places.data?.data || []} />
+      </Section>
+      <Section title={<>Trải nghiệm <mark>Hà Giang</mark></>} label="Trải nghiệm Hà Giang" description="Hoạt động cho những ngày khám phá: thiên nhiên, văn hóa, ẩm thực." to="/trai-nghiem" resource={activities}>
+        <ExperienceRail items={activities.data?.data || []} saved={expSaved} toggle={toggleExp} />
+      </Section>
+      <Section title={<>Tour <mark>gợi ý</mark></>} label="Tour gợi ý" description="Lịch trình sắp sẵn theo số ngày và các điểm dừng." to="/trai-nghiem?view=tours" more="Xem tất cả tour" resource={routes}>
+        <TourGrid items={routes.data?.data || []} saved={expSaved} toggle={toggleExp} />
+      </Section>
+      <Section id="uu-dai-noi-bat" className="hl-band" title={<>Ưu đãi <mark>homestay & tour</mark></>} label="Ưu đãi homestay & tour"
+        description={discount ? `Giảm đến ${discount}% cho gói nghỉ và trải nghiệm.` : 'Gói nghỉ và trải nghiệm đang giảm giá.'}
+        to="/uu-dai" more="Xem tất cả ưu đãi" resource={deals}>
+        <OfferGrid items={deals.data?.data || []} saved={offerFavorites} toggle={toggleOffer} />
+      </Section>
+      <BookingBanner areas={areas.data || []} />
+    </div>
+  </>;
 }
