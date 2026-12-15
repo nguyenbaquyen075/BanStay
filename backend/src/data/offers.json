@@ -1,0 +1,271 @@
+[
+  {
+    "slug": "dem-pho-da",
+    "title": "Đêm phố đá tại Nhà cổ Chú Thân",
+    "type": "homestay",
+    "discountPercent": 20,
+    "price": 80000,
+    "originalPrice": 100000,
+    "priceUnit": "đêm",
+    "duration": "2 ngày 1 đêm",
+    "groupSize": "1 người",
+    "validFrom": "2027-01-01",
+    "validTo": "2027-12-31",
+    "conditions": [
+      "Giá tính cho một đêm lưu trú.",
+      "Không cộng dồn với chương trình giảm giá khác."
+    ],
+    "includes": [
+      "Một đêm lưu trú tại Nhà cổ Homestay Chú Thân."
+    ],
+    "homestaySlug": "nha-co-chu-than",
+    "experienceSlug": "kham-pha-cho-phien-dong-van",
+    "image": "/images/homes/nha-co-chu-than-1.webp",
+    "createdAt": "2026-12-15",
+    "featured": true,
+    "demo": true
+  },
+  {
+    "slug": "hen-ma-pi-leng",
+    "title": "Combo hẹn Mã Pí Lèng",
+    "type": "combo",
+    "discountPercent": 30,
+    "price": 1670000,
+    "originalPrice": 2390000,
+    "priceUnit": "người",
+    "duration": "3 ngày 2 đêm",
+    "groupSize": "Nhóm 2–6 người",
+    "validFrom": "2027-01-01",
+    "validTo": "2027-12-31",
+    "conditions": [
+      "Giá tính riêng cho từng khách trong nhóm.",
+      "Không cộng dồn với chương trình giảm giá khác."
+    ],
+    "includes": [
+      "Xe theo tuyến",
+      "Hai đêm lưu trú"
+    ],
+    "tourSlug": "ha-giang-ma-pi-leng-dong-van",
+    "experienceSlug": "ngam-toan-canh-deo-ma-pi-leng",
+    "image": "/images/places/deo-ma-pi-leng.webp",
+    "credit": "Hoach Le Dinh · CC0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:M%C3%A3_P%C3%AD_L%C3%A8ng,_Vietnam.jpg",
+    "createdAt": "2026-12-14",
+    "featured": true,
+    "demo": true
+  },
+  {
+    "slug": "theo-mua-lua",
+    "title": "Theo mùa lúa Hoàng Su Phì",
+    "type": "theo-mua",
+    "discountPercent": 15,
+    "price": 1440000,
+    "originalPrice": 1690000,
+    "priceUnit": "người",
+    "duration": "2 ngày 1 đêm",
+    "groupSize": "Nhóm 2–6 người",
+    "validFrom": "2027-09-01",
+    "validTo": "2027-12-31",
+    "conditions": [
+      "Giá tính riêng cho từng khách trong nhóm.",
+      "Không cộng dồn với chương trình giảm giá khác."
+    ],
+    "includes": [
+      "Xe từ Vinh Quang",
+      "Một đêm tại bản"
+    ],
+    "tourSlug": "mua-vang-hoang-su-phi",
+    "experienceSlug": "mua-vang-hoang-su-phi",
+    "image": "/images/places/ruong-bac-thang-hoang-su-phi.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_B%E1%BA%A3n_Ph%C3%B9ng_1_-_NKS.jpg",
+    "createdAt": "2026-12-13",
+    "featured": true,
+    "demo": true
+  },
+  {
+    "slug": "buoc-chan-lung-cu",
+    "title": "Combo bước chân Lũng Cú",
+    "type": "combo",
+    "discountPercent": 25,
+    "price": 1190000,
+    "originalPrice": 1590000,
+    "priceUnit": "người",
+    "duration": "2 ngày 1 đêm",
+    "groupSize": "Nhóm 2–6 người",
+    "validFrom": "2027-01-01",
+    "validTo": "2027-12-31",
+    "conditions": [
+      "Giá tính riêng cho từng khách trong nhóm.",
+      "Không cộng dồn với chương trình giảm giá khác."
+    ],
+    "includes": [
+      "Xe giữa các điểm",
+      "Một đêm tại bản"
+    ],
+    "tourSlug": "kham-pha-lung-cu-dong-van",
+    "experienceSlug": "di-bo-tu-lo-lo-chai-den-cot-co-lung-cu",
+    "image": "/images/places/cot-co-lung-cu.webp",
+    "credit": "Vuong Tri Binh · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Lung_Cu_flag_tower_of_Ha_Giang_in_2014_06.jpg",
+    "createdAt": "2026-12-12",
+    "featured": true,
+    "demo": true
+  },
+  {
+    "slug": "nghi-ben-suoi",
+    "title": "Nghỉ bên suối ở Du Già Stream Lodge",
+    "type": "homestay",
+    "discountPercent": 15,
+    "price": 255000,
+    "originalPrice": 300000,
+    "priceUnit": "đêm",
+    "duration": "2 ngày 1 đêm",
+    "groupSize": "1 người",
+    "validFrom": "2027-01-01",
+    "validTo": "2027-12-31",
+    "conditions": [
+      "Giá tính cho một đêm lưu trú.",
+      "Không cộng dồn với chương trình giảm giá khác."
+    ],
+    "includes": [
+      "Một đêm lưu trú tại Du Già Stream Lodge."
+    ],
+    "homestaySlug": "du-gia-stream-lodge",
+    "experienceSlug": "ghe-thac-du-gia",
+    "image": "/images/homes/du-gia-stream-lodge-1.webp",
+    "createdAt": "2026-12-11",
+    "featured": false,
+    "demo": true
+  },
+  {
+    "slug": "phieu-hen-dong-van",
+    "title": "Voucher Bụi Homestay Đồng Văn",
+    "type": "voucher",
+    "discountPercent": 10,
+    "price": 90000,
+    "originalPrice": 100000,
+    "priceUnit": "đêm",
+    "duration": "2 ngày 1 đêm",
+    "groupSize": "1 người",
+    "validFrom": "2027-01-01",
+    "validTo": "2027-12-31",
+    "conditions": [
+      "Giá tính cho một đêm lưu trú.",
+      "Mỗi lượt lưu trú sử dụng một voucher."
+    ],
+    "includes": [
+      "Một đêm lưu trú tại Bụi Homestay Đồng Văn."
+    ],
+    "homestaySlug": "bui-homestay-dong-van",
+    "experienceSlug": "di-bo-kham-pha-pho-co-dong-van",
+    "image": "/images/homes/bui-homestay-dong-van-1.webp",
+    "createdAt": "2026-12-10",
+    "featured": false,
+    "demo": true
+  },
+  {
+    "slug": "sang-o-meo-vac",
+    "title": "Buổi sáng tại Auberge de Mèo Vạc",
+    "type": "dac-biet",
+    "discountPercent": 12,
+    "price": 335000,
+    "originalPrice": 380000,
+    "priceUnit": "đêm",
+    "duration": "2 ngày 1 đêm",
+    "groupSize": "1 người",
+    "validFrom": "2027-01-01",
+    "validTo": "2027-12-31",
+    "conditions": [
+      "Giá tính cho một đêm lưu trú.",
+      "Không cộng dồn với chương trình giảm giá khác."
+    ],
+    "includes": [
+      "Một đêm lưu trú tại Auberge de Mèo Vạc."
+    ],
+    "homestaySlug": "auberge-de-meo-vac",
+    "image": "/images/homes/auberge-de-meo-vac-1.webp",
+    "createdAt": "2026-12-09",
+    "featured": false,
+    "demo": true
+  },
+  {
+    "slug": "sac-hoa-sung-la",
+    "title": "Sắc hoa thung lũng Sủng Là",
+    "type": "theo-mua",
+    "discountPercent": 17,
+    "price": 570000,
+    "originalPrice": 690000,
+    "priceUnit": "người",
+    "duration": "1 ngày",
+    "groupSize": "Nhóm 2–6 người",
+    "validFrom": "2027-09-01",
+    "validTo": "2027-12-31",
+    "conditions": [
+      "Giá tính riêng cho từng khách trong nhóm.",
+      "Không cộng dồn với chương trình giảm giá khác."
+    ],
+    "includes": [
+      "Xe khứ hồi từ Đồng Văn",
+      "Thời gian tham quan trong ngày"
+    ],
+    "tourSlug": "kham-pha-thung-lung-sung-la",
+    "experienceSlug": "ngam-hoa-tam-giac-mach-o-sung-la",
+    "image": "/images/places/lang-van-hoa-lung-cam.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg",
+    "createdAt": "2026-12-08",
+    "featured": false,
+    "demo": true
+  },
+  {
+    "slug": "dung-chan-cuc-bac",
+    "title": "Dừng chân tại Cực Bắc Homestay",
+    "type": "homestay",
+    "discountPercent": 20,
+    "price": 160000,
+    "originalPrice": 200000,
+    "priceUnit": "đêm",
+    "duration": "2 ngày 1 đêm",
+    "groupSize": "1 người",
+    "validFrom": "2027-01-01",
+    "validTo": "2027-12-31",
+    "conditions": [
+      "Giá tính cho một đêm lưu trú.",
+      "Không cộng dồn với chương trình giảm giá khác."
+    ],
+    "includes": [
+      "Một đêm lưu trú tại Cực Bắc Homestay."
+    ],
+    "homestaySlug": "cuc-bac-homestay",
+    "image": "/images/homes/cuc-bac-homestay-1.webp",
+    "createdAt": "2026-12-07",
+    "featured": false,
+    "demo": true
+  },
+  {
+    "slug": "phieu-nghi-lang-tay",
+    "title": "Voucher một đêm ở Làng Tày",
+    "type": "voucher",
+    "discountPercent": 10,
+    "price": 225000,
+    "originalPrice": 250000,
+    "priceUnit": "đêm",
+    "duration": "2 ngày 1 đêm",
+    "groupSize": "1 người",
+    "validFrom": "2027-01-01",
+    "validTo": "2027-12-31",
+    "conditions": [
+      "Giá tính cho một đêm lưu trú.",
+      "Mỗi lượt lưu trú sử dụng một voucher."
+    ],
+    "includes": [
+      "Một đêm lưu trú tại Làng Tày Homestay."
+    ],
+    "homestaySlug": "lang-tay-homestay",
+    "image": "/images/homes/lang-tay-homestay-1.webp",
+    "createdAt": "2026-12-06",
+    "featured": false,
+    "demo": true
+  }
+]

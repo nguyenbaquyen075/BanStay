@@ -30,7 +30,7 @@ export default function Header({ open }) {
           <NavLink to="/diem-den">Điểm đến</NavLink>
           <NavLink to="/trai-nghiem" className={({ isActive }) => isActive || isTour ? 'active' : undefined}
             aria-current={isTour ? 'location' : 'page'}>Trải nghiệm</NavLink>
-          <button onClick={() => open('Ưu đãi')}>Ưu đãi</button>
+          <NavLink to="/uu-dai">Ưu đãi</NavLink>
         </nav>
         <div className="actions">
           {[
