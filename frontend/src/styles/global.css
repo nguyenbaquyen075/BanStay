@@ -1313,3 +1313,32 @@ body:has(.places) .top { background: white; box-shadow: var(--shadow); }
   .place-intro button { padding-inline: 14px; }
   .place-hero { aspect-ratio: 1.6; }
 }
+
+/* Trải nghiệm */
+.experiences .place-intro { margin-bottom: 30px; }
+.exp-categories { gap: 14px; }
+.exp-categories button { min-height: 52px; gap: 12px; }
+.exp-section { margin-top: 36px; }
+.exp-section > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.exp-section h2, .exp-section header a, .exp-duration { display: inline-flex; align-items: center; gap: 8px; }
+.exp-section h2 { font-size: clamp(20px, 1.8vw, 28px); line-height: 1.25; letter-spacing: -.6px; }
+.exp-section h2 svg, .exp-section header a, .exp-duration svg, .exp-offer strong { color: var(--green); }
+.exp-section header a { flex: none; font-size: 14px; font-weight: 600; }
+.exp-section header a:hover, .exp-story section a { text-decoration: underline; }
+.exp-card .place-media { aspect-ratio: 2.1; }
+.exp-card .place-copy { padding: 10px 16px 14px; }
+.exp-card .place-meta { margin: 8px 0 0; }
+.exp-card:has(.exp-duration) .place-media { aspect-ratio: 2.25; }
+.exp-card:has(.exp-duration) .place-meta { justify-content: flex-start; gap: 18px; }
+.exp-duration { position: absolute; left: 10px; top: 10px; padding: 5px 10px; border-radius: 8px; background: white; font-size: 13px; font-weight: 650; }
+.exp-offer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
+.exp-offer .green, .exp-contact { display: inline-flex; padding: 8px 16px; font-weight: 600; }
+.exp-story ul { padding-left: 20px; margin-block: 8px 16px; }
+.exp-story li + li, .exp-story h3 { margin-top: 8px; }
+.exp-story section a { color: var(--green); }
+@media (max-width: 580px) {
+  .exp-section { margin-top: 24px; }
+  .exp-section h2 svg { width: 22px; flex: none; }
+  .exp-section header a { gap: 4px; font-size: 12px; }
+  .exp-categories button { min-height: 44px; }
+}

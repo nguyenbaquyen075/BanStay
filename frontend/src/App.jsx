@@ -8,11 +8,13 @@ import NotFound from './pages/NotFound';
 import DestinationList from './pages/DestinationList';
 import DestinationDetail from './pages/DestinationDetail';
 
+import ExperienceList from './pages/ExperienceList';
+import ExperienceDetail from './pages/ExperienceDetail';
+
 const notices = {
   'Hỗ trợ 24/7': 'Kênh hỗ trợ trực tuyến đang được cập nhật.',
   'Đăng nhập': 'Chức năng đăng nhập đang được cập nhật.',
   'Ưu đãi': 'Hiện chưa có ưu đãi.',
-  'Trải nghiệm': 'Hiện chưa có trải nghiệm được đăng.',
 };
 export default function App() {
   const [modal, setModal] = useState('');
@@ -58,6 +60,9 @@ export default function App() {
         />
         <Route path="/diem-den" element={<DestinationList />} />
         <Route path="/diem-den/:slug" element={<DestinationDetail />} />
+        <Route path="/trai-nghiem" element={<ExperienceList />} />
+        <Route path="/trai-nghiem/:slug" element={<ExperienceDetail />} />
+        <Route path="/tour/:slug" element={<ExperienceDetail tour />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       {modal && (

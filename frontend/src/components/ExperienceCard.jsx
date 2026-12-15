@@ -1,0 +1,37 @@
+import { Link } from 'react-router-dom';
+import DestinationMedia from './DestinationMedia';
+import Icon from './Icon';
+
+export const experienceCategories = {
+  '': ['Tất cả', 'grid'],
+  'thien-nhien': ['Khám phá thiên nhiên', 'mountain'],
+  'van-hoa': ['Văn hóa bản địa', 'leaf'],
+  'am-thuc': ['Ẩm thực địa phương', 'utensils'],
+  trekking: ['Trekking – Đi bộ', 'walk'],
+  'check-in': ['Check-in', 'camera'],
+};
+
+export default function ExperienceCard({ item, tour, search, saved, toggle }) {
+  const path = (tour ? '/tour/' : '/trai-nghiem/') + item.slug;
+  const favorite = saved.includes(path);
+  const category = experienceCategories[item.category];
+  return <article className="place-card exp-card">
+    <Link to={path} state={{ search }}>
+      <DestinationMedia place={item} icon={category?.[1]} />
+      {tour && <span className="exp-duration"><Icon name="calendar" size={16} />{item.duration}</span>}
+      <div className="place-copy">
+        <h3>{item.name}</h3>
+        {tour ? <>
+          <div className="place-meta"><span><Icon name="users" size={16} />Nhóm nhỏ</span>
+            <span><Icon name="car" size={16} />{item.transport}</span></div>
+          <div className="exp-offer"><strong>Liên hệ báo giá</strong><span className="green">Liên hệ</span></div>
+        </> : <div className="place-meta"><span><Icon name="pin" size={16} />{item.area}, Hà Giang</span>
+          <small>{category[0]}</small></div>}
+      </div>
+    </Link>
+    <button className="place-heart" aria-pressed={favorite}
+      aria-label={`${favorite ? 'Bỏ yêu thích' : 'Yêu thích'} ${item.name}`} onClick={() => toggle(path)}>
+      <Icon name="heart" size={22} />
+    </button>
+  </article>;
+}

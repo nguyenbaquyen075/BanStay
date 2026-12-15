@@ -26,9 +26,14 @@ export const formatNumber = (number) =>
   new Intl.NumberFormat('vi-VN').format(number);
 export const formatPrice = (number) => `${formatNumber(number)} VNĐ`;
 
-export const destinationApi = {
-  list: (params, signal) =>
-    api.get('/destinations', { params, signal }).then(response => response.data),
-  detail: (slug, signal) =>
-    api.get(`/destinations/${encodeURIComponent(slug)}`, { signal }).then(response => response.data.data),
-};
+function catalogApi(path) {
+  return {
+    list: (params, signal) => api.get(path, { params, signal }).then(response => response.data),
+    detail: (slug, signal) => api.get(path + '/' + encodeURIComponent(slug), { signal })
+      .then(response => response.data.data),
+  };
+}
+
+export const destinationApi = catalogApi('/destinations');
+export const experienceApi = catalogApi('/experiences');
+export const tourApi = catalogApi('/tours');

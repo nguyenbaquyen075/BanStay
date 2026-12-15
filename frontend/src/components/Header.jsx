@@ -2,6 +2,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import Icon from './Icon';
 export default function Header({ open }) {
   const { pathname } = useLocation();
+  const isTour = pathname.startsWith('/tour/');
   return (
     <header className="top">
       <div className="top-inner">
@@ -23,15 +24,13 @@ export default function Header({ open }) {
         </Link>
         <nav aria-label="Điều hướng chính">
           <Link to="/">Trang chủ</Link>
-          <Link className={pathname.startsWith('/diem-den') ? undefined : 'active'} to="/#ket-qua">
+          <Link className={pathname === '/' || pathname.startsWith('/homestays/') ? 'active' : undefined} to="/#ket-qua">
             Homestay
           </Link>
           <NavLink to="/diem-den">Điểm đến</NavLink>
-          {['Trải nghiệm', 'Ưu đãi'].map((n) => (
-            <button key={n} onClick={() => open(n)}>
-              {n}
-            </button>
-          ))}
+          <NavLink to="/trai-nghiem" className={({ isActive }) => isActive || isTour ? 'active' : undefined}
+            aria-current={isTour ? 'location' : 'page'}>Trải nghiệm</NavLink>
+          <button onClick={() => open('Ưu đãi')}>Ưu đãi</button>
         </nav>
         <div className="actions">
           {[

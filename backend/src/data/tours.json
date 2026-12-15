@@ -1,0 +1,177 @@
+[
+  {
+    "slug": "ha-giang-ma-pi-leng-dong-van",
+    "name": "Hà Giang – Mã Pí Lèng – Đồng Văn",
+    "duration": "3 ngày 2 đêm",
+    "transport": "Xe du lịch",
+    "destinations": [
+      {
+        "slug": "cot-moc-km-0-ha-giang",
+        "name": "Cột mốc Km 0 Hà Giang"
+      },
+      {
+        "slug": "nui-doi-quan-ba",
+        "name": "Núi Đôi Quản Bạ"
+      },
+      {
+        "slug": "doc-tham-ma",
+        "name": "Dốc Thẩm Mã"
+      },
+      {
+        "slug": "pho-co-dong-van",
+        "name": "Phố cổ Đồng Văn"
+      },
+      {
+        "slug": "deo-ma-pi-leng",
+        "name": "Đèo Mã Pí Lèng"
+      }
+    ],
+    "itinerary": [
+      "Từ TP Hà Giang lên Quản Bạ, dừng ngắm núi đôi rồi tiếp tục đến Yên Minh nghỉ đêm.",
+      "Qua dốc Thẩm Mã đến Đồng Văn. Buổi chiều đi ngắm Mã Pí Lèng rồi về thị trấn Đồng Văn nghỉ.",
+      "Dạo phố cổ buổi sáng, dành phần còn lại của ngày để trở về TP Hà Giang qua Yên Minh."
+    ],
+    "included": [
+      "Xe theo tuyến",
+      "Hai đêm lưu trú"
+    ],
+    "excluded": [
+      "Thuyền Nho Quế",
+      "Chi tiêu cá nhân"
+    ],
+    "featured": true,
+    "image": "/images/places/doc-tham-ma.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:D%E1%BB%91c_Th%E1%BA%A9m_M%C3%A3_2022_-_NKS.jpg"
+  },
+  {
+    "slug": "kham-pha-lung-cu-dong-van",
+    "name": "Khám phá Lũng Cú – Đồng Văn",
+    "duration": "2 ngày 1 đêm",
+    "transport": "Xe du lịch",
+    "destinations": [
+      {
+        "slug": "pho-co-dong-van",
+        "name": "Phố cổ Đồng Văn"
+      },
+      {
+        "slug": "cot-co-lung-cu",
+        "name": "Cột cờ Lũng Cú"
+      },
+      {
+        "slug": "lang-lo-lo-chai",
+        "name": "Làng Lô Lô Chải"
+      },
+      {
+        "slug": "dinh-thu-ho-vuong",
+        "name": "Dinh thự họ Vương"
+      }
+    ],
+    "itinerary": [
+      "Khởi hành từ thị trấn Đồng Văn đến cột cờ Lũng Cú. Buổi chiều đi bộ trong bản Lô Lô Chải và nghỉ tại bản.",
+      "Từ Lũng Cú xuống Sà Phìn thăm dinh thự họ Vương rồi kết thúc ở thị trấn Đồng Văn."
+    ],
+    "included": [
+      "Xe giữa các điểm",
+      "Một đêm tại bản"
+    ],
+    "excluded": [
+      "Di chuyển đến Đồng Văn trước chuyến đi",
+      "Mua sắm riêng"
+    ],
+    "featured": true,
+    "image": "/images/places/cot-co-lung-cu.webp",
+    "credit": "Vuong Tri Binh · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Lung_Cu_flag_tower_of_Ha_Giang_in_2014_06.jpg"
+  },
+  {
+    "slug": "mua-vang-hoang-su-phi",
+    "name": "Mùa vàng Hoàng Su Phì",
+    "duration": "2 ngày 1 đêm",
+    "transport": "Xe du lịch",
+    "destinations": [
+      {
+        "slug": "ruong-bac-thang-hoang-su-phi",
+        "name": "Ruộng bậc thang Hoàng Su Phì"
+      }
+    ],
+    "itinerary": [
+      "Từ Vinh Quang đi Bản Phùng, nhận phòng tại bản rồi đi bộ ngắm các thửa ruộng gần nơi nghỉ.",
+      "Buổi sáng theo lối bản đến điểm ngắm ruộng, ăn trưa rồi trở về Vinh Quang."
+    ],
+    "included": [
+      "Xe từ Vinh Quang",
+      "Một đêm tại bản"
+    ],
+    "excluded": [
+      "Di chuyển đến Vinh Quang",
+      "Chi tiêu cá nhân"
+    ],
+    "featured": true,
+    "image": "/images/places/ruong-bac-thang-hoang-su-phi.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_B%E1%BA%A3n_Ph%C3%B9ng_1_-_NKS.jpg"
+  },
+  {
+    "slug": "kham-pha-thung-lung-sung-la",
+    "name": "Khám phá thung lũng Sủng Là",
+    "duration": "1 ngày",
+    "transport": "Xe du lịch",
+    "destinations": [
+      {
+        "slug": "lang-van-hoa-lung-cam",
+        "name": "Làng văn hóa Lũng Cẩm"
+      },
+      {
+        "slug": "nha-cua-pao",
+        "name": "Nhà của Pao"
+      },
+      {
+        "slug": "dinh-thu-ho-vuong",
+        "name": "Dinh thự họ Vương"
+      }
+    ],
+    "itinerary": [
+      "Từ Đồng Văn đi Sủng Là, dạo làng Lũng Cẩm và ghé Nhà của Pao. Sau bữa trưa, dừng ở dinh thự họ Vương trên đường về Đồng Văn."
+    ],
+    "included": [
+      "Xe khứ hồi từ Đồng Văn",
+      "Thời gian tham quan trong ngày"
+    ],
+    "excluded": [
+      "Lưu trú",
+      "Chi tiêu cá nhân"
+    ],
+    "featured": true,
+    "image": "/images/places/lang-van-hoa-lung-cam.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg"
+  },
+  {
+    "slug": "mot-ngay-o-du-gia",
+    "name": "Một ngày ở Du Già",
+    "duration": "1 ngày",
+    "transport": "Xe du lịch",
+    "destinations": [
+      {
+        "slug": "thac-du-gia",
+        "name": "Thác Du Già"
+      }
+    ],
+    "itinerary": [
+      "Bắt đầu tại Du Già, đi xe đến gần thác rồi đi bộ đoạn cuối. Sau bữa trưa ở làng, dành buổi chiều đi dạo trước khi kết thúc tại Du Già."
+    ],
+    "included": [
+      "Xe trong khu vực Du Già",
+      "Chặng đi bộ ra thác"
+    ],
+    "excluded": [
+      "Xe đến Du Già",
+      "Lưu trú"
+    ],
+    "featured": false,
+    "image": null,
+    "credit": null,
+    "creditUrl": null
+  }
+]

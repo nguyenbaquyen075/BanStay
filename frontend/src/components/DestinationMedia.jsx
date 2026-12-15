@@ -20,12 +20,12 @@ export const placeTypes = {
   'check-in': ['Check-in nổi bật', 'camera'],
 };
 
-export default function DestinationMedia({ place, large = false }) {
+export default function DestinationMedia({ place, large = false, icon }) {
   const [failed, setFailed] = useState(null);
   const showImage = place.image && place.image !== failed;
   return (
     <div className={'place-media' + (large ? ' place-hero' : '')}>
-      <Icon name={categories[place.category][1]} size={large ? 72 : 36} />
+      <Icon name={icon || categories[place.category]?.[1] || 'mountain'} size={large ? 72 : 36} />
       {showImage && <img src={place.image} alt={large ? place.name : ''} loading={large ? 'eager' : 'lazy'}
         onError={() => setFailed(place.image)} />}
       {showImage && place.credit && (

@@ -1,0 +1,262 @@
+[
+  {
+    "slug": "ngam-toan-canh-deo-ma-pi-leng",
+    "name": "Ngắm toàn cảnh đèo Mã Pí Lèng",
+    "category": "thien-nhien",
+    "area": "Mèo Vạc",
+    "destinationSlug": "deo-ma-pi-leng",
+    "summary": "Trên đường từ Đồng Văn sang Mèo Vạc, dòng Nho Quế hiện ra giữa hai sườn núi đá.",
+    "description": [
+      "Trên đường từ Đồng Văn sang Mèo Vạc, dòng Nho Quế hiện ra giữa hai sườn núi đá.",
+      "Chọn một điểm ngắm có chỗ đỗ xe rồi đi bộ vài bước để thấy đường đèo uốn theo sườn núi phía đối diện."
+    ],
+    "bestTime": "Ban ngày khi trời quang và ít sương.",
+    "notes": "Dừng trong khu vực dành cho khách, giữ khoảng cách với mép vực.",
+    "lat": 23.241,
+    "lng": 105.411,
+    "featured": true,
+    "image": "/images/places/deo-ma-pi-leng.webp",
+    "credit": "Hoach Le Dinh · CC0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:M%C3%A3_P%C3%AD_L%C3%A8ng,_Vietnam.jpg"
+  },
+  {
+    "slug": "du-thuyen-song-nho-que",
+    "name": "Du thuyền sông Nho Quế",
+    "category": "thien-nhien",
+    "area": "Mèo Vạc",
+    "destinationSlug": "song-nho-que-va-hem-tu-san",
+    "summary": "Xuôi theo dòng Nho Quế bằng thuyền, bạn có thể nhìn lên những vách đá dựng đứng của hẻm Tu Sản.",
+    "description": [
+      "Xuôi theo dòng Nho Quế bằng thuyền, bạn có thể nhìn lên những vách đá dựng đứng của hẻm Tu Sản.",
+      "Hãy dành thời gian cho cả chặng đến bến. Từ mặt nước, cùng một sườn núi trông rất khác so với khi nhìn xuống từ Mã Pí Lèng."
+    ],
+    "bestTime": "Ngày ít mưa, khi bến xác nhận có chuyến.",
+    "notes": "Hỏi bến về điểm đón và mặc áo phao theo hướng dẫn.",
+    "lat": 23.241,
+    "lng": 105.412,
+    "featured": true,
+    "image": "/images/places/song-nho-que-va-hem-tu-san.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:S%C3%B4ng_Nho_Qu%E1%BA%BF_2022_-_NKS.jpg"
+  },
+  {
+    "slug": "kham-pha-cho-phien-dong-van",
+    "name": "Khám phá chợ phiên Đồng Văn",
+    "category": "van-hoa",
+    "area": "Đồng Văn",
+    "destinationSlug": "pho-co-dong-van",
+    "summary": "Buổi chợ là dịp người dân quanh Đồng Văn mang nông sản và đồ dùng xuống thị trấn.",
+    "description": [
+      "Buổi chợ là dịp người dân quanh Đồng Văn mang nông sản và đồ dùng xuống thị trấn.",
+      "Đi chậm qua khu rau và hàng ăn để quan sát nhịp mua bán. Có thể kết hợp một vòng phố cổ sau buổi chợ."
+    ],
+    "bestTime": "Sáng phiên chợ Chủ nhật.",
+    "notes": "Xin phép trước khi chụp chân dung người bán hàng.",
+    "lat": 23.278,
+    "lng": 105.363,
+    "featured": true,
+    "image": null,
+    "credit": null,
+    "creditUrl": null
+  },
+  {
+    "slug": "mua-vang-hoang-su-phi",
+    "name": "Mùa vàng Hoàng Su Phì",
+    "category": "thien-nhien",
+    "area": "Hoàng Su Phì",
+    "destinationSlug": "ruong-bac-thang-hoang-su-phi",
+    "summary": "Vào vụ lúa chín, các thửa ruộng bậc thang đổi màu theo từng sườn núi.",
+    "description": [
+      "Vào vụ lúa chín, các thửa ruộng bậc thang đổi màu theo từng sườn núi.",
+      "Đi bộ theo lối bản để ngắm ruộng từ nhiều cao độ. Mỗi thửa có thể được gặt ở một thời điểm khác nhau."
+    ],
+    "bestTime": "Mùa thu, hỏi người trong bản về tiến độ gặt.",
+    "notes": "Đi theo đường có sẵn và tránh giẫm lên bờ ruộng.",
+    "lat": 22.677,
+    "lng": 104.671,
+    "featured": true,
+    "image": "/images/places/ruong-bac-thang-hoang-su-phi.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_B%E1%BA%A3n_Ph%C3%B9ng_1_-_NKS.jpg"
+  },
+  {
+    "slug": "tim-hieu-nghe-det-lanh-lung-tam",
+    "name": "Tìm hiểu nghề dệt lanh Lùng Tám",
+    "category": "van-hoa",
+    "area": "Quản Bạ",
+    "destinationSlug": "thung-lung-lung-tam",
+    "summary": "Ở Lùng Tám, sợi lanh được người Mông dùng để dệt thành vải.",
+    "description": [
+      "Ở Lùng Tám, sợi lanh được người Mông dùng để dệt thành vải.",
+      "Hỏi người thợ về quá trình chuẩn bị sợi rồi quan sát cách đưa thoi qua khung dệt. Nếu muốn thử một công đoạn, hãy trao đổi với chủ nhà."
+    ],
+    "bestTime": "Ban ngày, hẹn trước với nơi đón khách.",
+    "notes": "Hỏi trước khi chạm vào khung dệt hoặc chụp ảnh.",
+    "lat": 23.028,
+    "lng": 105.058,
+    "featured": false,
+    "image": null,
+    "credit": null,
+    "creditUrl": null
+  },
+  {
+    "slug": "an-banh-cuon-trung-dong-van",
+    "name": "Ăn bánh cuốn trứng Đồng Văn",
+    "category": "am-thuc",
+    "area": "Đồng Văn",
+    "destinationSlug": "pho-co-dong-van",
+    "summary": "Một bữa sáng ở Đồng Văn có thể bắt đầu bằng đĩa bánh cuốn trứng nóng ăn cùng nước dùng.",
+    "description": [
+      "Một bữa sáng ở Đồng Văn có thể bắt đầu bằng đĩa bánh cuốn trứng nóng ăn cùng nước dùng.",
+      "Chọn chỗ ngồi cạnh quầy tráng bánh để xem người bán dàn bột, thêm trứng rồi gấp lớp bánh mỏng ngay trên mặt vải."
+    ],
+    "bestTime": "Buổi sáng ở thị trấn Đồng Văn.",
+    "notes": "Hỏi quán về thành phần nước dùng nếu có chế độ ăn riêng.",
+    "lat": 23.278,
+    "lng": 105.363,
+    "featured": false,
+    "image": null,
+    "credit": null,
+    "creditUrl": null
+  },
+  {
+    "slug": "thu-thang-co-o-cho-dong-van",
+    "name": "Thử thắng cố ở chợ Đồng Văn",
+    "category": "am-thuc",
+    "area": "Đồng Văn",
+    "destinationSlug": "pho-co-dong-van",
+    "summary": "Ở khu ăn uống của chợ, bạn có thể hỏi thăm hàng bán thắng cố để thử món ăn vùng cao này.",
+    "description": [
+      "Ở khu ăn uống của chợ, bạn có thể hỏi thăm hàng bán thắng cố để thử món ăn vùng cao này.",
+      "Mỗi hàng có cách nấu riêng. Hỏi người bán về nguyên liệu và gọi một phần nhỏ nếu đây là lần đầu nếm thử."
+    ],
+    "bestTime": "Buổi sáng ngày chợ phiên.",
+    "notes": "Xác nhận thành phần và giá với người bán trước khi gọi món.",
+    "lat": 23.278,
+    "lng": 105.363,
+    "featured": false,
+    "image": null,
+    "credit": null,
+    "creditUrl": null
+  },
+  {
+    "slug": "di-bo-tu-lo-lo-chai-den-cot-co-lung-cu",
+    "name": "Đi bộ từ Lô Lô Chải đến cột cờ Lũng Cú",
+    "category": "trekking",
+    "area": "Lũng Cú",
+    "destinationSlug": "lang-lo-lo-chai",
+    "summary": "Từ bản Lô Lô Chải dưới chân núi Rồng, đi bộ về phía cột cờ để nhìn lại thung lũng từ trên cao.",
+    "description": [
+      "Từ bản Lô Lô Chải dưới chân núi Rồng, đi bộ về phía cột cờ để nhìn lại thung lũng từ trên cao.",
+      "Dành thời gian cho đoạn bậc thang cuối và nghỉ giữa chặng. Có thể trở lại bản theo đường cũ sau khi tham quan."
+    ],
+    "bestTime": "Buổi sáng khô ráo.",
+    "notes": "Mang nước và hỏi đường ở bản trước khi xuất phát.",
+    "lat": 23.364,
+    "lng": 105.31,
+    "featured": false,
+    "image": "/images/places/lang-lo-lo-chai.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:L%C3%B4_L%C3%B4_Ch%E1%BA%A3i_2022_-_NKS.jpg"
+  },
+  {
+    "slug": "ghe-thac-du-gia",
+    "name": "Ghé thác Du Già",
+    "category": "thien-nhien",
+    "area": "Du Già",
+    "destinationSlug": "thac-du-gia",
+    "summary": "Từ làng ở Du Già, ghé dòng thác để nghỉ bên suối giữa những tán cây.",
+    "description": [
+      "Từ làng ở Du Già, ghé dòng thác để nghỉ bên suối giữa những tán cây.",
+      "Có thể ngồi trên bờ ngắm dòng nước thay vì xuống suối. Lưu lượng nước thay đổi theo mưa ở thượng nguồn."
+    ],
+    "bestTime": "Ngày khô ráo, sau khi hỏi tình hình nước tại bản.",
+    "notes": "Tránh đá trơn và không xuống nước khi dòng chảy mạnh.",
+    "lat": 22.926,
+    "lng": 105.198,
+    "featured": false,
+    "image": null,
+    "credit": null,
+    "creditUrl": null
+  },
+  {
+    "slug": "ngam-hoa-tam-giac-mach-o-sung-la",
+    "name": "Ngắm hoa tam giác mạch ở Sủng Là",
+    "category": "check-in",
+    "area": "Đồng Văn",
+    "destinationSlug": "lang-van-hoa-lung-cam",
+    "summary": "Khi hoa tam giác mạch nở, những khoảnh đất canh tác ở thung lũng Sủng Là có thêm những dải hoa hồng nhạt.",
+    "description": [
+      "Khi hoa tam giác mạch nở, những khoảnh đất canh tác ở thung lũng Sủng Là có thêm những dải hoa hồng nhạt.",
+      "Kết hợp thăm làng Lũng Cẩm với một vòng đi bộ ven vườn. Diện tích trồng và thời điểm nở thay đổi theo từng vụ."
+    ],
+    "bestTime": "Cuối thu, kiểm tra tình hình hoa trước chuyến đi.",
+    "notes": "Xin phép chủ vườn và chụp từ lối đi.",
+    "lat": 23.226,
+    "lng": 105.203,
+    "featured": false,
+    "image": null,
+    "credit": null,
+    "creditUrl": null
+  },
+  {
+    "slug": "chup-anh-doc-tham-ma",
+    "name": "Chụp ảnh dốc Thẩm Mã",
+    "category": "check-in",
+    "area": "Đồng Văn",
+    "destinationSlug": "doc-tham-ma",
+    "summary": "Từ điểm nhìn phía trên, con dốc hiện thành một chuỗi khúc cua nối tiếp giữa hai sườn núi.",
+    "description": [
+      "Từ điểm nhìn phía trên, con dốc hiện thành một chuỗi khúc cua nối tiếp giữa hai sườn núi.",
+      "Chọn khung hình từ khu vực dừng chân để lấy trọn đường cong. Ngày có mây thấp, tầm nhìn có thể thay đổi nhanh."
+    ],
+    "bestTime": "Ban ngày, khi nhìn rõ toàn bộ khúc cua.",
+    "notes": "Giữ lối xe qua lại thông thoáng.",
+    "lat": 23.169,
+    "lng": 105.194,
+    "featured": false,
+    "image": "/images/places/doc-tham-ma.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:D%E1%BB%91c_Th%E1%BA%A9m_M%C3%A3_2022_-_NKS.jpg"
+  },
+  {
+    "slug": "di-bo-kham-pha-pho-co-dong-van",
+    "name": "Đi bộ khám phá phố cổ Đồng Văn",
+    "category": "trekking",
+    "area": "Đồng Văn",
+    "destinationSlug": "pho-co-dong-van",
+    "summary": "Một vòng dạo bộ qua phố cổ Đồng Văn đưa bạn ngang những dãy nhà thấp dưới chân núi đá.",
+    "description": [
+      "Một vòng dạo bộ qua phố cổ Đồng Văn đưa bạn ngang những dãy nhà thấp dưới chân núi đá.",
+      "Dành thời gian quan sát mái ngói và mặt tiền từng ngôi nhà. Dừng ở quán nhỏ trong phố để nghỉ chân giữa buổi đi bộ."
+    ],
+    "bestTime": "Sáng sớm hoặc cuối buổi chiều.",
+    "notes": "Hỏi ý chủ nhà nếu muốn vào sân hoặc chụp bên trong.",
+    "lat": 23.278,
+    "lng": 105.363,
+    "featured": false,
+    "image": "/images/places/pho-co-dong-van.webp",
+    "credit": "HuangWending18072009 · CC0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Dong_Van_old_town.jpg"
+  },
+  {
+    "slug": "tham-dinh-thu-ho-vuong",
+    "name": "Thăm dinh thự họ Vương",
+    "category": "van-hoa",
+    "area": "Đồng Văn",
+    "destinationSlug": "dinh-thu-ho-vuong",
+    "summary": "Ở Sà Phìn, dành một buổi tìm hiểu dinh thự họ Vương qua các khoảng sân và dãy nhà nối nhau.",
+    "description": [
+      "Ở Sà Phìn, dành một buổi tìm hiểu dinh thự họ Vương qua các khoảng sân và dãy nhà nối nhau.",
+      "Quan sát chi tiết gỗ, đá và cách các phòng mở ra sân. Đi theo lối tham quan để thấy được bố cục của cả khu nhà."
+    ],
+    "bestTime": "Ban ngày trong giờ mở cửa.",
+    "notes": "Tuân theo biển chỉ dẫn tại di tích.",
+    "lat": 23.256,
+    "lng": 105.262,
+    "featured": false,
+    "image": "/images/places/dinh-thu-ho-vuong.webp",
+    "credit": "Khánh Hmoong · CC BY 2.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg"
+  }
+]
