@@ -1,0 +1,461 @@
+[
+  {
+    "slug": "deo-ma-pi-leng",
+    "name": "Đèo Mã Pí Lèng",
+    "area": "Mèo Vạc",
+    "areaId": "meo-vac",
+    "types": [
+      "danh-lam",
+      "check-in"
+    ],
+    "category": "nui-deo",
+    "summary": "Đường Hạnh Phúc men theo vách đá phía trên sông Nho Quế.",
+    "description": [
+      "Từ Đồng Văn sang Mèo Vạc, triền núi mở dần để lộ dòng Nho Quế nằm sâu dưới chân đèo.",
+      "Tại điểm dừng trên cao, có thể lần theo hướng dòng sông bằng mắt rồi nhìn ngược lại những khúc đường vừa đi qua."
+    ],
+    "bestTime": "Chọn buổi sáng trời quang, khi mây đã tan khỏi sườn núi.",
+    "tips": "Dừng ở chỗ có khoảng đỗ, tránh đứng ở khúc cua.",
+    "lat": 23.241,
+    "lng": 105.411,
+    "featured": 1,
+    "image": "/images/places/deo-ma-pi-leng.webp",
+    "credit": "Hoach Le Dinh · CC0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:M%C3%A3_P%C3%AD_L%C3%A8ng,_Vietnam.jpg"
+  },
+  {
+    "slug": "cot-co-lung-cu",
+    "name": "Cột cờ Lũng Cú",
+    "area": "Lũng Cú",
+    "areaId": "lung-cu",
+    "types": [
+      "di-tich",
+      "check-in"
+    ],
+    "category": "check-in",
+    "summary": "Từ núi Rồng, những thửa ruộng và mái nhà Lũng Cú trải ra dưới chân cột cờ.",
+    "description": [
+      "Bậc đá dẫn từ chân núi Rồng lên khoảng sân quanh cột cờ. Càng lên cao, những triền ruộng dưới thung lũng càng hiện rõ.",
+      "Có thể dành phần còn lại của buổi để đi bộ trong làng Lô Lô Chải gần đó."
+    ],
+    "bestTime": "Buổi sáng ít sương thuận tiện cho việc leo bậc và ngắm làng.",
+    "tips": "Mang nước và chọn giày bám tốt.",
+    "lat": 23.364,
+    "lng": 105.316,
+    "featured": 2,
+    "image": "/images/places/cot-co-lung-cu.webp",
+    "credit": "Vuong Tri Binh · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Lung_Cu_flag_tower_of_Ha_Giang_in_2014_06.jpg"
+  },
+  {
+    "slug": "ruong-bac-thang-hoang-su-phi",
+    "name": "Ruộng bậc thang Hoàng Su Phì",
+    "area": "Hoàng Su Phì",
+    "areaId": "hoang-su-phi",
+    "types": [
+      "danh-lam",
+      "thien-nhien"
+    ],
+    "category": "thien-nhien",
+    "summary": "Ruộng lúa ở Bản Luốc ôm theo sườn núi thành từng tầng.",
+    "description": [
+      "Bản Luốc là một trong những nơi có thể ngắm ruộng bậc thang ở Hoàng Su Phì. Từ trên đường làng, từng dải bờ ruộng nối nhau xuống đáy thung lũng.",
+      "Diện mạo của sườn núi thay đổi theo vụ canh tác. Mặt ruộng phản chiếu bầu trời lúc đổ nước rồi chuyển dần sang xanh và vàng."
+    ],
+    "bestTime": "Mùa lúa chín thường vào khoảng tháng 9, nên hỏi người dân về vụ gặt.",
+    "tips": "Đi theo đường chung và xin phép trước khi xuống ruộng.",
+    "lat": 22.677,
+    "lng": 104.671,
+    "featured": 3,
+    "image": "/images/places/ruong-bac-thang-hoang-su-phi.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_B%E1%BA%A3n_Ph%C3%B9ng_1_-_NKS.jpg"
+  },
+  {
+    "slug": "doc-tham-ma",
+    "name": "Dốc Thẩm Mã",
+    "area": "Đồng Văn",
+    "areaId": "dong-van",
+    "types": [
+      "danh-lam",
+      "check-in"
+    ],
+    "category": "nui-deo",
+    "summary": "Những khúc cua nối nhau trên đường từ Yên Minh lên Đồng Văn.",
+    "description": [
+      "Đoạn quốc lộ leo qua sườn dốc bằng một chuỗi đường vòng. Từ điểm dừng phía trên, đường vừa đi qua trông như một nét gấp giữa núi.",
+      "Có thể ghé dốc trên chặng đi Phố Cáo rồi tiếp tục tới thung lũng Sủng Là."
+    ],
+    "bestTime": "Ngày khô ráo, có đủ ánh sáng để nhìn rõ các khúc cua.",
+    "tips": "Đỗ xe gọn ngoài làn đường trước khi chụp ảnh.",
+    "lat": 23.169,
+    "lng": 105.194,
+    "featured": 4,
+    "image": "/images/places/doc-tham-ma.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:D%E1%BB%91c_Th%E1%BA%A9m_M%C3%A3_2022_-_NKS.jpg"
+  },
+  {
+    "slug": "pho-co-dong-van",
+    "name": "Phố cổ Đồng Văn",
+    "area": "Đồng Văn",
+    "areaId": "dong-van",
+    "types": [
+      "van-hoa",
+      "di-tich"
+    ],
+    "category": "van-hoa",
+    "summary": "Những nếp nhà mái ngói nằm san sát giữa thị trấn cao nguyên.",
+    "description": [
+      "Đi bộ quanh khu phố cổ, bạn có thể nhìn gần những mái ngói, hàng hiên và cửa gỗ của các ngôi nhà ven phố.",
+      "Buổi sáng phù hợp để kết hợp ghé chợ. Đến chiều, hãy dành thời gian ngồi dưới hiên và ngắm phố khi dòng khách thưa dần."
+    ],
+    "bestTime": "Sáng sớm hoặc cuối buổi chiều.",
+    "tips": "Hỏi gia chủ trước khi bước vào sân nhà.",
+    "lat": 23.278,
+    "lng": 105.363,
+    "featured": 5,
+    "image": "/images/places/pho-co-dong-van.webp",
+    "credit": "HuangWending18072009 · CC0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Dong_Van_old_town.jpg"
+  },
+  {
+    "slug": "song-nho-que-va-hem-tu-san",
+    "name": "Sông Nho Quế và hẻm Tu Sản",
+    "area": "Mèo Vạc",
+    "areaId": "meo-vac",
+    "types": [
+      "song-suoi-thac",
+      "danh-lam"
+    ],
+    "category": "song-thac",
+    "summary": "Dòng Nho Quế chảy giữa hai vách đá dựng đứng ở hẻm Tu Sản.",
+    "description": [
+      "Dưới đèo Mã Pí Lèng, một đoạn sông Nho Quế đi qua khe núi hẹp. Hai bên bờ là những lớp đá vôi dựng cao khỏi mặt nước.",
+      "Từ trên đèo có thể thấy hướng dòng chảy. Trên thuyền, tầm nhìn hẹp lại giữa các vách núi."
+    ],
+    "bestTime": "Chọn ngày thời tiết ổn định và kiểm tra lịch thuyền trước khi xuống bến.",
+    "tips": "Mặc áo phao và nghe hướng dẫn của người lái thuyền.",
+    "lat": 23.241,
+    "lng": 105.412,
+    "featured": 6,
+    "image": "/images/places/song-nho-que-va-hem-tu-san.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:S%C3%B4ng_Nho_Qu%E1%BA%BF_2022_-_NKS.jpg"
+  },
+  {
+    "slug": "nui-doi-quan-ba",
+    "name": "Núi Đôi Quản Bạ",
+    "area": "Quản Bạ",
+    "areaId": "quan-ba",
+    "types": [
+      "danh-lam",
+      "thien-nhien"
+    ],
+    "category": "thien-nhien",
+    "summary": "Hai ngọn núi tròn nhô lên giữa thung lũng Tam Sơn.",
+    "description": [
+      "Nhìn từ sườn núi phía trên Tam Sơn, Núi Đôi nổi bật giữa ruộng và nhà dân. Đường nét tròn của hai ngọn núi khác hẳn những dãy đá lởm chởm phía sau.",
+      "Góc nhìn rộng còn cho thấy cách ruộng đồng bao quanh thị trấn, nhất là khi lúa đã lên xanh."
+    ],
+    "bestTime": "Buổi sáng sau khi sương tan.",
+    "tips": "Chọn điểm ngắm trên cao để thấy cả hai ngọn núi.",
+    "lat": 23.064,
+    "lng": 105.001,
+    "featured": 7,
+    "image": "/images/places/nui-doi-quan-ba.webp",
+    "credit": "Benjamin Smith · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Qu%E1%BA%A3n_B%E1%BA%A1,_Vietnam_-_2.jpg"
+  },
+  {
+    "slug": "lang-lo-lo-chai",
+    "name": "Làng Lô Lô Chải",
+    "area": "Lũng Cú",
+    "areaId": "lung-cu",
+    "types": [
+      "van-hoa",
+      "check-in"
+    ],
+    "category": "ban-lang",
+    "summary": "Làng của người Lô Lô nằm dưới chân núi Rồng ở Lũng Cú.",
+    "description": [
+      "Trong những ngõ nhỏ của Lô Lô Chải, tường đất và mái ngói tạo nên dáng nhà đặc trưng. Từ một số khoảng sân có thể nhìn lên cột cờ trên núi.",
+      "Đi bộ chậm qua làng là cách để thấy cả những chi tiết nhỏ như hàng rào đá và các khoảng vườn sát nhà."
+    ],
+    "bestTime": "Sáng hoặc chiều khi ánh sáng dịu.",
+    "tips": "Xin phép trước khi chụp người dân hoặc không gian sinh hoạt.",
+    "lat": 23.364,
+    "lng": 105.31,
+    "featured": 8,
+    "image": "/images/places/lang-lo-lo-chai.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:L%C3%B4_L%C3%B4_Ch%E1%BA%A3i_2022_-_NKS.jpg"
+  },
+  {
+    "slug": "dinh-thu-ho-vuong",
+    "name": "Dinh thự họ Vương",
+    "area": "Đồng Văn",
+    "areaId": "dong-van",
+    "types": [
+      "di-tich",
+      "van-hoa"
+    ],
+    "category": "van-hoa",
+    "summary": "Khu dinh nhà họ Vương ở Sà Phìn có nhiều lớp sân, nhà gỗ và tường đá.",
+    "description": [
+      "Từ cổng dinh, lối tham quan lần lượt mở vào các sân trong. Bố cục khép kín khiến mỗi lần qua cửa lại có một góc nhìn khác vào mái và hiên nhà.",
+      "Hãy dành thời gian quan sát phần chân cột, khung cửa và các chi tiết chạm khắc còn thấy được."
+    ],
+    "bestTime": "Ban ngày để nhìn rõ chi tiết trong các gian nhà.",
+    "tips": "Theo biển chỉ dẫn và tránh chạm vào hiện vật.",
+    "lat": 23.256,
+    "lng": 105.262,
+    "featured": 9,
+    "image": "/images/places/dinh-thu-ho-vuong.webp",
+    "credit": "Khánh Hmoong · CC BY 2.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg"
+  },
+  {
+    "slug": "cong-troi-quan-ba",
+    "name": "Cổng trời Quản Bạ",
+    "area": "Quản Bạ",
+    "areaId": "quan-ba",
+    "types": [
+      "danh-lam",
+      "check-in"
+    ],
+    "category": "nui-deo",
+    "summary": "Một điểm dừng trên đường đèo trước khi xuống thung lũng Tam Sơn.",
+    "description": [
+      "Quốc lộ 4C lên cao qua các sườn núi rồi đổ xuống phía Tam Sơn. Cổng trời đánh dấu đoạn chuyển cảnh từ đường đèo sang vùng thung lũng mở.",
+      "Ngày mây thấp, cảnh vật có thể thay đổi chỉ trong một quãng dừng ngắn."
+    ],
+    "bestTime": "Ghé lúc trời sáng và tầm nhìn tốt.",
+    "tips": "Mang áo khoác vì điểm dừng đón gió.",
+    "lat": 23.049,
+    "lng": 104.993,
+    "featured": 10,
+    "image": "/images/places/cong-troi-quan-ba.webp"
+  },
+  {
+    "slug": "rung-thong-yen-minh",
+    "name": "Rừng thông Yên Minh",
+    "area": "Yên Minh",
+    "areaId": "yen-minh",
+    "types": [
+      "thien-nhien",
+      "danh-lam"
+    ],
+    "category": "thien-nhien",
+    "summary": "Những sườn đồi phủ thông nằm trên đường đi Yên Minh.",
+    "description": [
+      "Trên cung đường qua rừng, thân thông mọc thành từng hàng trên nền lá khô. Khoảng râm dưới tán cây là điểm nghỉ giữa hai chặng đèo.",
+      "Có thể dừng ở lối vào rừng rồi đi bộ một đoạn ngắn để ngắm đồi từ bên trong."
+    ],
+    "bestTime": "Buổi sáng ngày khô ráo.",
+    "tips": "Mang rác ra khỏi rừng và giữ lối đi thông thoáng.",
+    "lat": 23.167,
+    "lng": 105.054,
+    "featured": 11,
+    "image": "/images/places/rung-thong-yen-minh.webp"
+  },
+  {
+    "slug": "doc-chin-khoanh",
+    "name": "Dốc Chín Khoanh",
+    "area": "Đồng Văn",
+    "areaId": "dong-van",
+    "types": [
+      "danh-lam",
+      "check-in"
+    ],
+    "category": "nui-deo",
+    "summary": "Đường dốc uốn nhiều vòng trên chặng từ Phố Cáo tới Sủng Là.",
+    "description": [
+      "Ở Chín Khoanh, những đoạn đường ngắn đổi hướng liên tiếp theo sườn núi. Mỗi lần lên cao lại mở ra một góc khác của thung lũng.",
+      "Đây là điểm dừng thuận đường khi ghé làng Lũng Cẩm và Nhà của Pao."
+    ],
+    "bestTime": "Chọn ngày đường khô, ít sương.",
+    "tips": "Quan sát từ chỗ dừng rộng, tránh đi bộ ra giữa đường.",
+    "lat": 23.21,
+    "lng": 105.195,
+    "featured": 12,
+    "image": "/images/places/doc-chin-khoanh.webp"
+  },
+  {
+    "slug": "thac-du-gia",
+    "name": "Thác Du Già",
+    "area": "Du Già",
+    "areaId": "du-gia",
+    "types": [
+      "song-suoi-thac",
+      "thien-nhien"
+    ],
+    "category": "song-thac",
+    "summary": "Nước từ sườn rừng đổ qua bậc đá xuống một vũng suối ở Du Già.",
+    "description": [
+      "Đường tới thác rời khu dân cư và men vào vùng cây xanh. Ở chân thác, nước tập trung trong lòng suối rồi tiếp tục chảy qua những tảng đá.",
+      "Có thể kết hợp một buổi đi thác với thời gian nghỉ ở các bản trong thung lũng Du Già."
+    ],
+    "bestTime": "Chọn ngày khô và hỏi tình hình dòng nước sau mưa.",
+    "tips": "Đá cạnh mép nước dễ trơn, nên đi giày có độ bám.",
+    "lat": 22.926,
+    "lng": 105.198,
+    "featured": 13,
+    "image": "/images/places/thac-du-gia.webp"
+  },
+  {
+    "slug": "lang-van-hoa-lung-cam",
+    "name": "Làng văn hóa Lũng Cẩm",
+    "area": "Đồng Văn",
+    "areaId": "dong-van",
+    "types": [
+      "van-hoa"
+    ],
+    "category": "ban-lang",
+    "summary": "Một làng nhỏ với nhà trình tường nằm trong thung lũng Sủng Là.",
+    "description": [
+      "Qua lối vào Lũng Cẩm, con đường làng dẫn giữa các khoảng sân, hàng rào và mái ngói. Nhà của Pao là một điểm dừng trong làng.",
+      "Rời con ngõ chính, những thửa đất canh tác cho thấy nhịp sống gắn với lòng thung lũng."
+    ],
+    "bestTime": "Buổi sáng thuận tiện để đi bộ quanh làng.",
+    "tips": "Giữ lối cho người dân vận chuyển nông sản.",
+    "lat": 23.226,
+    "lng": 105.203,
+    "featured": 14,
+    "image": "/images/places/lang-van-hoa-lung-cam.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg"
+  },
+  {
+    "slug": "lang-pa-vi",
+    "name": "Làng Pả Vi",
+    "area": "Mèo Vạc",
+    "areaId": "meo-vac",
+    "types": [
+      "van-hoa",
+      "check-in"
+    ],
+    "category": "ban-lang",
+    "summary": "Làng du lịch cộng đồng ở Pả Vi Hạ nằm giữa những sườn núi của Mèo Vạc.",
+    "description": [
+      "Các cụm nhà và sân chung tạo nên không gian đón khách của làng người Mông ở Pả Vi Hạ. Có thể đi bộ khám phá các khoảng sân từ chỗ nghỉ.",
+      "Từ làng có thể tiếp tục hành trình về thị trấn Mèo Vạc hoặc đi lên phía đèo Mã Pí Lèng."
+    ],
+    "bestTime": "Cuối chiều khi đã kết thúc chặng đường đèo.",
+    "tips": "Hỏi chủ nhà về bữa tối nếu muốn dùng bữa tại làng.",
+    "lat": 23.206,
+    "lng": 105.399,
+    "featured": 15,
+    "image": "/images/places/lang-pa-vi.webp"
+  },
+  {
+    "slug": "cao-nguyen-da-dong-van",
+    "name": "Cao nguyên đá Đồng Văn",
+    "area": "Đồng Văn",
+    "areaId": "dong-van",
+    "types": [
+      "danh-lam",
+      "thien-nhien"
+    ],
+    "category": "thien-nhien",
+    "summary": "Những dải đá vôi đan xen nương ngô trên cao nguyên đá Đồng Văn.",
+    "description": [
+      "Công viên địa chất trải rộng qua Quản Bạ, Yên Minh, Đồng Văn và Mèo Vạc. Khu vực Sà Phìn là một điểm đại diện để quan sát địa hình đá ngay bên đường.",
+      "Giữa các mỏm đá, người dân tận dụng những khoảnh đất nhỏ để canh tác. Cảnh quan vì thế mang dấu vết của cả địa chất và đời sống."
+    ],
+    "bestTime": "Ngày trời quang để quan sát được nhiều lớp núi.",
+    "tips": "Dành thời gian cho từng điểm dừng vì cao nguyên trải trên một vùng rộng.",
+    "lat": 23.26,
+    "lng": 105.253,
+    "featured": 16,
+    "image": "/images/places/cao-nguyen-da-dong-van.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Cao_nguy%C3%AAn_%C4%91%C3%A1_%C4%90%E1%BB%93ng_V%C4%83n_-_NKS.jpg"
+  },
+  {
+    "slug": "cot-moc-km-0-ha-giang",
+    "name": "Cột mốc Km 0 Hà Giang",
+    "area": "TP Hà Giang",
+    "areaId": "tp-ha-giang",
+    "types": [
+      "check-in"
+    ],
+    "category": "check-in",
+    "summary": "Cột mốc gần quảng trường 26 tháng 3 là điểm hẹn khởi hành lên cao nguyên.",
+    "description": [
+      "Nằm ngay khu trung tâm, cột mốc thường là chỗ dừng đầu tiên của khách trước hành trình qua Quản Bạ. Từ đây có thể đi bộ sang quảng trường.",
+      "Nếu ở lại thành phố, bạn có thể ghé mốc vào buổi chiều và kết hợp dạo khu vực ven sông Lô."
+    ],
+    "bestTime": "Sáng sớm trước khi xuất phát hoặc cuối chiều.",
+    "tips": "Để xe ở nơi được phép rồi đi bộ tới mốc.",
+    "lat": 22.827,
+    "lng": 104.984,
+    "featured": 17,
+    "image": "/images/places/cot-moc-km-0-ha-giang.webp"
+  },
+  {
+    "slug": "thung-lung-lung-tam",
+    "name": "Thung lũng Lùng Tám",
+    "area": "Quản Bạ",
+    "areaId": "quan-ba",
+    "types": [
+      "thien-nhien",
+      "danh-lam"
+    ],
+    "category": "thien-nhien",
+    "summary": "Từ triền núi, những dải ruộng của Lùng Tám hiện ra giữa lòng thung lũng.",
+    "description": [
+      "Điểm nhìn trên sườn đường cho thấy cách ruộng và các cụm nhà phân bố bên dưới. Khi nắng dịch qua núi, màu sắc những thửa ruộng cũng thay đổi.",
+      "Lùng Tám còn gắn với nghề dệt lanh của người Mông. Có thể kết hợp ngắm cảnh với một lần ghé nơi dệt trong làng."
+    ],
+    "bestTime": "Ngày quang đãng trong mùa ruộng còn xanh.",
+    "tips": "Hỏi đường xuống làng tại chỗ vì điểm ngắm nằm trên cao.",
+    "lat": 23.028,
+    "lng": 105.058,
+    "featured": 18,
+    "image": "/images/places/thung-lung-lung-tam.webp"
+  },
+  {
+    "slug": "chua-lung-cu",
+    "name": "Chùa Lũng Cú",
+    "area": "Lũng Cú",
+    "areaId": "lung-cu",
+    "types": [
+      "van-hoa"
+    ],
+    "category": "van-hoa",
+    "summary": "Ngôi chùa trên sườn núi ở Lũng Cú nhìn ra vùng biên.",
+    "description": [
+      "Từ khu dân cư Lũng Cú, đường lên chùa đưa khách tới một khoảng nhìn cao hơn các mái nhà dưới thung lũng. Có thể ghé nơi đây trong cùng chuyến thăm cột cờ.",
+      "Từ sân chùa, có thể nhìn về phía các sườn núi quanh Lũng Cú và dành ít phút nghỉ sau chặng leo dốc."
+    ],
+    "bestTime": "Ban ngày, lúc trời sáng rõ.",
+    "tips": "Ăn mặc phù hợp và giữ yên lặng trong khu thờ tự.",
+    "lat": 23.368,
+    "lng": 105.321,
+    "featured": 19,
+    "image": "/images/places/chua-lung-cu.webp"
+  },
+  {
+    "slug": "nha-cua-pao",
+    "name": "Nhà của Pao",
+    "area": "Đồng Văn",
+    "areaId": "dong-van",
+    "types": [
+      "van-hoa",
+      "check-in"
+    ],
+    "category": "van-hoa",
+    "summary": "Ngôi nhà ở Lũng Cẩm từng xuất hiện trong phim Chuyện của Pao.",
+    "description": [
+      "Từ đường làng qua cánh cổng, khách bước vào khoảng sân nằm giữa các nếp nhà. Mái ngói và tường đất tạo nên khung cảnh quen thuộc của bộ phim.",
+      "Sau khi xem ngôi nhà, bạn có thể đi tiếp quanh Lũng Cẩm để nhìn kiến trúc ấy trong đời sống của cả làng."
+    ],
+    "bestTime": "Ban ngày để thấy rõ chi tiết trong sân.",
+    "tips": "Tôn trọng các khu vực dành riêng cho gia đình.",
+    "lat": 23.226,
+    "lng": 105.203,
+    "featured": 20,
+    "image": "/images/places/nha-cua-pao.webp"
+  }
+]

@@ -5,21 +5,9 @@ import Dialog from './components/Dialog';
 import Home from './pages/Home';
 import HomestayDetail from './pages/HomestayDetail';
 import NotFound from './pages/NotFound';
-import { homestayApi } from './api/client';
-import useResource from './api/useResource';
-function Destinations({ close }) {
-  const { data, error, retry } = useResource(homestayApi.areas);
-  if (error) return <button onClick={retry}>Tải lại khu vực</button>;
-  return (
-    <div className="dialog-links">
-      {data?.map((a) => (
-        <Link key={a.id} to={'/?area=' + a.id} onClick={close}>
-          {a.name} <small>({a.count})</small>
-        </Link>
-      ))}
-    </div>
-  );
-}
+import DestinationList from './pages/DestinationList';
+import DestinationDetail from './pages/DestinationDetail';
+
 const notices = {
   'Hỗ trợ 24/7': 'Kênh hỗ trợ trực tuyến đang được cập nhật.',
   'Đăng nhập': 'Chức năng đăng nhập đang được cập nhật.',
@@ -68,13 +56,13 @@ export default function App() {
             <HomestayDetail key={pathname} saved={saved} toggle={toggle} />
           }
         />
+        <Route path="/diem-den" element={<DestinationList />} />
+        <Route path="/diem-den/:slug" element={<DestinationDetail />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       {modal && (
         <Dialog title={modal} close={close}>
-          {modal === 'Điểm đến' ? (
-            <Destinations close={close} />
-          ) : modal === 'Yêu thích' ? (
+          {modal === 'Yêu thích' ? (
             <div className="dialog-links">
               {Object.keys(saved).length ? (
                 Object.entries(saved).map(([slug, name]) => (

@@ -25,3 +25,10 @@ export const homestayApi = {
 export const formatNumber = (number) =>
   new Intl.NumberFormat('vi-VN').format(number);
 export const formatPrice = (number) => `${formatNumber(number)} VNĐ`;
+
+export const destinationApi = {
+  list: (params, signal) =>
+    api.get('/destinations', { params, signal }).then(response => response.data),
+  detail: (slug, signal) =>
+    api.get(`/destinations/${encodeURIComponent(slug)}`, { signal }).then(response => response.data.data),
+};
