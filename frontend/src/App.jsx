@@ -15,14 +15,19 @@ import ExperienceDetail from './pages/ExperienceDetail';
 import OfferList from './pages/OfferList';
 import OfferDetail from './pages/OfferDetail';
 
+import Checkout from './pages/Checkout';
+import Orders, { Confirmation } from './pages/Orders';
+
 const pageTitles = {
+  '/dat-cho': 'Thanh toán · HaGiang Stay',
+  '/don-cua-toi': 'Đơn của tôi · HaGiang Stay',
   '/': 'HaGiang Stay – Homestay, điểm đến và trải nghiệm Hà Giang',
   '/homestay': 'Homestay Hà Giang · HaGiang Stay',
   '/diem-den': 'Điểm đến Hà Giang · HaGiang Stay',
   '/trai-nghiem': 'Trải nghiệm & tour Hà Giang · HaGiang Stay',
   '/uu-dai': 'Ưu đãi · HaGiang Stay',
 };
-const detailPages = /^\/(homestays|diem-den|trai-nghiem|tour|uu-dai)\/./;
+const detailPages = /^\/(homestays|diem-den|trai-nghiem|tour|uu-dai|dat-cho)\/./;
 
 const notices = {
   'Hỗ trợ 24/7': 'Kênh hỗ trợ trực tuyến đang được cập nhật.',
@@ -84,6 +89,9 @@ export default function App() {
     <>
       <Header open={setModal} />
       <Routes>
+        <Route path="/dat-cho" element={<Checkout />} />
+        <Route path="/dat-cho/:code" element={<Confirmation />} />
+        <Route path="/don-cua-toi" element={<Orders />} />
         <Route path="/" element={<Home saved={saved} toggle={toggle} offerFavorites={offers} toggleOffer={toggleOffer} />} />
         <Route path="/homestay" element={<HomestayList saved={saved} toggle={toggle} />} />
         <Route

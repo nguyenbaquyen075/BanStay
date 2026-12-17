@@ -33,6 +33,9 @@ export default function Header({ open }) {
           <NavLink to="/uu-dai">Ưu đãi</NavLink>
         </nav>
         <div className="actions">
+          <Link className="bk-link" to="/don-cua-toi" aria-label="Đơn của tôi" title="Đơn của tôi">
+            <Icon name="document" /><span>Đơn của tôi</span>
+          </Link>
           {[
             ['heart', 'Yêu thích'],
             ['headset', 'Hỗ trợ 24/7'],

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-export default function Dialog({ title, children, close, drawer = false }) {
+export default function Dialog({ title, children, close, drawer = false, className, onKeyDown }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -9,7 +9,9 @@ export default function Dialog({ title, children, close, drawer = false }) {
   return (
     <dialog
       ref={ref}
-      className={drawer ? 'drawer' : ''}
+      className={drawer ? 'drawer' : className}
+      aria-label={title}
+      onKeyDown={onKeyDown}
       onCancel={close}
       onClick={(e) => {
         if (e.target === ref.current) close();

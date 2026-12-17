@@ -1,5 +1,7 @@
 
 import offers from '../data/offers.json' with { type: 'json' };
+import destinations from '../data/destinations.json' with { type: 'json' };
+import homestays from '../data/homestays.json' with { type: 'json' };
 import { findBySlug, tours } from './experience.service.js';
 
 const types = new Map(Object.entries({ homestay: 'Ưu đãi homestay', combo: 'Combo du lịch',
@@ -38,5 +40,15 @@ export function listOffers({ q = '', type = '', sort = 'newest', page, limit }, 
 
 export function getOffer(slug) {
   const offer = findBySlug(offers, slug);
-  return offer && { ...offer, tour: findBySlug(tours, offer.tourSlug) ?? null };
+  if (!offer) return undefined;
+  const home = findBySlug(homestays, offer.homestaySlug);
+  const itinerary = (offer.itinerary ?? []).map(day => ({
+    ...day,
+    destinations: (day.destinationSlugs ?? []).map(key => findBySlug(destinations, key))
+      .filter(Boolean).map(({ slug, name, summary, image, credit, creditUrl }) =>
+        ({ slug, name, summary, image: credit ? image : null, credit, creditUrl })),
+  }));
+  const related = listOffers({ limit: '4' }).data.filter(item => item.slug !== slug).slice(0, 3);
+  return { ...offer, homestay: home ?? null, itinerary, related, hotline: offer.hotline || home?.phone || home?.hotline || null,
+    tour: findBySlug(tours, offer.tourSlug) ?? null };
 }

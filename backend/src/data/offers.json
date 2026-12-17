@@ -90,7 +90,11 @@
         "credit": "MIA.vn",
         "creditUrl": "https://mia.vn/cam-nang-du-lich/nha-co-homestay-dong-van-homestay-chu-than-ha-giang-mang-dam-chat-dan-toc-mong-10162"
       }
-    ]
+    ],
+    "minGuests": 1,
+    "maxGuests": 1,
+    "credit": "MIA.vn",
+    "creditUrl": "https://mia.vn/cam-nang-du-lich/nha-co-homestay-dong-van-homestay-chu-than-ha-giang-mang-dam-chat-dan-toc-mong-10162"
   },
   {
     "slug": "hen-ma-pi-leng",
@@ -188,7 +192,42 @@
         "credit": "HuangWending18072009 · CC0 · Wikimedia Commons",
         "creditUrl": "https://commons.wikimedia.org/wiki/File:Dong_Van_old_town.jpg"
       }
-    ]
+    ],
+    "itinerary": [
+      {
+        "title": "Hà Giang – Quản Bạ – Yên Minh",
+        "stops": [
+          "Từ TP. Hà Giang đi Quản Bạ, dừng ngắm Núi Đôi.",
+          "Tiếp tục lên Yên Minh, nghỉ đêm tại thị trấn."
+        ],
+        "destinationSlugs": [
+          "nui-doi-quan-ba"
+        ]
+      },
+      {
+        "title": "Dốc Thẩm Mã – Mã Pí Lèng",
+        "stops": [
+          "Qua dốc Thẩm Mã trên đường đến Đồng Văn.",
+          "Buổi chiều ngắm đèo Mã Pí Lèng rồi trở về Đồng Văn nghỉ đêm."
+        ],
+        "destinationSlugs": [
+          "doc-tham-ma",
+          "deo-ma-pi-leng"
+        ]
+      },
+      {
+        "title": "Phố cổ Đồng Văn – Hà Giang",
+        "stops": [
+          "Buổi sáng đi bộ trong phố cổ Đồng Văn.",
+          "Trở về TP. Hà Giang qua Yên Minh."
+        ],
+        "destinationSlugs": [
+          "pho-co-dong-van"
+        ]
+      }
+    ],
+    "minGuests": 2,
+    "maxGuests": 6
   },
   {
     "slug": "theo-mua-lua",
@@ -267,7 +306,29 @@
         "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
         "creditUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_B%E1%BA%A3n_Ph%C3%B9ng_1_-_NKS.jpg"
       }
-    ]
+    ],
+    "itinerary": [
+      {
+        "title": "Vinh Quang – Bản Phùng",
+        "stops": [
+          "Đến Bản Phùng và nhận phòng tại bản.",
+          "Đi bộ ngắm ruộng bậc thang gần nơi nghỉ."
+        ],
+        "destinationSlugs": [
+          "ruong-bac-thang-hoang-su-phi"
+        ]
+      },
+      {
+        "title": "Bản Phùng – Vinh Quang",
+        "stops": [
+          "Buổi sáng theo lối bản đến điểm ngắm ruộng.",
+          "Ăn trưa rồi trở về Vinh Quang."
+        ],
+        "destinationSlugs": []
+      }
+    ],
+    "minGuests": 2,
+    "maxGuests": 6
   },
   {
     "slug": "buoc-chan-lung-cu",
@@ -364,7 +425,32 @@
         "credit": "Khánh Hmoong · CC BY 2.0 · Wikimedia Commons",
         "creditUrl": "https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg"
       }
-    ]
+    ],
+    "itinerary": [
+      {
+        "title": "Đồng Văn – Lũng Cú",
+        "stops": [
+          "Từ Đồng Văn lên cột cờ Lũng Cú.",
+          "Buổi chiều đi bộ trong làng Lô Lô Chải và nghỉ lại tại bản."
+        ],
+        "destinationSlugs": [
+          "cot-co-lung-cu",
+          "lang-lo-lo-chai"
+        ]
+      },
+      {
+        "title": "Sà Phìn – Đồng Văn",
+        "stops": [
+          "Rời Lũng Cú, ghé dinh thự họ Vương ở Sà Phìn.",
+          "Trở về thị trấn Đồng Văn."
+        ],
+        "destinationSlugs": [
+          "dinh-thu-ho-vuong"
+        ]
+      }
+    ],
+    "minGuests": 2,
+    "maxGuests": 6
   },
   {
     "slug": "nghi-ben-suoi",
@@ -457,7 +543,11 @@
         "credit": "MIA.vn",
         "creditUrl": "https://mia.vn/cam-nang-du-lich/du-gia-stream-lodge-thien-duong-nghi-duong-ben-suoi-10503"
       }
-    ]
+    ],
+    "minGuests": 1,
+    "maxGuests": 1,
+    "credit": "MIA.vn",
+    "creditUrl": "https://mia.vn/cam-nang-du-lich/du-gia-stream-lodge-thien-duong-nghi-duong-ben-suoi-10503"
   },
   {
     "slug": "phieu-hen-dong-van",
@@ -550,7 +640,11 @@
         "credit": "MIA.vn",
         "creditUrl": "https://mia.vn/cam-nang-du-lich/bui-homestay-ha-giang-diem-den-binh-yen-noi-cao-nguyen-xanh-9937"
       }
-    ]
+    ],
+    "minGuests": 1,
+    "maxGuests": 1,
+    "credit": "MIA.vn",
+    "creditUrl": "https://mia.vn/cam-nang-du-lich/bui-homestay-ha-giang-diem-den-binh-yen-noi-cao-nguyen-xanh-9937"
   },
   {
     "slug": "sang-o-meo-vac",
@@ -642,7 +736,11 @@
         "credit": "MIA.vn",
         "creditUrl": "https://mia.vn/cam-nang-du-lich/auberge-de-meovac-homestay-mang-den-dich-vu-dang-cap-noi-nui-rung-9767"
       }
-    ]
+    ],
+    "minGuests": 1,
+    "maxGuests": 1,
+    "credit": "MIA.vn",
+    "creditUrl": "https://mia.vn/cam-nang-du-lich/auberge-de-meovac-homestay-mang-den-dich-vu-dang-cap-noi-nui-rung-9767"
   },
   {
     "slug": "sac-hoa-sung-la",
@@ -727,7 +825,23 @@
         "credit": "Khánh Hmoong · CC BY 2.0 · Wikimedia Commons",
         "creditUrl": "https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg"
       }
-    ]
+    ],
+    "itinerary": [
+      {
+        "title": "Lũng Cẩm – Sà Phìn",
+        "stops": [
+          "Buổi sáng dạo làng Lũng Cẩm và ghé Nhà của Pao.",
+          "Sau bữa trưa, ghé dinh thự họ Vương trên đường về Đồng Văn."
+        ],
+        "destinationSlugs": [
+          "lang-van-hoa-lung-cam",
+          "nha-cua-pao",
+          "dinh-thu-ho-vuong"
+        ]
+      }
+    ],
+    "minGuests": 2,
+    "maxGuests": 6
   },
   {
     "slug": "dung-chan-cuc-bac",
@@ -819,7 +933,11 @@
         "credit": "MIA.vn",
         "creditUrl": "https://mia.vn/cam-nang-du-lich/cuc-bac-homestay-ha-giang-diem-den-binh-di-tai-ngoi-lang-dan-toc-10254"
       }
-    ]
+    ],
+    "minGuests": 1,
+    "maxGuests": 1,
+    "credit": "MIA.vn",
+    "creditUrl": "https://mia.vn/cam-nang-du-lich/cuc-bac-homestay-ha-giang-diem-den-binh-di-tai-ngoi-lang-dan-toc-10254"
   },
   {
     "slug": "phieu-nghi-lang-tay",
@@ -911,6 +1029,10 @@
         "credit": "MIA.vn",
         "creditUrl": "https://mia.vn/cam-nang-du-lich/lang-tay-homestay-ha-giang-diem-den-dang-tien-noi-cao-nguyen-9958"
       }
-    ]
+    ],
+    "minGuests": 1,
+    "maxGuests": 1,
+    "credit": "MIA.vn",
+    "creditUrl": "https://mia.vn/cam-nang-du-lich/lang-tay-homestay-ha-giang-diem-den-dang-tien-noi-cao-nguyen-9958"
   }
 ]

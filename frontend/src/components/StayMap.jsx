@@ -49,7 +49,7 @@ function fitView(points, width, height) {
   return { ...center, zoom };
 }
 
-function TileMap({ homes, highlight = [] }) {
+export function TileMap({ homes, highlight = [] }) {
   const box = useRef(null);
   const drag = useRef(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -186,7 +186,7 @@ function TileMap({ homes, highlight = [] }) {
         <button aria-label="Xem tất cả" onClick={fit}><Icon name="expand" size={15} /></button>
       </div>
       <p className="tile-map__credit">
-        © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · vị trí gần đúng
+        © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>{homes.some(home => home.coordsApprox) && ' · vị trí gần đúng'}
       </p>
     </div>
   );

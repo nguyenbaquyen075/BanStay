@@ -19,7 +19,7 @@ function distanceKm(place, stay) {
 
 export default function NearbyHomes({ place }) {
   const { data, error, retry, loading } = useResource(loadHomes);
-  const nearby = data?.filter(home => Number.isFinite(home.lat) && Number.isFinite(home.lng))
+  const nearby = data?.filter(home => home.slug !== place.slug && Number.isFinite(home.lat) && Number.isFinite(home.lng))
     .map(home => ({ home, km: distanceKm(place, home) })).sort((a, b) => a.km - b.km).slice(0, 3);
   return <section className="place-nearby"><h2>Homestay gần đây</h2>
     {loading && <p role="status">Đang tìm homestay…</p>}
