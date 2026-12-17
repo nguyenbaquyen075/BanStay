@@ -109,7 +109,7 @@ export default function App() {
         <Route path="/uu-dai/:slug" element={<OfferDetail key={pathname} favorites={offers} toggle={toggleOffer} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      <Footer />
+      {pathname === '/' && <Footer />}
       {modal && (
         <Dialog title={modal} close={close}>
           {modal === 'Yêu thích' ? (
