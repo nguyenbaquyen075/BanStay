@@ -2,8 +2,9 @@ import { useCallback } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { experienceApi, tourApi } from '../api/client';
 import useResource from '../api/useResource';
+import useReveal from '../hooks/useReveal';
+import { GuideCover } from '../components/DetailGuide';
 import usePageTitle from '../hooks/usePageTitle';
-import DestinationMedia from '../components/DestinationMedia';
 import { experienceCategories } from '../components/ExperienceCard';
 import NearbyHomes from '../components/NearbyHomes';
 import Icon from '../components/Icon';
@@ -12,13 +13,14 @@ function TourStory({ item }) {
   const recipient = import.meta.env.VITE_TOUR_CONTACT_EMAIL || '';
   const subject = encodeURIComponent('Yêu cầu báo giá tour ' + item.name);
   const body = encodeURIComponent('Tôi muốn hỏi về tour ' + item.name + ' (' + item.duration + ').\nNgày dự kiến: \nSố người: ');
-  return <div className="place-story exp-story">
+  return <div className="place-story exp-story tour-story">
     <section><h2>Lịch trình theo ngày</h2>
-      {item.itinerary.map((day, index) => <div key={day}><h3>Ngày {index + 1}</h3><p>{day}</p></div>)}
+      <ol className="od-days">{item.itinerary.map((day, index) =>
+        <li key={day}><div><h3>Ngày {index + 1}</h3><p>{day}</p></div></li>)}</ol>
       <h2>Điểm đến đi qua</h2>
       <ul>{item.destinations.map(place => <li key={place.slug}><Link to={'/diem-den/' + place.slug}>{place.name}</Link></li>)}</ul>
     </section>
-    <aside><h2>Phạm vi báo giá gợi ý</h2>
+    <aside className="journal-ticket"><h2>Phạm vi báo giá gợi ý</h2>
       <h3>Bao gồm</h3><ul>{item.included.map(text => <li key={text}>{text}</li>)}</ul>
       <h3>Không bao gồm</h3><ul>{item.excluded.map(text => <li key={text}>{text}</li>)}</ul>
       <p>Phương tiện: {item.transport}. Xác nhận dịch vụ và chi phí với đơn vị tổ chức khi liên hệ.</p>
@@ -35,21 +37,20 @@ export default function ExperienceDetail({ tour = false }) {
   const load = useCallback(signal => api.detail(slug, signal), [api, slug]);
   const { data: item, error, loading, retry } = useResource(load);
   usePageTitle(item?.name);
+  const reveal = useReveal('.place-story > section, .place-story aside, .od-days > li, .place-nearby', item);
   const label = tour ? 'tour' : 'trải nghiệm';
-  return <main className="places place-detail">
+  return <main ref={reveal} className="places place-detail journal">
     <Link className="place-back" to={{ pathname: '/trai-nghiem', search: state?.search ?? (tour ? 'view=tours' : '') }}>
       ‹ Quay lại danh sách {label}</Link>
     {loading && <p role="status">Đang tải {label}…</p>}
     {error && <p role="alert">{error.response?.status === 404 ? 'Không tìm thấy ' + label + '.' :
       <>Chưa tải được {label}. <button onClick={retry}>Thử lại</button></>}</p>}
     {item && <>
-      <DestinationMedia place={item} large icon={experienceCategories[item.category]?.[1]}>
-        <header><h1>{item.name}</h1><div className="place-meta">
-          {tour ? <><span><Icon name="calendar" size={17} />{item.duration}</span>
-            <strong>Lịch trình gợi ý – liên hệ để được báo giá</strong></> :
-            <><span><Icon name="pin" size={17} />{item.area}, Hà Giang</span><span>{experienceCategories[item.category][0]}</span></>}
-        </div></header>
-      </DestinationMedia>
+      <GuideCover place={item} icon={experienceCategories[item.category]?.[1]}
+        category={tour ? item.duration : experienceCategories[item.category][0]}>
+        {tour ? <strong><Icon name="calendar" size={17} /> Lịch trình gợi ý – liên hệ để được báo giá</strong>
+          : <span><Icon name="pin" size={17} />{item.area}, Hà Giang</span>}
+      </GuideCover>
       {tour ? <TourStory item={item} /> : <>
         <div className="place-story exp-story">
           <section><h2>Giới thiệu</h2>{item.description.map(text => <p key={text}>{text}</p>)}

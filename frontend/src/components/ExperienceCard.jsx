@@ -24,7 +24,7 @@ export default function ExperienceCard({ item, tour, search, saved, toggle }) {
         {tour ? <>
           <div className="place-meta"><span><Icon name="users" size={16} />Nhóm nhỏ</span>
             <span><Icon name="car" size={16} />{item.transport}</span></div>
-          <div className="exp-offer"><strong>Liên hệ báo giá</strong><span className="green">Liên hệ</span></div>
+          <div className="exp-quote"><strong>Liên hệ báo giá</strong><span className="green">Liên hệ</span></div>
         </> : <div className="place-meta"><span><Icon name="pin" size={16} />{item.area}, Hà Giang</span>
           <small>{category[0]}</small></div>}
       </div>

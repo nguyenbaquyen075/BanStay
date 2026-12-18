@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 310" fill="none" stroke="#d1a56b" stroke-width=".8" opacity=".17">
+  <defs>
+    <path id="ridge" d="M-40 144C10 153 56 129 61 99S69 48 110 52 173 76 193 46 190 6 239-22"/>
+    <g id="lines">
+      <use href="#ridge"/><use href="#ridge" x="-5" y="-7"/><use href="#ridge" x="-10" y="-14"/>
+      <use href="#ridge" x="-15" y="-21"/><use href="#ridge" x="-20" y="-28"/><use href="#ridge" x="-25" y="-35"/>
+    </g>
+  </defs>
+  <use href="#lines"/><use href="#lines" x="-30" y="-42"/>
+  <use href="#lines" transform="translate(450 0) scale(-1 1)"/><use href="#lines" transform="translate(475 -42) scale(-1 1)"/>
+  <use href="#lines" transform="translate(0 310) scale(1 -1)"/><use href="#lines" transform="translate(-30 352) scale(1 -1)"/>
+  <use href="#lines" transform="translate(450 310) scale(-1)"/>
+</svg>

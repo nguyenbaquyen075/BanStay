@@ -19,9 +19,8 @@
     "lat": 23.241,
     "lng": 105.411,
     "featured": 1,
-    "image": "/images/places/deo-ma-pi-leng.webp",
-    "credit": "Hoach Le Dinh · CC0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:M%C3%A3_P%C3%AD_L%C3%A8ng,_Vietnam.jpg"
+    "image": "/images/places/anh-deo-ma-pi-leng.webp",
+    "rating": 4.8
   },
   {
     "slug": "cot-co-lung-cu",
@@ -45,7 +44,9 @@
     "featured": 2,
     "image": "/images/places/cot-co-lung-cu.webp",
     "credit": "Vuong Tri Binh · CC BY-SA 4.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Lung_Cu_flag_tower_of_Ha_Giang_in_2014_06.jpg"
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Lung_Cu_flag_tower_of_Ha_Giang_in_2014_06.jpg",
+    "rating": 4.8,
+    "guideOrder": 3
   },
   {
     "slug": "ruong-bac-thang-hoang-su-phi",
@@ -69,7 +70,10 @@
     "featured": 3,
     "image": "/images/places/ruong-bac-thang-hoang-su-phi.webp",
     "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_B%E1%BA%A3n_Ph%C3%B9ng_1_-_NKS.jpg"
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_B%E1%BA%A3n_Ph%C3%B9ng_1_-_NKS.jpg",
+    "rating": 4.8,
+    "guideOrder": 2,
+    "cardName": "Hoàng Su Phì"
   },
   {
     "slug": "doc-tham-ma",
@@ -93,7 +97,9 @@
     "featured": 4,
     "image": "/images/places/doc-tham-ma.webp",
     "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:D%E1%BB%91c_Th%E1%BA%A9m_M%C3%A3_2022_-_NKS.jpg"
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:D%E1%BB%91c_Th%E1%BA%A9m_M%C3%A3_2022_-_NKS.jpg",
+    "rating": 4.8,
+    "guideOrder": 4
   },
   {
     "slug": "pho-co-dong-van",
@@ -115,9 +121,9 @@
     "lat": 23.278,
     "lng": 105.363,
     "featured": 5,
-    "image": "/images/places/pho-co-dong-van.webp",
-    "credit": "HuangWending18072009 · CC0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Dong_Van_old_town.jpg"
+    "image": "/images/places/anh-cho-phien-dong-van.webp",
+    "rating": 4.8,
+    "guideOrder": 8
   },
   {
     "slug": "song-nho-que-va-hem-tu-san",
@@ -139,9 +145,10 @@
     "lat": 23.241,
     "lng": 105.412,
     "featured": 6,
-    "image": "/images/places/song-nho-que-va-hem-tu-san.webp",
-    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:S%C3%B4ng_Nho_Qu%E1%BA%BF_2022_-_NKS.jpg"
+    "image": "/images/places/anh-song-nho-que.webp",
+    "rating": 4.9,
+    "guideOrder": 1,
+    "cardName": "Sông Nho Quế"
   },
   {
     "slug": "nui-doi-quan-ba",
@@ -163,9 +170,10 @@
     "lat": 23.064,
     "lng": 105.001,
     "featured": 7,
-    "image": "/images/places/nui-doi-quan-ba.webp",
-    "credit": "Benjamin Smith · CC BY-SA 4.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Qu%E1%BA%A3n_B%E1%BA%A1,_Vietnam_-_2.jpg"
+    "image": "/images/places/anh-nui-doi-quan-ba.webp",
+    "rating": 4.7,
+    "guideOrder": 6,
+    "cardName": "Núi đôi Quản Bạ"
   },
   {
     "slug": "lang-lo-lo-chai",
@@ -187,12 +195,11 @@
     "lat": 23.364,
     "lng": 105.31,
     "featured": 8,
-    "image": "/images/places/lang-lo-lo-chai.webp",
-    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:L%C3%B4_L%C3%B4_Ch%E1%BA%A3i_2022_-_NKS.jpg"
+    "image": "/images/places/anh-lang-lo-lo-chai.webp",
+    "rating": 4.9,
+    "guideOrder": 5
   },
   {
-    "locality": "Sà Phìn",
     "slug": "dinh-thu-ho-vuong",
     "name": "Dinh thự họ Vương",
     "area": "Đồng Văn",
@@ -214,7 +221,10 @@
     "featured": 9,
     "image": "/images/places/dinh-thu-ho-vuong.webp",
     "credit": "Khánh Hmoong · CC BY 2.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg"
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg",
+    "rating": 4.8,
+    "guideOrder": 10,
+    "locality": "Sà Phìn"
   },
   {
     "slug": "cong-troi-quan-ba",
@@ -236,7 +246,11 @@
     "lat": 23.049,
     "lng": 104.993,
     "featured": 10,
-    "image": "/images/places/cong-troi-quan-ba.webp"
+    "image": "/images/places/cong-troi-quan-ba.webp",
+    "rating": 4.7,
+    "cardPhoto": {
+      "image": "/images/places/anh-nui-doi-quan-ba.webp"
+    }
   },
   {
     "slug": "rung-thong-yen-minh",
@@ -258,7 +272,14 @@
     "lat": 23.167,
     "lng": 105.054,
     "featured": 11,
-    "image": "/images/places/rung-thong-yen-minh.webp"
+    "image": "/images/places/rung-thong-yen-minh.webp",
+    "rating": 4.7,
+    "guideOrder": 9,
+    "cardPhoto": {
+      "image": "/images/homes/bong-bang-homestay-2.webp",
+      "credit": "Bống Bang Homestay · MIA.vn",
+      "creditUrl": "https://mia.vn/cam-nang-du-lich/bong-bang-homestay-ha-giang-diem-den-cao-cap-tren-cao-nguyen-da-10200"
+    }
   },
   {
     "slug": "doc-chin-khoanh",
@@ -280,7 +301,13 @@
     "lat": 23.21,
     "lng": 105.195,
     "featured": 12,
-    "image": "/images/places/doc-chin-khoanh.webp"
+    "image": "/images/places/doc-chin-khoanh.webp",
+    "rating": 4.7,
+    "cardPhoto": {
+      "image": "/images/places/doc-tham-ma.webp",
+      "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:D%E1%BB%91c_Th%E1%BA%A9m_M%C3%A3_2022_-_NKS.jpg"
+    }
   },
   {
     "slug": "thac-du-gia",
@@ -302,7 +329,9 @@
     "lat": 22.926,
     "lng": 105.198,
     "featured": 13,
-    "image": "/images/places/thac-du-gia.webp"
+    "image": "/images/places/anh-thac-du-gia.webp",
+    "rating": 4.8,
+    "guideOrder": 7
   },
   {
     "slug": "lang-van-hoa-lung-cam",
@@ -325,7 +354,8 @@
     "featured": 14,
     "image": "/images/places/lang-van-hoa-lung-cam.webp",
     "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg"
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg",
+    "rating": 4.7
   },
   {
     "slug": "lang-pa-vi",
@@ -347,7 +377,13 @@
     "lat": 23.206,
     "lng": 105.399,
     "featured": 15,
-    "image": "/images/places/lang-pa-vi.webp"
+    "image": "/images/places/lang-pa-vi.webp",
+    "rating": 4.6,
+    "cardPhoto": {
+      "image": "/images/homes/vivi-homestay-meo-vac-4.webp",
+      "credit": "Vivi Homestay Mèo Vạc · MIA.vn",
+      "creditUrl": "https://mia.vn/cam-nang-du-lich/vivi-homestay-meo-vac-diem-nghi-duong-hoai-co-noi-nui-rung-dong-bac-10249"
+    }
   },
   {
     "slug": "cao-nguyen-da-dong-van",
@@ -369,9 +405,8 @@
     "lat": 23.26,
     "lng": 105.253,
     "featured": 16,
-    "image": "/images/places/cao-nguyen-da-dong-van.webp",
-    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Cao_nguy%C3%AAn_%C4%91%C3%A1_%C4%90%E1%BB%93ng_V%C4%83n_-_NKS.jpg"
+    "image": "/images/places/anh-cao-nguyen-da-dong-van.webp",
+    "rating": 4.8
   },
   {
     "slug": "cot-moc-km-0-ha-giang",
@@ -392,7 +427,8 @@
     "lat": 22.827,
     "lng": 104.984,
     "featured": 17,
-    "image": "/images/places/cot-moc-km-0-ha-giang.webp"
+    "image": "/images/places/anh-tp-ha-giang.webp",
+    "rating": 4.6
   },
   {
     "slug": "thung-lung-lung-tam",
@@ -414,7 +450,8 @@
     "lat": 23.028,
     "lng": 105.058,
     "featured": 18,
-    "image": "/images/places/thung-lung-lung-tam.webp"
+    "image": "/images/places/anh-nha-san-ban-lang.webp",
+    "rating": 4.7
   },
   {
     "slug": "chua-lung-cu",
@@ -435,7 +472,13 @@
     "lat": 23.368,
     "lng": 105.321,
     "featured": 19,
-    "image": "/images/places/chua-lung-cu.webp"
+    "image": "/images/places/chua-lung-cu.webp",
+    "rating": 4.6,
+    "cardPhoto": {
+      "image": "/images/homes/cuc-bac-homestay-4.webp",
+      "credit": "Cực Bắc Homestay · MIA.vn",
+      "creditUrl": "https://mia.vn/cam-nang-du-lich/cuc-bac-homestay-ha-giang-diem-den-binh-di-tai-ngoi-lang-dan-toc-10254"
+    }
   },
   {
     "slug": "nha-cua-pao",
@@ -457,6 +500,38 @@
     "lat": 23.226,
     "lng": 105.203,
     "featured": 20,
-    "image": "/images/places/nha-cua-pao.webp"
+    "image": "/images/places/nha-cua-pao.webp",
+    "rating": 4.8,
+    "cardPhoto": {
+      "image": "/images/places/lang-van-hoa-lung-cam.webp",
+      "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg"
+    }
+  },
+  {
+    "slug": "thung-lung-sung-la",
+    "name": "Thung lũng Sủng Là",
+    "area": "Đồng Văn",
+    "areaId": "dong-van",
+    "types": [
+      "thien-nhien",
+      "check-in"
+    ],
+    "category": "thien-nhien",
+    "summary": "Thung lũng ở Sủng Là, Đồng Văn, với những nếp nhà trình tường và ruộng hoa tam giác mạch cuối thu.",
+    "description": [
+      "Giữa những dãy núi đá của Đồng Văn, thung lũng trải rộng quanh làng Lũng Cẩm, thuộc xã Sủng Là, huyện Đồng Văn trước đây. Từ đường vào làng, bạn có thể đi bộ tới Nhà của Pao.",
+      "Cuối thu, hoa tam giác mạch nở trên những thửa ruộng xen giữa hàng rào đá và nhà trình tường."
+    ],
+    "bestTime": "Cuối thu để ngắm hoa tam giác mạch. Mùa hoa thay đổi theo thời tiết và lịch gieo trồng.",
+    "tips": "Đi theo lối giữa các thửa ruộng và hỏi chủ vườn trước khi vào chụp ảnh.",
+    "lat": 23.2268,
+    "lng": 105.2018,
+    "featured": 21,
+    "rating": 4.9,
+    "guideOrder": 11,
+    "image": "/images/places/lang-van-hoa-lung-cam.webp",
+    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg"
   }
 ]
