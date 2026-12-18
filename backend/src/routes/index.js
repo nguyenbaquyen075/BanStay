@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import auth from './auth.routes.js';
+import bookings from './booking.routes.js';
 import experienceRoutes from './experience.routes.js';
 import destinationRoutes from './destination.routes.js';
 import homestayRoutes from './homestay.routes.js';
@@ -7,6 +8,7 @@ import { getAreas } from '../controllers/homestay.controller.js';
 
 const router = Router();
 router.use('/auth', auth);
+router.use('/bookings', bookings);
 router.use(experienceRoutes);
 router.use('/destinations', destinationRoutes);
 router.use('/homestays', homestayRoutes);
