@@ -6,7 +6,14 @@
   "main": "src/index.js",
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
-    "start": "node --env-file-if-exists=.env src/index.js"
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "db:init": "node --env-file-if-exists=.env scripts/db.js init",
+    "db:seed": "node --env-file-if-exists=.env scripts/db.js seed",
+    "db:reset": "node --env-file-if-exists=.env scripts/db.js reset",
+    "db:backup": "node --env-file-if-exists=.env scripts/db.js backup",
+    "db:restore": "node --env-file-if-exists=.env scripts/db.js restore",
+    "db:stats": "node --env-file-if-exists=.env scripts/db.js stats",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
