@@ -12,8 +12,6 @@ import DestinationDetail from './pages/DestinationDetail';
 
 import ExperienceList from './pages/ExperienceList';
 import ExperienceDetail from './pages/ExperienceDetail';
-import OfferList from './pages/OfferList';
-import OfferDetail from './pages/OfferDetail';
 
 import Checkout from './pages/Checkout';
 import Orders, { Confirmation } from './pages/Orders';
@@ -25,9 +23,8 @@ const pageTitles = {
   '/homestay': 'Homestay Hà Giang · HaGiang Stay',
   '/diem-den': 'Điểm đến Hà Giang · HaGiang Stay',
   '/trai-nghiem': 'Trải nghiệm & tour Hà Giang · HaGiang Stay',
-  '/uu-dai': 'Ưu đãi · HaGiang Stay',
 };
-const detailPages = /^\/(homestays|diem-den|trai-nghiem|tour|uu-dai|dat-cho)\/./;
+const detailPages = /^\/(homestays|diem-den|trai-nghiem|tour|dat-cho)\/./;
 
 const notices = {
   'Hỗ trợ 24/7': 'Kênh hỗ trợ trực tuyến đang được cập nhật.',
@@ -35,21 +32,6 @@ const notices = {
 };
 export default function App() {
   const [modal, setModal] = useState('');
-  const [offers, setOffers] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('hagiang-offer-favorites')) || {}; }
-    catch { return {}; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem('hagiang-offer-favorites', JSON.stringify(offers)); }
-    catch { /* Storage unavailable. */ }
-  }, [offers]);
-  function toggleOffer(item) {
-    setOffers(previous => {
-      const next = { ...previous };
-      if (next[item.slug]) delete next[item.slug]; else next[item.slug] = item.title;
-      return next;
-    });
-  }
   const [saved, setSaved] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('hagiang-favorites')) || {};
@@ -61,7 +43,6 @@ export default function App() {
   useEffect(() => {
     if (pathname === '/homestay' && hash === '#ket-qua')
       document.getElementById('ket-qua')?.scrollIntoView();
-    else if (hash === '#uu-dai-noi-bat') document.getElementById('uu-dai-noi-bat')?.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [pathname, hash]);
   useEffect(() => {
@@ -92,7 +73,7 @@ export default function App() {
         <Route path="/dat-cho" element={<Checkout />} />
         <Route path="/dat-cho/:code" element={<Confirmation />} />
         <Route path="/don-cua-toi" element={<Orders />} />
-        <Route path="/" element={<Home saved={saved} toggle={toggle} offerFavorites={offers} toggleOffer={toggleOffer} />} />
+        <Route path="/" element={<Home saved={saved} toggle={toggle} />} />
         <Route path="/homestay" element={<HomestayList saved={saved} toggle={toggle} />} />
         <Route
           path="/homestays/:slug"
@@ -105,8 +86,6 @@ export default function App() {
         <Route path="/trai-nghiem" element={<ExperienceList />} />
         <Route path="/trai-nghiem/:slug" element={<ExperienceDetail key={pathname} />} />
         <Route path="/tour/:slug" element={<ExperienceDetail key={pathname} tour />} />
-        <Route path="/uu-dai" element={<OfferList favorites={offers} toggle={toggleOffer} />} />
-        <Route path="/uu-dai/:slug" element={<OfferDetail key={pathname} favorites={offers} toggle={toggleOffer} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       {pathname === '/' && <Footer />}
@@ -121,9 +100,8 @@ export default function App() {
                   </Link>
                 ))
               ) : (
-                !Object.keys(offers).length && <p>Bạn chưa lưu homestay hoặc ưu đãi nào.</p>
+                <p>Bạn chưa lưu homestay nào.</p>
               )}
-              {Object.entries(offers).map(([slug, title]) => <Link key={slug} to={'/uu-dai/' + slug} onClick={close}>{title}</Link>)}
             </div>
           ) : (
             <p>{notices[modal]}</p>

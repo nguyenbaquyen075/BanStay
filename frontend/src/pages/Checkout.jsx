@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { homestayApi, offerApi } from '../api/client';
+import { homestayApi } from '../api/client';
 import useResource from '../api/useResource';
 import BookingFields, { useBooking } from '../components/BookingFields';
 import { Cost, DemoWarning, Product, Steps } from '../components/BookingSummary';
@@ -103,7 +103,7 @@ export default function Checkout() {
   const [params] = useSearchParams();
   const type = params.get('type');
   const slug = params.get('slug');
-  const api = type === 'stay' ? homestayApi : type === 'offer' ? offerApi : null;
+  const api = type === 'stay' ? homestayApi : null;
   const load = useCallback(signal => api && /^[a-z0-9-]+$/.test(slug || '') ? api.detail(slug, signal) : Promise.resolve(null), [api, slug]);
   const { data, loading, error, retry } = useResource(load);
   if (loading) return <main className="bk" role="status">Đang tải thông tin đặt chỗ…</main>;

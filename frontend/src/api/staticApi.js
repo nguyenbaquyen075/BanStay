@@ -4,7 +4,6 @@ import { AxiosError } from 'axios';
 import * as homestay from '../../../backend/src/controllers/homestay.controller.js';
 import * as destination from '../../../backend/src/controllers/destination.controller.js';
 import { experienceController, tourController } from '../../../backend/src/controllers/experience.controller.js';
-import * as offer from '../../../backend/src/controllers/offer.controller.js';
 
 const routes = [
   ['/homestays', homestay.getHomestays],
@@ -16,8 +15,6 @@ const routes = [
   ['/experiences/:slug', experienceController.detail],
   ['/tours', tourController.list],
   ['/tours/:slug', tourController.detail],
-  ['/offers', offer.list],
-  ['/offers/:slug', offer.detail],
 ].map(([pattern, handler]) => [pattern.split('/').filter(Boolean), handler]);
 
 function match(path) {

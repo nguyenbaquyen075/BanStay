@@ -43,4 +43,3 @@ function catalogApi(path) {
 export const destinationApi = catalogApi('/destinations');
 export const experienceApi = catalogApi('/experiences');
 export const tourApi = catalogApi('/tours');
-export const offerApi = catalogApi('/offers');

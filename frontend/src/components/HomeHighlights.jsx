@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ExperienceCard, { experienceCategories } from './ExperienceCard';
-import OfferCard, { DemoNotice } from './OfferCard';
 import DestinationMedia, { categories, placeTypes } from './DestinationMedia';
 import PhotoCredit from './PhotoCredit';
 import Icon from './Icon';
@@ -280,21 +279,6 @@ export function TourGrid({ items, saved, toggle }) {
       </div>
     </article>;
   })}</div>;
-}
-
-/* ——— Ưu đãi ——— */
-export function OfferGrid({ items, saved, toggle }) {
-  return <><div className="hl-offers">{items.map(item => {
-    const cover = item.gallery?.find(photo => photo.src === item.image);
-    const card = cover?.credit ? { ...item, credit: cover.credit, creditUrl: cover.creditUrl } : item;
-    return <div className="hl-reveal" key={item.slug}>
-      <OfferCard item={card} saved={!!saved[item.slug]} toggle={() => toggle(item)} />
-    </div>;
-  })}</div>{items.some(item => item.demo) && <DemoNotice />}</>;
-}
-
-export function maxDiscount(items = []) {
-  return items.reduce((max, item) => Math.max(max, item.discountPercent || 0), 0);
 }
 
 /* ——— Banner đặt chỗ ——— */

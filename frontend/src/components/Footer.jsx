@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-const explore = [['/homestay', 'Homestay'], ['/diem-den', 'Điểm đến'], ['/trai-nghiem', 'Trải nghiệm'], ['/trai-nghiem?view=tours', 'Tour gợi ý'], ['/uu-dai', 'Ưu đãi']];
+const explore = [['/homestay', 'Homestay'], ['/diem-den', 'Điểm đến'], ['/trai-nghiem', 'Trải nghiệm'], ['/trai-nghiem?view=tours', 'Tour gợi ý']];
 const areas = [['tp-ha-giang', 'TP Hà Giang'], ['yen-minh', 'Yên Minh'], ['dong-van', 'Đồng Văn'], ['lung-cu', 'Lũng Cú'], ['meo-vac', 'Mèo Vạc'], ['du-gia', 'Du Già']];
 
 export default function Footer() {
@@ -12,7 +12,7 @@ export default function Footer() {
             <path d="m2 35 15-18 3 4L34 4l12 17 5-5 12 19c-17-5-43-4-61 0Z" />
             <path d="m19 27 15-19 5 9-4-2m3 12 10-7 6 7" />
           </svg>
-          <span>HaGiang Stay<small>Đặt homestay Hà Giang</small></span>
+          <span>HaGiang Stay<small>Tìm homestay Hà Giang</small></span>
         </Link>
         <p>Homestay, điểm đến và trải nghiệm dọc cung đường Hà Giang, gom về một nơi để bạn lên kế hoạch dễ hơn.</p>
       </div>
@@ -26,7 +26,7 @@ export default function Footer() {
       </nav>
       <div className="site-footer-note">
         <h2>Về bản demo</h2>
-        <p>Đây là bản demo giao diện. Các ưu đãi là dữ liệu minh hoạ, chưa áp dụng thực tế.</p>
+        <p>Dữ liệu giả lập. Yêu cầu chỉ lưu trên trình duyệt này. Bản demo không giữ chỗ và không thu tiền.</p>
         <p>Ảnh địa danh từ Wikimedia Commons (giấy phép CC, ghi nguồn trên từng ảnh). Ảnh và thông tin homestay tham khảo từ MIA.vn.</p>
       </div>
     </div>

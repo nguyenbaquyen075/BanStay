@@ -2,9 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bookingRules, guestErrors, quote, shiftDate } from '../src/lib/booking.js';
 import { createOrder, readOrders, cancelOrder, cancelled } from '../src/lib/orders.js';
-import staticApi from '../src/api/staticApi.js';
 import homes from '../../backend/src/data/homestays.json' with { type: 'json' };
-import offers from '../../backend/src/data/offers.json' with { type: 'json' };
 
 const dates = { checkIn: '2027-01-01', checkOut: '2027-01-03', guests: 3 };
 
@@ -19,21 +17,6 @@ test('Tính giá thấp nhất theo đêm hoặc theo người mỗi đêm', () 
     }
   }
   assert.equal(shiftDate('2028-02-28', 1), '2028-02-29');
-});
-
-test('Đọc ưu đãi qua controller tĩnh, kiểm tra giá gốc, giá giảm và thời hạn', async () => {
-  for (const offer of offers) {
-    const { data: { data: item } } = await staticApi({ url: '/offers/' + offer.slug });
-    const rules = bookingRules(item, 'offer', '2026-12-16');
-    const selection = { guests: 3, checkIn: rules.first, checkOut: shiftDate(rules.first, 2) };
-    const cost = quote(item, rules, selection);
-    const units = offer.homestaySlug ? 2 : 3;
-    assert.equal(cost.total, item.price * units);
-    assert.equal(cost.total + cost.discount, item.originalPrice * units);
-    assert.ok(quote(item, rules, { ...selection, checkIn: shiftDate(rules.first, -1) }).error);
-    assert.ok(quote(item, rules, { ...selection, checkIn: shiftDate(rules.last, 1) }).error);
-    assert.ok(quote(item, rules, { ...selection, guests: rules.minGuests - 1 }).error);
-  }
 });
 
 test('Kiểm tra thông tin khách và đồng ý điều khoản', () => {
