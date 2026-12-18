@@ -15,7 +15,6 @@ import ExperienceDetail from './pages/ExperienceDetail';
 
 import { CompareBar, ComparePage, RecentlyViewed } from './pages/StayLists';
 import Checkout from './pages/Checkout';
-import Orders, { Confirmation } from './pages/Orders';
 import { AccountProvider, useAccount } from './components/AccountState';
 import { Recovery } from './pages/Auth';
 import Auth from './pages/Auth';
@@ -88,9 +87,10 @@ function Application() {
         <Route path="/tai-khoan/*" element={<Dashboard role="guest"/>} />
         <Route path="/quan-ly/*" element={<Dashboard role="owner"/>} />
         <Route path="/quan-tri/*" element={<Dashboard role="admin"/>} />
-        <Route path="/dat-cho" element={<Checkout />} />
-        <Route path="/dat-cho/:code" element={<Confirmation />} />
-        <Route path="/don-cua-toi" element={<Orders />} />
+        <Route path="/dat-cho" element={<Protected roles={['guest']}><Checkout /></Protected>} />
+        <Route path="/yeu-cau" element={<Protected><Legacy page="yeu-cau"/></Protected>} />
+        <Route path="/don-cua-toi" element={<Navigate replace to="/yeu-cau" />} />
+        <Route path="/tin-nhan" element={<Protected><Legacy page="tin-nhan"/></Protected>} />
         <Route path="/" element={<Home saved={saved} toggle={toggle} />} />
         <Route path="/homestay" element={<HomestayList saved={saved} toggle={toggle} />} />
         <Route
