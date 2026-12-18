@@ -1,5 +1,9 @@
-import app from './app.js';
 import { config } from './config/index.js';
+import { createApp } from './app.js';
+import { openDatabase, initialize } from './db.js';
+const db = openDatabase();
+initialize(db);
+const app = createApp(db);
 
 const server = app.listen(config.port, (err) => {
   if (err) return; // lỗi được xử lý ở server.on('error') bên dưới

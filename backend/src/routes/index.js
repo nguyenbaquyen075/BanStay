@@ -1,13 +1,17 @@
+import { Router } from 'express';
+import auth from './auth.routes.js';
 import experienceRoutes from './experience.routes.js';
 import destinationRoutes from './destination.routes.js';
-import { Router } from 'express';
 import homestayRoutes from './homestay.routes.js';
 import { getAreas } from '../controllers/homestay.controller.js';
 
 const router = Router();
+router.use('/auth', auth);
 router.use(experienceRoutes);
 router.use('/destinations', destinationRoutes);
 router.use('/homestays', homestayRoutes);
 router.get('/areas', getAreas);
-
+router.get('/amenities', (req, res) =>
+  res.json({ data: req.db.prepare('SELECT * FROM amenities ORDER BY id').all() }),
+);
 export default router;
