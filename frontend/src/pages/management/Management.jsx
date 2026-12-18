@@ -8,11 +8,13 @@ import { Workspace,I,Panel,useWorkspace } from './shared';
 import { Homes, HomeDetail, NewHome } from './Homes';
 import { Bookings } from './Bookings';
 import { Calendar, Activity, Overview } from './Overview';
+import { Users, ModerationLog, Catalog, Violations, Backup } from './Admin';
 import { Profile, Security, Alerts, Favorites, Reports } from './Account';
 import Reviews from './Reviews';
 import Messages from '../Messages';
 import QuickSearch from './QuickSearch';
 import Customers from './Customers';
+import Announcements from './Announcements';
 import { RecentlyViewed } from '../StayLists';
 
 const overview=['tong-quan','grid','Tổng quan'],requests=['yeu-cau','document','Yêu cầu đặt chỗ'],messages=['tin-nhan','chat','Tin nhắn'],account=['tai-khoan','user','Tài khoản'],reviews=['danh-gia','star','Đánh giá'];
@@ -113,6 +115,18 @@ export default function Management(){
             <Route path="lich" element={<Navigate replace to="/quan-ly/lich-phong"/>}/>
             <Route path="lich-phong" element={<Calendar/>}/>
             <Route path="bao-cao" element={<Activity/>}/>
+          </>}
+          {admin&&<>
+            <Route path="thong-bao-he-thong" element={<Announcements/>}/>
+            <Route path="homestay" element={<Navigate replace to="/quan-tri/kiem-duyet"/>}/>
+            <Route path="homestay/:id" element={<HomeDetail/>}/>
+            <Route path="kiem-duyet" element={<Homes/>}/>
+            <Route path="kiem-duyet/:id" element={<HomeDetail/>}/>
+            <Route path="nguoi-dung/:id?" element={<Users/>}/>
+            <Route path="nhat-ky" element={<ModerationLog/>}/>
+            <Route path="bao-cao-vi-pham" element={<Violations/>}/>
+            <Route path="danh-muc" element={<Catalog/>}/>
+            <Route path="sao-luu" element={<Backup/>}/>
           </>}
           <Route path="*" element={<Panel title="Không tìm thấy trang"><Link to={base}>Về tổng quan</Link></Panel>}/>
         </Routes>

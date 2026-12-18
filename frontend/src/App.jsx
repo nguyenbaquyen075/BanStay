@@ -87,6 +87,7 @@ function Application() {
         {user === null && <Route path="/tai-khoan/da-xem" element={<main className="bk dash"><RecentlyViewed /></main>} />}
         <Route path="/tai-khoan/*" element={<Dashboard role="guest"/>} />
         <Route path="/quan-ly/*" element={<Dashboard role="owner"/>} />
+        <Route path="/quan-tri/*" element={<Dashboard role="admin"/>} />
         <Route path="/dat-cho" element={<Checkout />} />
         <Route path="/dat-cho/:code" element={<Confirmation />} />
         <Route path="/don-cua-toi" element={<Orders />} />
