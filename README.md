@@ -1,5 +1,7 @@
 # 🏡 BanStay
 
+[![CI](https://github.com/nguyenbaquyen075/BanStay/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenbaquyen075/BanStay/actions/workflows/ci.yml)
+
 Website du lịch giới thiệu homestay khắp Việt Nam. Gồm hai dự án độc lập:
 
 | Thư mục | Công nghệ | Cổng | Hướng dẫn |
