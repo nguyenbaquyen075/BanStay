@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { destinationApi } from '../api/client';
+import { loadDestinations } from '../api/client';
 import useResource from '../api/useResource';
 import { GuideBanner } from '../components/ScenicBanner';
 import DestinationMedia, { categories, placeTypes } from '../components/DestinationMedia';
@@ -13,15 +13,6 @@ import GuideRoute from '../components/GuideRoute';
 import useReveal from '../hooks/useReveal';
 
 const firstCount = 11;
-async function loadCatalog(signal, filters = {}) {
-  const { data, meta } = await destinationApi.list({ ...filters, limit: 50 }, signal);
-  // Cần đủ toạ độ cho bản đồ, kể cả những thẻ chưa mở bằng “Xem thêm”.
-  for (let page = 2; page <= meta.totalPages; page++) {
-    const next = await destinationApi.list({ ...filters, limit: 50, page }, signal);
-    data.push(...next.data);
-  }
-  return { data, meta };
-}
 const sortLabels = { featured: 'Nổi bật', nearest: 'Gần TP Hà Giang', name: 'Tên A–Z' };
 
 function GuideCard({ place, variant, query, saved, toggle }) {
@@ -111,9 +102,9 @@ export default function DestinationList() {
   filters.delete('limit');
   const filterQuery = filters.toString();
   // Ảnh trên banner không thay đổi theo bộ lọc.
-  const catalog = useResource(loadCatalog);
+  const catalog = useResource(loadDestinations);
   const loadResults = useCallback(signal => filterQuery
-    ? loadCatalog(signal, Object.fromEntries(new URLSearchParams(filterQuery)))
+    ? loadDestinations(signal, Object.fromEntries(new URLSearchParams(filterQuery)))
     : Promise.resolve(null), [filterQuery]);
   const filtered = useResource(loadResults);
   const result = filterQuery ? filtered : catalog;

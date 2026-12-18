@@ -62,22 +62,52 @@ export function mapAddress(point) {
 
 const overlaps = a => b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
+// Tách các nhà sát nhau khi xem bán kính. Đường nối vẫn trỏ đúng tọa độ gốc.
+export function spreadHomes(pins, width, height, placeKey) {
+  const occupied = pins.filter(pin => pin.point.destination);
+  const center = occupied.find(p => p.point.slug === placeKey && placeKey);
+  // Chừa chỗ cho tên điểm du lịch ngay dưới ghim.
+  const free = (x, y) => !(center && Math.abs(x - center.x) < 92 && y > center.y && y < center.y + 70)
+    && !occupied.some(p => Math.hypot(x - p.x, y - p.y) < 42);
+  return pins.map(pin => {
+    const { x, y } = pin;
+    if (pin.point.destination || x < 0 || x > width || y < 0 || y > height) return pin;
+    if (!free(x, y)) {
+      for (const radius of [48, 88]) {
+        for (let i = 0; i < 8; i++) {
+          const angle = i * Math.PI / 4;
+          const dx = Math.round(radius * Math.cos(angle));
+          const dy = Math.round(radius * Math.sin(angle));
+          const px = x + dx, py = y + dy;
+          if (px < 22 || px > width - 22 || py < 48 || py > height - 44 || !free(px, py)) continue;
+          const moved = { ...pin, x: px, y: py, dx, dy };
+          occupied.push(moved);
+          return moved;
+        }
+      }
+    }
+    occupied.push(pin);
+    return pin;
+  });
+}
+
 function mapObstacles(pins, width, height, selected) {
   const obstacles = pins.map(({ x, y }) => ({ left: x - 20, right: x + 20, top: y - 44, bottom: y }));
   // Chừa chỗ cho bộ chuyển lớp, nút zoom, ghi công và thẻ thông tin.
   obstacles.push({ left: 0, right: 156, top: 0, bottom: 56 },
     { left: width - 52, right: width, top: 0, bottom: 132 },
     { left: 0, right: width, top: height - 44, bottom: height });
+  if (pins.some(pin => pin.point.destination)) obstacles.push({ left: 0, right: 156, top: 56, bottom: 102 });
   if (selected) obstacles.push({ left: 0, right: 332, top: height - 220, bottom: height });
   return obstacles;
 }
 
 // Tọa độ màn hình tính bằng pixel CSS. Ưu tiên ghim được chọn, rồi ghim đang trỏ.
-export function pinLabels(pins, zoom, width, height, selected, hovered, { showNames = false } = {}) {
+export function pinLabels(pins, zoom, width, height, selected, hovered, { showNames = false, placeKey } = {}) {
   const labels = new Map();
   const placed = [];
   const obstacles = mapObstacles(pins, width, height, selected);
-  const priority = pin => pin.point.slug === selected ? 2 : pin.point.slug === hovered ? 1 : 0;
+  const priority = pin => pin.point.slug === selected ? 3 : pin.point.slug === hovered ? 2 : pin.point.slug === placeKey ? 1 : 0;
   for (const pin of [...pins].sort((a, b) => priority(b) - priority(a))) {
     const { point, x, y } = pin;
     const important = priority(pin);

@@ -31,14 +31,13 @@ const unproject = (x, y, z) => {
 function fitView(points, width, height) {
   const lats = points.map((p) => p.lat);
   const lngs = points.map((p) => p.lng);
-  for (let zoom = 14; zoom >= MIN_ZOOM; zoom--) {
-    const a = project(Math.max(...lats), Math.min(...lngs), zoom);
-    const b = project(Math.min(...lats), Math.max(...lngs), zoom);
-    if (zoom === MIN_ZOOM || (b.x - a.x <= width - 96 && b.y - a.y <= height - 152)) {
-      // Chừa chỗ cho thanh công cụ bên phải và phía trên.
-      return { ...unproject((a.x + b.x) / 2 + 16, (a.y + b.y) / 2 - 24, zoom), zoom };
-    }
-  }
+  const a = project(Math.max(...lats), Math.min(...lngs), 0);
+  const b = project(Math.min(...lats), Math.max(...lngs), 0);
+  const scale = Math.min(Math.max(1, width - 96) / (b.x - a.x), Math.max(1, height - 152) / (b.y - a.y));
+  const zoom = Math.max(MIN_ZOOM, Math.min(14, Math.log2(scale)));
+  // Chừa chỗ cho thanh công cụ bên phải và phía trên.
+  const center = unproject((a.x + b.x) / 2 + 16 / 2 ** zoom, (a.y + b.y) / 2 - 24 / 2 ** zoom, 0);
+  return { ...center, zoom };
 }
 
 // Tọa độ tương đối với tâm khung, kể cả khi dialog đang co giãn.
@@ -68,7 +67,7 @@ function moveView(view, step, from = { x: 0, y: 0 }, to = from) {
   return { ...center, zoom };
 }
 
-export default function TileLayer({ ref, points, mode, active, renderPins, homestays }) {
+export default function TileLayer({ ref, points, ring, mode, active, renderPins, homestays }) {
   const box = useRef(null);
   const pointers = useRef(new Map());
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -85,8 +84,10 @@ export default function TileLayer({ ref, points, mode, active, renderPins, homes
   }, []);
 
   const fit = useCallback(() => {
-    if (size.w && size.h) setView(fitView(points, size.w, size.h));
-  }, [points, size.w, size.h]);
+    if (!size.w || !size.h) return;
+    const bounds = ring ? ring.map(([lng, lat]) => ({ lng, lat })) : points;
+    setView(fitView(bounds, size.w, size.h));
+  }, [points, ring, size.w, size.h]);
   useEffect(fit, [fit]);
   useEffect(() => {
     if (!active) return;
@@ -179,6 +180,12 @@ export default function TileLayer({ ref, points, mode, active, renderPins, homes
           style={{ left: tx * tileSize - left, top: ty * tileSize - top, width: tileSize, height: tileSize }}
         />
       )))}
+      {ring && <svg className="radius-ring" aria-hidden="true" width="100%" height="100%">
+        <polygon points={ring.map(([lng, lat]) => {
+          const { x, y } = projectPoint({ lng, lat });
+          return x + ',' + y;
+        }).join(' ')} />
+      </svg>}
       {renderPins(points.map(projectPoint), view.zoom, size.w, size.h, places)}
     </div>
     <p className="tile-map__credit">

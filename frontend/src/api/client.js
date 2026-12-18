@@ -21,3 +21,13 @@ function catalogApi(path) {
 export const destinationApi = catalogApi('/destinations');
 export const experienceApi = catalogApi('/experiences');
 export const tourApi = catalogApi('/tours');
+
+export async function loadDestinations(signal, filters = {}) {
+  const { data, meta } = await destinationApi.list({ ...filters, limit: 50 }, signal);
+  // Cần đủ toạ độ cho bản đồ, kể cả những thẻ chưa mở bằng “Xem thêm”.
+  for (let page = 2; page <= meta.totalPages; page++) {
+    const next = await destinationApi.list({ ...filters, limit: 50, page }, signal);
+    data.push(...next.data);
+  }
+  return { data, meta };
+}

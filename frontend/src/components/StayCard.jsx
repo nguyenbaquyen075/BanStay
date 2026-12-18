@@ -49,7 +49,7 @@ export function InstantBadge({ home }) {
   return home.instantBook && !home.paused ? <span className="instant-badge">Xác nhận tức thì</span> : null;
 }
 
-export default function StayCard({ home: h, selection, saved, toggle, selected, onHighlight }) {
+export default function StayCard({ home: h, selection, saved, toggle, selected, onHighlight, place, km }) {
   const link = '/homestays/' + h.slug + (selection ? '?' + new URLSearchParams(selection) : '');
   return (
     <article id={'stay-' + h.slug} className={'home-card' + (selected ? ' is-selected' : '')}
@@ -68,6 +68,10 @@ export default function StayCard({ home: h, selection, saved, toggle, selected, 
         <InstantBadge home={h} />
         <h3><Link to={link}>{h.name}</Link></h3>
         <p className="home-card__place"><Icon name="pin" size={18} />{h.area}{h.rating!=null&&<span className="stay-score"><Icon name="star" size={15}/>{h.rating} ({h.reviewCount})</span>}</p>
+        {place && <p className="home-card__distance">
+          Cách {place.name} {km.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km
+          {h.coordsApprox && <small> (khoảng cách ước tính)</small>}
+        </p>}
         <Amenities items={h.amenities} compact />
         <div className="home-card__booking">
           <p className="home-card__price">

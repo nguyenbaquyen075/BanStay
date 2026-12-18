@@ -509,3 +509,119 @@ test('Xác nhận tức thì – Bật trong Chính sách, lọc, xem chi tiết
   assert.match(el('.side-panel').textContent, /chu1@banstay.example/);
   assert.equal(button('Sửa yêu cầu'), undefined);
 });
+
+test('Bộ lọc homestay mở mặc định, nhớ lựa chọn trên trang chủ và khôi phục khi mở lại', async () => {
+  const trigger = await show('/homestay?instantBook=true', '.filter-trigger');
+  const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+  assert.equal(panel.hidden, false);
+  assert.equal(trigger.querySelector('span').textContent, '1');
+  const header = panel.querySelector('header');
+  assert.equal(header.textContent.trim(), 'Bộ lọc');
+  assert.equal(header.querySelectorAll('button').length, 1);
+  const close = header.querySelector('.filter-close[aria-label="Đóng bộ lọc"]');
+  assert.equal(close.title, 'Đóng bộ lọc');
+  close.click();
+  await waitFor(() => panel.hidden);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.activeElement, trigger);
+  assert.equal(el('.filter-chip').textContent.trim(), 'Xác nhận tức thì');
+  el('.filter-chip').click();
+  await waitFor(() => !el('.filter-chips'));
+  assert.equal(trigger.querySelector('span'), null);
+  assert.equal(panel.querySelector('input').checked, false);
+  const homeTrigger = await show('/', '.filter-trigger');
+  assert.equal(homeTrigger.getAttribute('aria-expanded'), 'false');
+  assert.ok(el('.workspace.filters-hidden'));
+  homeTrigger.click();
+  await waitFor(() => !el('#stay-filters').hidden);
+  assert.equal((await show('/homestay', '.filter-trigger')).getAttribute('aria-expanded'), 'true');
+});
+
+test('Ngăn lọc khi màn hình nhỏ có một nút X, đóng bằng X hoặc Esc và giữ tùy chọn desktop', async t => {
+  const old = window.matchMedia;
+  t.after(() => { window.matchMedia = old; });
+  window.matchMedia = query => ({ ...old(query), matches: query === '(max-width: 1000px)' });
+  const trigger = await show('/homestay', '.filter-trigger');
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  trigger.click();
+  const dialog = await waitFor(() => el('dialog#stay-filters[open]'));
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+  assert.equal(dialog.querySelectorAll('header').length, 1);
+  assert.equal(dialog.querySelector('header').textContent.trim(), 'Bộ lọc');
+  assert.equal(dialog.querySelectorAll('header button').length, 1);
+  dialog.querySelector('input').click();
+  dialog.querySelector('button[aria-label="Đóng bộ lọc"]').click();
+  await waitFor(() => !dialog.open);
+  assert.equal(trigger.querySelector('span').textContent, '1');
+  trigger.click();
+  await waitFor(() => dialog.open);
+  dialog.dispatchEvent(new Event('cancel'));
+  await waitFor(() => !dialog.open);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  assert.equal(localStorage.getItem('banstay.filters.open'), null);
+});
+
+test('Chip bỏ riêng từng điều kiện, giữ các lựa chọn còn lại và đưa kết quả về trang đầu', async () => {
+  const search = new URLSearchParams({
+    area: 'dong-van,meo-vac', amenities: 'Bữa sáng,Thuê xe máy', maxPrice: '200000',
+    guests: '3', checkIn: '2035-06-01', checkOut: '2035-06-03', page: '2', sort: 'price_asc',
+  });
+  await show('/homestay?' + search, '.filter-chip[aria-label="Bỏ lọc Đồng Văn"]');
+  const labels = () => [...document.querySelectorAll('.filter-chip')].map(b => b.textContent.trim());
+  assert.deepEqual(labels(), ['Đồng Văn', 'Mèo Vạc', 'Bữa sáng', 'Thuê xe máy', 'Đến 200.000đ', '01/06/2035 – 03/06/2035', '3 khách']);
+  assert.equal(el('.filter-trigger span').textContent, '7');
+  search.delete('page');
+  for (const [label, changes] of [
+    ['Đồng Văn', { area: 'meo-vac' }], ['Bữa sáng', { amenities: 'Thuê xe máy' }],
+    ['Đến 200.000đ', { maxPrice: null }], ['01/06/2035 – 03/06/2035', { checkIn: null, checkOut: null }],
+    ['3 khách', { guests: null }],
+  ]) {
+    button(label).click();
+    await waitFor(() => !labels().includes(label));
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) search.set(key, value);
+      else search.delete(key);
+    }
+    assert.equal(el('#location').textContent, '/homestay?' + search);
+    assert.equal(el('.filter-trigger span').textContent, String(labels().length));
+  }
+  assert.deepEqual(labels(), ['Mèo Vạc', 'Thuê xe máy']);
+  assert.equal(el('.search select[name=guests]').value, '2');
+});
+
+test('Trang chủ – Bỏ tất cả bộ lọc xoá cả khoảng giá và điểm du lịch khi cột đang ẩn', async () => {
+  localStorage.setItem('banstay.filters.open', 'false');
+  await show('/?area=dong-van&instantBook=true&minPrice=100000&maxPrice=300000&near=pho-co-dong-van', '.nearby-notice');
+  assert.equal(el('.filter-trigger span').textContent, '4');
+  assert.ok(button('100.000đ – 300.000đ'));
+  button('Bỏ tất cả bộ lọc').click();
+  await waitFor(() => !el('.filter-chips'));
+  assert.equal(el('#location').textContent, '/');
+  assert.equal(el('.filter-trigger span'), null);
+  assert.equal(el('.nearby-notice'), null);
+  assert.equal(el('.filters input:checked'), null);
+  assert.equal(el('.search input[name=minPrice]').value, '');
+  assert.equal(el('#stay-filters').hidden, true);
+});
+
+test('Danh sách demo – kết hợp điểm du lịch với khu vực, bỏ chọn để khôi phục sắp xếp', async () => {
+  await show('/homestay?near=pho-co-dong-van&sort=price_desc', '.nearby-notice');
+  assert.match(el('.nearby-notice').textContent, /2 homestay trong 5 km quanh Phố cổ Đồng Văn/);
+  assert.match(el('.home-card__distance').textContent, /0,2 km.*khoảng cách ước tính/);
+  assert.equal(el('.sort select').value, 'nearest');
+  const area = [...document.querySelectorAll('.filters label')].find(label => label.textContent.includes('Mèo Vạc'));
+  area.querySelector('input').click();
+  await waitFor(() => el('.nearby-notice')?.textContent.includes('Chưa có homestay'));
+  assert.match(el('.nearby-notice').textContent, /Gợi ý 2 homestay gần nhất/);
+  assert.equal(document.querySelectorAll('.home-card__distance').length, 2);
+  for (const node of document.querySelectorAll('.home-card__place')) assert.match(node.textContent, /Mèo Vạc/);
+  el('#ket-qua').scrollIntoView = () => {};
+  assert.equal(el('.nearby-notice button'), null);
+  button('Trong 5 km quanh Phố cổ Đồng Văn').click();
+  await waitFor(() => !el('.nearby-notice'));
+  assert.equal(el('.filter-chip').textContent.trim(), 'Mèo Vạc');
+  assert.equal(el('.sort select').value, 'price_desc');
+  assert.equal(document.querySelectorAll('.home-card').length, 2);
+  assert.equal(el('.home-card__distance'), null);
+});

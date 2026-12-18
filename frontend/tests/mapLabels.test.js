@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mapAddress, overviewPlaces, pinLabels, placeLabels, satelliteStyle } from '../src/components/mapLabels.js';
+import { mapAddress, overviewPlaces, pinLabels, placeLabels, satelliteStyle, spreadHomes } from '../src/components/mapLabels.js';
 import homes from '../../backend/src/data/homestays.json' with { type: 'json' };
 import destinations from '../../backend/src/data/destinations.json' with { type: 'json' };
 
@@ -113,5 +113,16 @@ test('Thiếu nhãn tm vẫn đọc được địa danh và tên đường gi�
         assert.ok(a.left >= b.right || a.right <= b.left || a.top >= b.bottom || a.bottom <= b.top);
       }
     }
+  }
+});
+
+test('Tách các nhà sát ghim du lịch nhưng giữ được điểm neo ban đầu', () => {
+  const pins = [{ destination: {} }, {}, {}, {}].map(point => ({ point, x: 110, y: 180 }));
+  const result = spreadHomes(pins, 220, 390);
+  assert.equal(result[0], pins[0]);
+  for (const [i, pin] of result.entries()) {
+    assert.equal(pin.x - (pin.dx || 0), pins[i].x);
+    assert.equal(pin.y - (pin.dy || 0), pins[i].y);
+    for (const other of result.slice(i + 1)) assert.ok(Math.hypot(pin.x - other.x, pin.y - other.y) >= 42);
   }
 });

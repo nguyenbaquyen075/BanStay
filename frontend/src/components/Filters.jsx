@@ -1,5 +1,5 @@
 import Icon from './Icon';
-export default function Filters({ areas, filters, update, reset }) {
+export default function Filters({ areas, filters, update, close }) {
   const groups = [
     ['Khu vực', 'areas', areas.map((a) => [a.id, a.name, a.count])],
     [
@@ -30,7 +30,9 @@ export default function Filters({ areas, filters, update, reset }) {
           <Icon name="sliders" />
           Bộ lọc
         </h2>
-        <button onClick={reset}>Xóa tất cả</button>
+        {close && <button type="button" className="filter-close" aria-label="Đóng bộ lọc" title="Đóng bộ lọc" onClick={close}>
+          <Icon name="x" size={28} />
+        </button>}
       </header>
       <details open>
         <summary>Đặt chỗ</summary>

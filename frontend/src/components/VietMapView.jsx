@@ -22,6 +22,14 @@ function addRoute(map) {
   map.addLayer({ id: 'loop-line', type: 'line', source: 'loop', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#f2a900', 'line-width': 4 } }, firstLabel);
 }
 
+function addRadius(map, data) {
+  map.addSource('stay-radius', { type: 'geojson', data });
+  map.addLayer({ id: 'stay-area', type: 'fill', source: 'stay-radius',
+    paint: { 'fill-color': '#ef4444', 'fill-opacity': 0.12 } });
+  map.addLayer({ id: 'stay-border', type: 'line', source: 'stay-radius',
+    paint: { 'line-color': '#e43232', 'line-width': 2 } });
+}
+
 function fit(map, points) {
   const lngs = points.map(p => p.lng);
   const lats = points.map(p => p.lat);
@@ -30,8 +38,9 @@ function fit(map, points) {
   });
 }
 
-export default function VietMapView({ ref, points, mode, active, renderPins, onFailure, showRoute, homestays }) {
+export default function VietMapView({ ref, points, ring, mode, active, renderPins, onFailure, showRoute, homestays }) {
   const box = useRef(null);
+  const library = useRef(null);
   const [map, setMap] = useState(null);
   const [viewport, setViewport] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -48,6 +57,7 @@ export default function VietMapView({ ref, points, mode, active, renderPins, onF
     ]).then(([mod]) => {
       if (disposed) return;
       const gl = mod.default || mod;
+      library.current = gl;
       // Đăng ký xử lý lỗi trước khi yêu cầu style đầu tiên.
       instance = new gl.Map({
         container: box.current, style: null, attributionControl: false,
@@ -57,29 +67,7 @@ export default function VietMapView({ ref, points, mode, active, renderPins, onF
         if (event.sourceId !== 'loop') fail();
       });
       instance.on('webglcontextlost', fail);
-      instance.on('resize', () => fit(instance, points));
       if (showRoute) instance.on('style.load', () => addRoute(instance));
-      fit(instance, points);
-      const anchor = point => {
-        const element = document.createElement('div');
-        new gl.Marker({ element, anchor: 'bottom' }).setLngLat([point.lng, point.lat]).addTo(instance);
-        return { point, element };
-      };
-      const anchors = points.map(anchor);
-      const places = homestays ? overviewPlaces.map(anchor) : [];
-      const project = ({ point, element }) => {
-        const { x, y } = instance.project([point.lng, point.lat]);
-        return { point, element, x, y };
-      };
-      const updatePins = () => {
-        // VietMap dùng ô 512px, tương đương mức zoom cao hơn 1 của bản đồ 256px.
-        setViewport({
-          pins: anchors.map(project), places: places.map(project), zoom: instance.getZoom() + 1,
-          width: box.current.clientWidth, height: box.current.clientHeight,
-        });
-      };
-      instance.on('moveend', updatePins);
-      updatePins();
       clearTimeout(timer);
       setMap(instance);
     }).catch(fail);
@@ -88,7 +76,46 @@ export default function VietMapView({ ref, points, mode, active, renderPins, onF
       clearTimeout(timer);
       instance?.remove();
     };
-  }, [points, onFailure, showRoute, homestays]);
+  }, [onFailure, showRoute]);
+
+  // Chỉ thay các ghim và khung nhìn khi lọc, giữ nguyên bản đồ và các ô đã tải.
+  useEffect(() => {
+    if (!map) return;
+    const container = box.current;
+    const bounds = ring ? ring.map(([lng, lat]) => ({ lng, lat })) : points;
+    const anchor = point => {
+      const element = document.createElement('div');
+      const marker = new library.current.Marker({ element, anchor: 'bottom' })
+        .setLngLat([point.lng, point.lat]).addTo(map);
+      return { point, element, marker };
+    };
+    const anchors = points.map(anchor);
+    const places = homestays ? overviewPlaces.map(anchor) : [];
+    const project = ({ point, element }) => {
+      const { x, y } = map.project([point.lng, point.lat]);
+      return { point, element, x, y };
+    };
+    const updatePins = () => {
+      if (!container.isConnected) return;
+      // VietMap dùng ô 512px, tương đương mức zoom cao hơn 1 của bản đồ 256px.
+      setViewport({
+        pins: anchors.map(project), places: places.map(project), zoom: map.getZoom() + 1,
+        width: container.clientWidth, height: container.clientHeight,
+      });
+    };
+    const resize = () => {
+      if (container.clientWidth && container.clientHeight) fit(map, bounds);
+    };
+    map.on('resize', resize);
+    map.on('moveend', updatePins);
+    resize();
+    updatePins();
+    return () => {
+      map.off('resize', resize);
+      map.off('moveend', updatePins);
+      for (const { marker } of [...anchors, ...places]) marker.remove();
+    };
+  }, [map, points, ring, homestays]);
 
   useEffect(() => {
     if (!map) return;
@@ -129,6 +156,24 @@ export default function VietMapView({ ref, points, mode, active, renderPins, onF
       map.off('idle', readLabels);
     };
   }, [map, mode, onFailure, homestays]);
+
+  useEffect(() => {
+    if (!map || !homestays) return;
+    const data = ring ? { type: 'Polygon', coordinates: [ring] } : { type: 'FeatureCollection', features: [] };
+    function draw() {
+      const source = map.getSource('stay-radius');
+      if (source) source.setData(data);
+      else if (ring) addRadius(map, data);
+    }
+    // setStyle thay toàn bộ nguồn dữ liệu khi chuyển bản đồ / vệ tinh.
+    map.on('style.load', draw);
+    if (map.isStyleLoaded() || map.getSource('stay-radius')) draw();
+    else map.once('idle', draw);
+    return () => {
+      map.off('style.load', draw);
+      map.off('idle', draw);
+    };
+  }, [map, ring, homestays]);
 
   useEffect(() => {
     if (!map || !active) return;

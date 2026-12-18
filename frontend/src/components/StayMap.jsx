@@ -7,9 +7,18 @@ import { placeTypes } from './DestinationMedia';
 import { priceLabel, priceUnit } from './StayCard';
 import TileLayer from './TileLayer';
 import VietMapView, { hasVietMap } from './VietMapView';
-import { mapAddress, pinLabels, placeLabels } from './mapLabels';
+import { mapAddress, pinLabels, placeLabels, spreadHomes } from './mapLabels';
+import { located, radiusRing, RADIUS_KM } from '../lib/proximity';
 
-const located = p => Number.isFinite(p.lat) && Number.isFinite(p.lng);
+function TouristPin() {
+  return <i className="tourist-pin" aria-hidden="true">
+    <svg width="30" height="38" viewBox="0 0 32 40">
+      <path d="M16 39C14 36 1 24 1 16a15 15 0 1 1 30 0c0 8-13 20-15 23Z"
+        fill="currentColor" stroke="white" strokeWidth="1.5" />
+      <circle cx="16" cy="16" r="6" fill="white" />
+    </svg>
+  </i>;
+}
 
 function MapCard({ point, destination, search, close }) {
   const image = destination ? point.cardPhoto?.image || point.image : point.image;
@@ -29,20 +38,26 @@ function MapCard({ point, destination, search, close }) {
   </div>;
 }
 
-function MapView({ points, destination, search, selected, onSelect, hovered, mode, setMode, expanded, simple }) {
+function MapView({ points, destination, search, selected, onSelect, hovered, mode, setMode, expanded, simple,
+  sights = [], place, onPlace, showPlaces, onTogglePlaces, matches, viewResults }) {
   const camera = useRef(null);
   const [fallback, setFallback] = useState(false);
   const [highlight, setHighlight] = useState(null);
   const handleFailure = useCallback(() => setFallback(true), []);
   const Layer = simple || !hasVietMap || fallback ? TileLayer : VietMapView;
   const homestays = !destination && !simple;
+  const allPins = useMemo(() => showPlaces ? [...points, ...sights] : points, [points, sights, showPlaces]);
+  const ring = useMemo(() => place && radiusRing(place), [place]);
+  const placeKey = place && 'place:' + place.slug;
   const active = points.find(p => p.slug === selected);
   function reset() {
     onSelect(null);
-    camera.current?.fit();
+    if (place) onPlace(null);
+    else camera.current?.fit();
   }
-  function renderPins(pins, zoom, width, height, places = []) {
-    const labels = pinLabels(pins, zoom, width, height, selected, highlight || hovered, { showNames: homestays });
+  function renderPins(projected, zoom, width, height, places = []) {
+    const pins = place && matches ? spreadHomes(projected, width, height, placeKey) : projected;
+    const labels = pinLabels(pins, zoom, width, height, selected, highlight || hovered, { showNames: homestays, placeKey });
     const names = placeLabels(places, pins, labels, width, height, selected, zoom);
     return <>
       {names.map(({ point, name, element, style }) => {
@@ -50,17 +65,24 @@ function MapView({ points, destination, search, selected, onSelect, hovered, mod
           style={style}>{name}</span>;
         return element ? createPortal(label, element, point.name) : label;
       })}
-      {pins.map(({ point, x, y, element }) => {
-        const open = point === active;
+      {pins.map(({ point, x, y, element, dx = 0, dy = 0 }) => {
+        const tourist = !!point.destination;
+        const open = tourist ? point.slug === placeKey : point === active;
+        const type = tourist ? ' is-tourist' : place && matches ? ' is-nearby' : '';
+        const compact = homestays && zoom < 11 && !open;
         const label = labels.get(point.slug);
         const name = point.name.length > 20 ? point.name.replace(/ Homestay\b/i, '') : point.name;
-        const button = <button key={point.slug} type="button" style={element ? undefined : { left: x, top: y }}
-          className={'tile-map__pin' + (hovered === point.slug ? ' is-on' : '') + (open ? ' is-open' : '')}
-          aria-label={point.name} aria-pressed={open}
+        const position = element ? { left: dx, top: dy } : { left: x, top: y };
+        const className = 'tile-map__pin' + type + (compact ? ' is-compact' : '')
+          + (hovered === point.slug ? ' is-on' : '') + (open ? ' is-open' : '');
+        const button = <button key={point.slug} type="button" style={position} className={className}
+          aria-label={point.name} aria-pressed={open} title={point.name}
           onMouseEnter={() => setHighlight(point.slug)} onMouseLeave={() => setHighlight(null)}
           onFocus={() => setHighlight(point.slug)} onBlur={() => setHighlight(null)}
-          onClick={() => onSelect(open ? null : point)}>
-          <span><Icon name={destination ? 'mountain' : 'home'} size={16} /></span>
+          onClick={() => tourist ? onPlace(open ? null : point.destination) : onSelect(open ? null : point)}>
+          {(dx !== 0 || dy !== 0) && <i className="pin-leader" aria-hidden="true"
+            style={{ width: Math.hypot(dx, dy), rotate: Math.atan2(-dy, -dx) + 'rad' }} />}
+          {tourist ? <TouristPin /> : <span><Icon name={destination ? 'mountain' : 'home'} size={16} /></span>}
           {label && <strong aria-hidden="true" className={'tile-map__name' + (label.above ? ' is-above' : '')}
             style={{ marginLeft: label.offset, maxWidth: label.maxWidth }}>{name}</strong>}
         </button>;
@@ -69,22 +91,29 @@ function MapView({ points, destination, search, selected, onSelect, hovered, mod
     </>;
   }
 
-  if (!points.length) return <p className="vm-status">Chưa có vị trí phù hợp.</p>;
+  if (!allPins.length && !sights.length) return <p className="vm-status">Chưa có vị trí phù hợp.</p>;
   const label = destination ? 'điểm đến' : 'homestay';
   return <>
     {/* Có những điểm rất gần nhau hoặc trùng hẳn tọa độ. */}
-    {!simple && <select className="dd-map-select" aria-label={'Chọn ' + label + ' trên bản đồ'}
-      value={active?.slug || ''} onChange={event => {
-        const point = points.find(p => p.slug === event.target.value);
-        if (point) onSelect(point);
+    {!simple && <select className="dd-map-select" aria-label={showPlaces ? 'Chọn homestay hoặc điểm du lịch trên bản đồ' : 'Chọn ' + label + ' trên bản đồ'}
+      value={active?.slug || placeKey || ''} onChange={event => {
+        const point = allPins.find(p => p.slug === event.target.value);
+        if (point?.destination) onPlace(point.destination);
+        else if (point) onSelect(point);
         else reset();
       }}>
-      <option value="">Tất cả {points.length} {label}</option>
+      <option value="">{place ? 'Bỏ chọn điểm du lịch' : `Tất cả ${points.length} ${label}`}</option>
       {points.map(p => <option key={p.slug} value={p.slug}>{p.name}</option>)}
+      {showPlaces && <optgroup label="Điểm du lịch">
+        {sights.map(p => <option key={p.slug} value={p.slug}>{p.name}</option>)}
+      </optgroup>}
     </select>}
     <div className="vm-wrap">
-      <Layer ref={camera} points={points} active={active} renderPins={renderPins}
+      {allPins.length ? <Layer ref={camera} points={allPins} ring={ring} active={active} renderPins={renderPins}
         mode={mode} onFailure={handleFailure} homestays={homestays} showRoute={expanded && !destination} />
+        : <p className="vm-status">Chưa có vị trí phù hợp.</p>}
+      {!!sights.length && <button type="button" className="tourist-toggle" role="switch"
+        aria-checked={showPlaces} onClick={onTogglePlaces}>Điểm du lịch</button>}
       {!simple && <div className="vm-switch" role="group" aria-label="Kiểu bản đồ">
         <button type="button" aria-pressed={mode === 'hm'} onClick={() => setMode('hm')}>Vệ tinh</button>
         <button type="button" aria-pressed={mode === 'tm'} onClick={() => setMode('tm')}>Bản đồ</button>
@@ -98,6 +127,10 @@ function MapView({ points, destination, search, selected, onSelect, hovered, mod
       </div>
       {active && <MapCard point={active} destination={destination} search={search} close={() => onSelect(null)} />}
     </div>
+    {place && expanded && <div className="nearby-notice">
+      <strong>{matches || 'Chưa có'} homestay trong {RADIUS_KM} km quanh {place.name}</strong>
+      <button onClick={viewResults}>Xem kết quả</button>
+    </div>}
   </>;
 }
 
@@ -115,11 +148,19 @@ export function DestinationMap({ destinations, search }) {
     mode={mode} setMode={setMode} selected={active?.slug} onSelect={setActive} />;
 }
 
-export default function StayMap({ open, setOpen, homes, loading, selected, onSelect, hovered }) {
+export default function StayMap({ open, setOpen, homes, loading, selected, onSelect, hovered,
+  destinations, place, onPlace, matches, showPlaces, onTogglePlaces, placesError, retryPlaces }) {
   const panel = useRef(null);
   const [visible, setVisible] = useState(false);
   const [mode, setMode] = useState('hm');
   const points = useMemo(() => homes.filter(located), [homes]);
+  const sights = useMemo(() => destinations.map(destination => ({
+    ...destination, slug: 'place:' + destination.slug, destination,
+  })), [destinations]);
+  function viewResults() {
+    setOpen(false);
+    document.getElementById('ket-qua')?.scrollIntoView();
+  }
   useEffect(() => {
     // Trên điện thoại khung bên phải bị ẩn, chỉ nạp bản đồ khi mở hộp thoại.
     if (typeof IntersectionObserver === 'undefined') {
@@ -138,17 +179,23 @@ export default function StayMap({ open, setOpen, homes, loading, selected, onSel
 
   const content = expanded => loading
     ? <p className="vm-status" role="status">Đang tải homestay…</p>
-    : <MapView {...{ points, selected, onSelect, hovered, mode, setMode, expanded }} />;
+    : <>
+      {placesError && <p role="alert">Chưa tải được điểm du lịch. <button onClick={retryPlaces}>Thử lại</button></p>}
+      <MapView {...{ points, selected, onSelect, hovered, mode, setMode, expanded,
+        sights, place, onPlace, showPlaces, onTogglePlaces, matches, viewResults }} />
+    </>;
 
   return <>
     <aside className="map-panel panel" ref={panel}>
-      <header>
-        <h2><Icon name="pin" />Bản đồ homestay</h2>
-        <button aria-label="Phóng to bản đồ" onClick={() => setOpen(true)}>
-          <Icon name="expand" size={20} />
-        </button>
-      </header>
-      {visible && content(false)}
+      <div className="map-panel__inner">
+        <header>
+          <h2><Icon name="pin" />Bản đồ homestay</h2>
+          <button aria-label="Phóng to bản đồ" onClick={() => setOpen(true)}>
+            <Icon name="expand" size={20} />
+          </button>
+        </header>
+        {visible && content(false)}
+      </div>
     </aside>
     {open && <Dialog className="dd-map-dialog" title="Bản đồ homestay Hà Giang" close={() => setOpen(false)}>
       {content(true)}

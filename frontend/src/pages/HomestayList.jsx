@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { homestayApi } from '../api/client';
+import { homesAround, located, RADIUS_KM } from '../lib/proximity';
+import { formatNumber, homestayApi, loadDestinations } from '../api/client';
 import { displayDate, searchError } from '../lib/booking';
 import useResource from '../api/useResource';
 import Hero from '../components/Hero';
@@ -33,7 +34,40 @@ async function lowestPrice(signal) {
   return { data, pagination: { total: data.length } };
 }
 
-export default function HomestayList({ saved, toggle, isHome = false }) {
+const sidebarKey = 'banstay.filters.open';
+const compactQuery = '(max-width: 1000px)';
+
+function useFilterPanel() {
+  const [compact, setCompact] = useState(() => window.matchMedia(compactQuery).matches);
+  const [sidebar, setSidebar] = useState(() => {
+    try { return localStorage.getItem(sidebarKey) !== 'false'; }
+    catch { return true; }
+  });
+  const [drawer, setDrawer] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia(compactQuery);
+    function resize() {
+      setCompact(media.matches);
+      setDrawer(false);
+    }
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, []);
+  function setOpen(value) {
+    if (compact) return setDrawer(value);
+    setSidebar(value);
+    try { localStorage.setItem(sidebarKey, String(value)); }
+    catch { /* Vẫn cho phép bật/tắt khi trình duyệt chặn lưu trữ. */ }
+  }
+  return { compact, open: compact ? drawer : sidebar, setOpen };
+}
+
+export default function HomestayList(props) {
+  const places = useResource(loadDestinations);
+  return <StayCatalog {...props} places={places} />;
+}
+
+export function StayCatalog({ saved, toggle, places, isHome = false }) {
   const { user } = useSession();
   const [query] = useSearchParams();
   // Bỏ điều kiện đánh giá từ các liên kết cũ vì homestay chưa có dữ liệu này.
@@ -56,22 +90,33 @@ export default function HomestayList({ saved, toggle, isHome = false }) {
   filters.delete('page');
   filters.delete('limit');
   if (!filters.get('guests')) filters.set('guests', '2');
+  const moreQuery = filters.toString();
+  filters.delete('near');
   const filterQuery = filters.toString();
   const invalid = searchError(Object.fromEntries(filters));
   const [picked, setPicked] = useState(null);
   const [hovered, setHovered] = useState(null);
   const [view, setView] = useState('list');
   const [mapOpen, setMapOpen] = useState(false);
-  const [drawer, setDrawer] = useState(false);
+  const panel = useFilterPanel();
+  const filterTrigger = useRef(null);
+  const [showPlaces, setShowPlaces] = useState(true);
+  const destinations = useMemo(() => (places.data?.data || []).filter(located), [places.data]);
+  const place = destinations.find(p => p.slug === params.get('near'));
   const areas = useResource(homestayApi.areas);
   const cheapest = useResource(lowestPrice);
   const load = useCallback(signal => loadHomes(filterQuery, signal), [filterQuery]);
   const result = useResource(load);
-  const homes = result.data || emptyHomes;
-  const total = result.data?.length;
+  const candidates = result.data || emptyHomes;
+  const nearby = useMemo(() => place && homesAround(place, candidates), [place, candidates]);
+  const total = result.data && (nearby ? nearby.matches.length : candidates.length);
+  // Giữ riêng gợi ý ngoài bán kính để không tính vào tiêu đề và phân trang.
+  const ranked = nearby && (nearby.matches.length ? nearby.matches : nearby.suggestions);
+  const homes = useMemo(() => ranked ? ranked.map(item => item.home) : candidates, [ranked, candidates]);
   const requestedPage = Math.trunc(Number(params.get('page'))) || 1;
   const page = Math.max(1, Math.min(requestedPage, Math.ceil(homes.length / pageSize)));
-  const shown = homes.slice((page - 1) * pageSize, page * pageSize);
+  const start = (page - 1) * pageSize;
+  const shown = homes.slice(start, start + pageSize);
   const selectedSlug = shown.includes(picked) ? picked.slug : null;
   useEffect(() => {
     if (selectedSlug && !mapOpen) {
@@ -94,9 +139,15 @@ export default function HomestayList({ saved, toggle, isHome = false }) {
     }
     navigate({ search: next.toString(), hash }, { replace: true, preventScrollReset: true });
   }
+  function selectPlace(point) {
+    selectHome(null);
+    change({ near: point?.slug, page: null });
+    if (!mapOpen) document.getElementById('ket-qua')?.scrollIntoView();
+  }
   function reset() {
     selectHome(null);
     navigate({ search: '', hash }, { replace: true });
+    filterTrigger.current.focus();
   }
   function update(filters) {
     change({ area: filters.areas.join(','), amenities: filters.amenities.join(','), instantBook: filters.instantBook, page: null });
@@ -109,32 +160,60 @@ export default function HomestayList({ saved, toggle, isHome = false }) {
   function submit({ destination, ...fields }) {
     showResults({ area: destination, ...fields, page: null });
   }
-  const filterBox = (
-    <Filters areas={areas.data || []} filters={selected} update={update} reset={reset} />
-  );
+  function closeFilters() {
+    panel.setOpen(false);
+    if (!panel.compact) filterTrigger.current.focus();
+  }
+  const filterBox = <Filters areas={areas.data || []} filters={selected} update={update} close={closeFilters} />;
+  const chips = [];
+  function addChip(key, label, values) {
+    chips.push({ key, label, remove: () => change({ ...values, page: null }) });
+  }
+  for (const id of selected.areas) {
+    const name = areas.data?.find(area => area.id === id)?.name;
+    addChip('area-' + id, name || id, { area: selected.areas.filter(a => a !== id).join(',') });
+  }
+  for (const name of selected.amenities) {
+    addChip('amenity-' + name, name, { amenities: selected.amenities.filter(a => a !== name).join(',') });
+  }
+  if (selected.instantBook) addChip('instantBook', 'Xác nhận tức thì', { instantBook: null });
+  const { minPrice, maxPrice, checkIn, checkOut, guests } = Object.fromEntries(filters);
+  if (minPrice || maxPrice) {
+    const price = minPrice && maxPrice ? `${formatNumber(minPrice)}đ – ${formatNumber(maxPrice)}đ`
+      : minPrice ? `Từ ${formatNumber(minPrice)}đ` : `Đến ${formatNumber(maxPrice)}đ`;
+    addChip('price', price, { minPrice: null, maxPrice: null });
+  }
+  if (checkIn || checkOut) {
+    const dates = checkIn && checkOut ? `${displayDate(checkIn)} – ${displayDate(checkOut)}` : 'Ngày lưu trú';
+    addChip('dates', dates, { checkIn: null, checkOut: null });
+  }
+  if (guests !== '2') addChip('guests', guests + ' khách', { guests: null });
+  if (place) chips.push({ key: 'near', label: `Trong ${RADIUS_KM} km quanh ${place.name}`, remove: () => selectPlace(null) });
   return (
     <div className={isHome ? 'stay-catalog stay-home' : 'stay-catalog'}>
       <Hero isHome={isHome} cheapest={cheapest.data} initial={Object.fromEntries(params)}
         areas={areas.data || []} onSearch={submit} />
-      <main className="workspace" id="ket-qua">
-        <aside className="sidebar">{filterBox}</aside>
+      <main className={'workspace' + (!panel.compact && !panel.open ? ' filters-hidden' : '')} id="ket-qua">
+        {!panel.compact && <aside id="stay-filters" className="sidebar" hidden={!panel.open}>{filterBox}</aside>}
         <section className="results">
           <header className="result-head" ref={isHome ? heading : null}>
             <h2 aria-live="polite">
               {total === undefined ? 'Homestay' : total + ' homestay'} tại <mark>Hà Giang</mark>
             </h2>
-            <button className="filter-trigger" onClick={() => setDrawer(true)}>
-              <Icon name="sliders" />
-              Bộ lọc
+            <button ref={filterTrigger} className="filter-trigger" aria-expanded={panel.open} aria-controls="stay-filters"
+              onClick={() => panel.setOpen(!panel.open)}>
+              <Icon name="sliders" size={16} />
+              Bộ lọc{chips.length > 0 && <span>{chips.length}</span>}
             </button>
             <label className="sort">
               <span>Sắp xếp:</span>
               <select
-                aria-label="Sắp xếp homestay" value={sort}
+                aria-label="Sắp xếp homestay" disabled={!!place} value={place ? 'nearest' : sort}
                 onChange={(e) => {
                   change({ sort: e.target.value, page: null });
                 }}
               >
+                {place && <option value="nearest">Gần nhất</option>}
                 <option value="">Mặc định</option>
                 <option value="price_asc">Giá thấp trước</option>
                 <option value="price_desc">Giá cao trước</option>
@@ -157,6 +236,20 @@ export default function HomestayList({ saved, toggle, isHome = false }) {
               <Icon name="map" />
             </button>
           </header>
+          {chips.length > 0 && <div className="filter-chips" role="group" aria-label="Bộ lọc đang áp dụng">
+            {chips.map(({ key, label, remove }) => (
+              <button type="button" className="filter-chip" key={key} aria-label={'Bỏ lọc ' + label}
+                onClick={({ currentTarget }) => {
+                  const next = chips.length === 1 ? filterTrigger.current
+                    : currentTarget.previousElementSibling || currentTarget.nextElementSibling;
+                  next.focus();
+                  remove();
+                }}>
+                {label} <Icon name="x" size={20} />
+              </button>
+            ))}
+            <button type="button" className="filter-clear" onClick={reset}>Bỏ tất cả bộ lọc</button>
+          </div>}
           {result.loading && <p role="status">Đang tìm homestay…</p>}
           {(result.error || areas.error) && (
             <p role="alert">
@@ -176,11 +269,20 @@ export default function HomestayList({ saved, toggle, isHome = false }) {
             Giá tham khảo mỗi đêm cho {filters.get('guests')} khách.
             {(user === null || user?.role === 'guest') && <> · <Link className="recent-link" to="/tai-khoan/da-xem">Đã xem gần đây</Link></>}
           </p>}
+          {place && !invalid && total !== undefined && <div className="nearby-notice" role="status">
+            <div>
+              <strong>{total || 'Chưa có'} homestay trong {RADIUS_KM} km quanh {place.name}</strong>
+              {!total && <p>{homes.length
+                ? `Gợi ý ${homes.length} homestay gần nhất ngoài bán kính này`
+                : 'Thử thay đổi bộ lọc để tìm thêm homestay có tọa độ.'}</p>}
+            </div>
+          </div>}
           <div className={'cards cards-' + view}>
-            {shown.map((h) => (
+            {shown.map((h, index) => (
               <StayCard
                 key={h.slug}
-                home={h}
+                home={h} place={place}
+                km={ranked?.[start + index].km}
                 selection={{ roomId: h.roomId, guests: filters.get('guests'),
                   ...(params.get('checkIn') && { checkIn: params.get('checkIn'), checkOut: params.get('checkOut') }) }}
                 selected={selectedSlug === h.slug}
@@ -190,10 +292,10 @@ export default function HomestayList({ saved, toggle, isHome = false }) {
               />
             ))}
           </div>
-          {total === 0 && <section className="bk-stack no-homes" role="status">
+          {total === 0 && (!place || invalid) && <section className="bk-stack no-homes" role="status">
             <h3>{invalid || 'Không tìm thấy homestay phù hợp.'}</h3>
             {!invalid && <p>Thử đổi ngày, mở rộng khoảng giá, giảm số khách hoặc chọn thêm khu vực.</p>}
-            <button className="bk-secondary" onClick={reset}>Xoá bộ lọc</button>
+            {invalid && !chips.length && <button className="bk-secondary" onClick={reset}>Xoá bộ lọc</button>}
           </section>}
           {total > pageSize && (
             <nav className="pages" aria-label="Phân trang">
@@ -212,18 +314,23 @@ export default function HomestayList({ saved, toggle, isHome = false }) {
             </nav>
           )}
           {isHome && total > 0 && (
-            <Link className="results-more" to={'/homestay?' + filterQuery + '#ket-qua'}>
+            <Link className="results-more" to={'/homestay?' + moreQuery + '#ket-qua'}>
               Xem thêm homestay <Icon name="arrow" size={18} />
             </Link>
           )}
         </section>
         <StayMap open={mapOpen} setOpen={setMapOpen} homes={homes} loading={result.loading}
-          selected={selectedSlug} onSelect={selectHome} hovered={hovered} />
+          selected={selectedSlug} onSelect={selectHome} hovered={hovered}
+          destinations={destinations} place={place} onPlace={selectPlace} matches={total}
+          showPlaces={showPlaces} onTogglePlaces={() => {
+            if (showPlaces && place) selectPlace(null);
+            setShowPlaces(!showPlaces);
+          }} placesError={places.error} retryPlaces={places.retry} />
       </main>
-      {drawer && (
-        <Dialog title="Bộ lọc" drawer close={() => setDrawer(false)}>
+      {panel.compact && (
+        <Dialog id="stay-filters" title="Bộ lọc" drawer showHeader={false} open={panel.open} close={closeFilters}>
           {filterBox}
-          <button className="green" onClick={() => setDrawer(false)}>
+          <button className="green" onClick={closeFilters}>
             Xem kết quả
           </button>
         </Dialog>
