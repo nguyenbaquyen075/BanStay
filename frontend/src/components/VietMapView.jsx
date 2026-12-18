@@ -1,150 +1,151 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { priceLabel } from './StayCard';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { overviewPlaces, satelliteStyle } from './mapLabels';
 
-// Bản đồ VietMap (tên địa danh tiếng Việt). Cần VITE_VIETMAP_KEY = tilemap key trong frontend/.env.
 const KEY = import.meta.env.VITE_VIETMAP_KEY;
-const STYLES = {
-  hm: { label: 'Vệ tinh', url: `https://maps.vietmap.vn/maps/styles/hm/style.json?apikey=${KEY}` },
-  tm: { label: 'Bản đồ', url: `https://maps.vietmap.vn/maps/styles/tm/style.json?apikey=${KEY}` },
-};
+export const hasVietMap = Boolean(KEY);
+const LOAD_TIMEOUT = 12000;
+const streetUrl = `https://maps.vietmap.vn/maps/styles/tm/style.json?apikey=${KEY}`;
+const satelliteUrl = `https://maps.vietmap.vn/maps/tiles/st/{z}/{x}/{y}.png?apikey=${KEY}`;
 
-// Các điểm dừng chính trên cung đường (toạ độ trung tâm thị trấn, gần đúng).
-const STOPS = [
-  ['TP Hà Giang', 104.9836, 22.8233],
-  ['Quản Bạ', 104.997, 23.067],
-  ['Yên Minh', 105.143, 23.12],
-  ['Đồng Văn', 105.3627, 23.2785],
-  ['Lũng Cú', 105.3164, 23.3636],
-  ['Mã Pì Lèng', 105.405, 23.236],
-  ['Mèo Vạc', 105.4104, 23.1633],
-  ['Mậu Duệ', 105.2377, 23.0656],
-  ['Du Già', 105.2229, 22.9312],
-];
 // Cung đường Hà Giang theo đường thật (OSRM trên dữ liệu OpenStreetMap), đã giản lược: public/data/ha-giang-loop.geojson.
 const ROUTE_URL = '/data/ha-giang-loop.geojson';
-
-const HOUSE =
-  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>';
-
-const esc = (s = '') =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Lớp cung đường (phải thêm lại mỗi khi đổi kiểu bản đồ).
 function addRoute(map) {
   if (map.getSource('loop')) return;
+  const firstLabel = map.getStyle().layers.find(layer => layer.type === 'symbol')?.id;
   map.addSource('loop', {
     type: 'geojson',
     data: ROUTE_URL,
   });
-  map.addLayer({ id: 'loop-casing', type: 'line', source: 'loop', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 0.85 } });
-  map.addLayer({ id: 'loop-line', type: 'line', source: 'loop', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#f2a900', 'line-width': 4 } });
+  map.addLayer({ id: 'loop-casing', type: 'line', source: 'loop', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 0.85 } }, firstLabel);
+  map.addLayer({ id: 'loop-line', type: 'line', source: 'loop', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#f2a900', 'line-width': 4 } }, firstLabel);
 }
 
-export default function VietMapView({ homes, highlight = [] }) {
+function fit(map, points) {
+  const lngs = points.map(p => p.lng);
+  const lats = points.map(p => p.lat);
+  map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], {
+    padding: { top: 100, bottom: 52, left: 32, right: 64 }, maxZoom: 14, duration: 0,
+  });
+}
+
+export default function VietMapView({ ref, points, mode, active, renderPins, onFailure, showRoute, homestays }) {
   const box = useRef(null);
-  const map = useRef(null);
-  const markers = useRef(new Map());
-  const [style, setStyle] = useState('hm');
-  const highlightRef = useRef(highlight);
-  highlightRef.current = highlight;
-  const navigate = useNavigate();
+  const [map, setMap] = useState(null);
+  const [viewport, setViewport] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [renderedNames, setRenderedNames] = useState(() => new Set());
 
   useEffect(() => {
-    if (!homes.length) return undefined;
-    let cancelled = false;
+    let disposed = false;
     let instance;
+    const fail = () => { if (!disposed) onFailure(); };
+    const timer = setTimeout(fail, LOAD_TIMEOUT);
     Promise.all([
       import('@vietmap/vietmap-gl-js/dist/vietmap-gl'),
       import('@vietmap/vietmap-gl-js/dist/vietmap-gl.css'),
     ]).then(([mod]) => {
-      if (cancelled) return;
-      const vietmapgl = mod.default || mod;
-      instance = new vietmapgl.Map({ container: box.current, style: STYLES.hm.url, attributionControl: false });
-      map.current = instance;
-      instance.addControl(new vietmapgl.NavigationControl({ showCompass: false }), 'top-right');
-      instance.addControl(new vietmapgl.AttributionControl({ compact: true, customAttribution: 'VIETMAP · Cung đường: © OpenStreetMap, OSRM' }), 'bottom-right');
-      instance.once('load', () => instance.getContainer().querySelectorAll('[class*="compact-show"]').forEach((el) => el.classList.forEach((c) => c.endsWith('compact-show') && el.classList.remove(c))));
-      instance.on('style.load', () => addRoute(instance));
-
-      // Tên điểm dừng.
-      STOPS.forEach(([name, lng, lat]) => {
-        const el = document.createElement('span');
-        el.className = 'vm-town';
-        el.textContent = name;
-        new vietmapgl.Marker({ element: el, anchor: 'top', offset: [0, 6] }).setLngLat([lng, lat]).addTo(instance);
+      if (disposed) return;
+      const gl = mod.default || mod;
+      // Đăng ký xử lý lỗi trước khi yêu cầu style đầu tiên.
+      instance = new gl.Map({
+        container: box.current, style: null, attributionControl: false,
+        scrollZoom: true,
       });
-
-      // Ghim homestay.
-      const bounds = new vietmapgl.LngLatBounds();
-      homes.forEach((h) => {
-        const el = document.createElement('button');
-        el.className = 'vm-pin';
-        el.setAttribute('aria-label', h.name);
-        el.innerHTML = `<span class="vm-pin__shape"></span><span class="vm-pin__icon">${HOUSE}</span>`;
-        const popup = new vietmapgl.Popup({ offset: 36, closeButton: false, maxWidth: '240px' }).setHTML(
-          `<div class="vm-pop"><img src="${esc(h.image)}" alt="" /><div><b>${esc(h.name)}</b>` +
-            `<small>${esc(h.area)} · ${esc(priceLabel(h))}</small>` +
-            (h.coordsApprox ? '<small class="vm-pop__approx">Vị trí gần đúng</small>' : '') +
-            `<a href="/homestays/${esc(h.slug)}" data-slug="${esc(h.slug)}">Xem chi tiết →</a></div></div>`,
-        );
-        new vietmapgl.Marker({ element: el, anchor: 'bottom' }).setLngLat([h.lng, h.lat]).setPopup(popup).addTo(instance);
-        markers.current.set(h.slug, el);
-        el.classList.toggle('is-on', highlightRef.current.includes(h.slug));
-        bounds.extend([h.lng, h.lat]);
+      instance.on('error', event => {
+        if (event.sourceId !== 'loop') fail();
       });
-
-      const fit = () => {
-        instance.resize();
-        instance.fitBounds(bounds, { padding: { top: 50, bottom: 40, left: 40, right: 50 }, maxZoom: 13, duration: 0 });
+      instance.on('webglcontextlost', fail);
+      instance.on('resize', () => fit(instance, points));
+      if (showRoute) instance.on('style.load', () => addRoute(instance));
+      fit(instance, points);
+      const anchor = point => {
+        const element = document.createElement('div');
+        new gl.Marker({ element, anchor: 'bottom' }).setLngLat([point.lng, point.lat]).addTo(instance);
+        return { point, element };
       };
-      if (instance.loaded()) fit();
-      else instance.once('load', fit);
-    });
+      const anchors = points.map(anchor);
+      const places = homestays ? overviewPlaces.map(anchor) : [];
+      const project = ({ point, element }) => {
+        const { x, y } = instance.project([point.lng, point.lat]);
+        return { point, element, x, y };
+      };
+      const updatePins = () => {
+        // VietMap dùng ô 512px, tương đương mức zoom cao hơn 1 của bản đồ 256px.
+        setViewport({
+          pins: anchors.map(project), places: places.map(project), zoom: instance.getZoom() + 1,
+          width: box.current.clientWidth, height: box.current.clientHeight,
+        });
+      };
+      instance.on('moveend', updatePins);
+      updatePins();
+      clearTimeout(timer);
+      setMap(instance);
+    }).catch(fail);
     return () => {
-      cancelled = true;
-      markers.current.clear();
+      disposed = true;
+      clearTimeout(timer);
       instance?.remove();
-      map.current = null;
     };
-  }, [homes]);
+  }, [points, onFailure, showRoute, homestays]);
 
-  // Ghim của các nhà đang hiện trong danh sách: đậm hơn.
   useEffect(() => {
-    markers.current.forEach((el, slug) => el.classList.toggle('is-on', highlight.includes(slug)));
-  });
+    if (!map) return;
+    setLoading(true);
+    const timer = setTimeout(onFailure, LOAD_TIMEOUT);
+    const ready = () => {
+      clearTimeout(timer);
+      setLoading(false);
+    };
+    let labelIds = [];
+    const hybrid = (_, street) => {
+      const style = satelliteStyle(street, satelliteUrl, homestays);
+      labelIds = style.layers.filter(l => l.type === 'symbol').map(l => l.id);
+      return style;
+    };
+    // Chỉ bổ sung tên thiếu sau khi VietMap đã xử lý va chạm giữa các lớp chữ.
+    const readLabels = () => {
+      if (!labelIds.length || map.getZoom() >= 12) return;
+      const features = map.queryRenderedFeatures({ layers: labelIds });
+      const names = new Set();
+      for (const feature of features) {
+        for (const [key, value] of Object.entries(feature.properties)) {
+          if (/name|label|text/i.test(key) && typeof value === 'string') names.add(value.trim().toLowerCase());
+        }
+      }
+      setRenderedNames(names);
+    };
+    try {
+      map.setStyle(streetUrl, { diff: false, transformStyle: mode === 'hm' ? hybrid : undefined });
+      if (homestays && mode === 'hm') map.on('idle', readLabels);
+      map.once('idle', ready);
+    } catch {
+      onFailure();
+    }
+    return () => {
+      clearTimeout(timer);
+      map.off('idle', ready);
+      map.off('idle', readLabels);
+    };
+  }, [map, mode, onFailure, homestays]);
 
-  const switchStyle = (key) => {
-    setStyle(key);
-    const m = map.current;
-    if (!m) return;
-    // Đổi kiểu nền nhưng giữ nguyên góc nhìn hiện tại.
-    const camera = { center: m.getCenter(), zoom: m.getZoom() };
-    m.once('style.load', () => m.jumpTo(camera));
-    m.setStyle(STYLES[key].url, { diff: false });
-  };
+  useEffect(() => {
+    if (!map || !active) return;
+    map.easeTo({ center: [active.lng, active.lat], offset: [0, -40], duration: 0 });
+  }, [map, active]);
 
-  // Link trong khung ghim: chuyển trang trong ứng dụng, không tải lại.
-  const onClick = (e) => {
-    const a = e.target.closest('a[data-slug]');
-    if (!a) return;
-    e.preventDefault();
-    navigate('/homestays/' + a.dataset.slug);
-  };
+  useImperativeHandle(ref, () => ({
+    fit: () => map && fit(map, points),
+    zoomBy: step => map?.zoomTo(map.getZoom() + step),
+  }), [map, points]);
 
-  return (
-    <div className="vm-wrap">
-      <div className="tile-map vm-map" ref={box} onClick={onClick} />
-      <div className="vm-switch" role="group" aria-label="Kiểu bản đồ">
-        {Object.entries(STYLES).map(([key, s]) => (
-          <button key={key} type="button" aria-pressed={style === key} onClick={() => switchStyle(key)}>
-            {s.label}
-          </button>
-        ))}
-      </div>
-      <p className="vm-legend"><span /> Cung đường Hà Giang · 313 km</p>
-    </div>
-  );
+  return <>
+    <div className="tile-map vm-map" ref={box} />
+    {loading && <span className="vm-loading" role="status">Đang tải bản đồ…</span>}
+    {viewport && renderPins(viewport.pins, viewport.zoom, viewport.width, viewport.height,
+      homestays && mode === 'hm' && !loading
+        ? viewport.places.filter(({ point }) => !renderedNames.has(point.name.toLowerCase())) : [])}
+    <p className="tile-map__credit">VIETMAP{showRoute && ' · Cung đường © OpenStreetMap, OSRM'}</p>
+  </>;
 }
-
-export const hasVietMap = Boolean(KEY);
