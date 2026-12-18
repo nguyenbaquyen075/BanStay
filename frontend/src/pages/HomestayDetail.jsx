@@ -10,7 +10,7 @@ import NearbyHomes from '../components/NearbyHomes';
 import { TileMap } from '../components/StayMap';
 import BookingFields, { useBooking } from '../components/BookingFields';
 import { Cost, Hotline } from '../components/BookingSummary';
-import { checkoutUrl } from '../lib/booking';
+import { orderUrl as checkoutUrl } from '../lib/booking';
 
 function StayBooking({ home }) {
   const booking = useBooking(home, 'stay');

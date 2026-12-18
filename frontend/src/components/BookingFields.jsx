@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { bookingRules, isDate, quote, shiftDate } from '../lib/booking';
+import { bookingRules, isDate, orderQuote as quote, shiftDate } from '../lib/booking';
 
 export function useBooking(item, type, params) {
   const rules = bookingRules(item, type);

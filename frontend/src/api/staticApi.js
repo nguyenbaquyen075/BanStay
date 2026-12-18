@@ -1,7 +1,7 @@
-// Bản demo tĩnh: chạy chính controller của backend ngay trong trình duyệt,
+// Bản demo tĩnh: xử lý các danh mục ngay trong trình duyệt,
 // để trang không cần máy chủ API. Chỉ được nạp khi build với VITE_STATIC_API=1.
 import { AxiosError } from 'axios';
-import * as homestay from '../../../backend/src/controllers/homestay.controller.js';
+import * as homestay from './staticHomes.js';
 import * as destination from '../../../backend/src/controllers/destination.controller.js';
 import { experienceController, tourController } from '../../../backend/src/controllers/experience.controller.js';
 
@@ -42,7 +42,7 @@ export default async function staticAdapter(config) {
   const route = match(url.pathname);
   try {
     if (!route) res.status(404).json({ message: 'Không tìm thấy: ' + url.pathname });
-    else route.handler({ query, params: route.params, originalUrl: url.pathname }, res);
+    else await route.handler({ query, params: route.params, originalUrl: url.pathname }, res);
   } catch (error) {
     res.status(error.status || 500).json({ message: error.message || 'Lỗi máy chủ' });
   }

@@ -5,7 +5,7 @@ import useResource from '../api/useResource';
 import BookingFields, { useBooking } from '../components/BookingFields';
 import { Cost, DemoWarning, Product, Steps } from '../components/BookingSummary';
 import Icon from '../components/Icon';
-import { bookingRules, guestErrors, quote } from '../lib/booking';
+import { bookingRules, orderErrors as guestErrors, orderQuote as quote } from '../lib/booking';
 import { createOrder } from '../lib/orders';
 
 const methods = [
