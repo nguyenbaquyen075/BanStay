@@ -1,14 +1,26 @@
 const paths = {
-  layers: 'm2 8 10-5 10 5-10 5Zm0 5 10 5 10-5M2 18l10 5 10-5',
-  exclude: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM5 19 19 5',
+  bell:'M5 10a7 7 0 1 1 14 0q0 5 2 7H3q2-2 2-7ZM10 20q2 3 4 0',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
+  flag:'M5 22V4q3-2 7 0t8 0v11q-4 2-8 0t-7 0',
+  lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 0 1 10 0v3M12 14v3',
+  graph:'M3 3v18h18M8 16v-4m5 4V5m5 11V9',
+  right:'m9 6 6 6-6 6',left:'m15 6-6 6 6 6',plus:'M12 5v14M5 12h14',
+  download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  eye:'M2 12Q12-4 22 12Q12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  shield:'M12 2 3 6v6q1 6 9 10 8-4 9-10V6ZM8 12l3 3 5-6',
+  database:'M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0v12a9 3 0 0 0 18 0V6M3 12a9 3 0 0 0 18 0',
+  send:'M2 10 22 2l-8 20-4-8-8-4Zm8 4L22 2',
+  chat: 'M21 11a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.4-5A9 9 0 1 1 21 11ZM8 10h8m-8 4h5',
+  coins: 'M10 5a6 2.5 0 1 0 12 0 6 2.5 0 1 0-12 0Zm0 0v4m12-4v12c0 1.4-2.7 2.5-6 2.5M22 9c0 1.4-2.7 2.5-6 2.5M22 13c0 1.4-2.7 2.5-6 2.5M2 12a5.5 2.5 0 1 0 11 0 5.5 2.5 0 1 0-11 0Zm0 0v7c0 3.3 11 3.3 11 0v-7M2 15.5c0 3.3 11 3.3 11 0',
+  chevron: 'm5 9 7 7 7-7',
+  sort: 'M6 3v17m-4-4 4 4 4-4M12 5h10m-10 5h7m-7 5h4',
+  sprig: 'M12 22V7m0 1Q8 5 12 2q4 3 0 6Zm0 6Q5 14 5 8q6 0 7 6Zm0 5q-7 0-7-5 6 0 7 5Zm0-5q7 0 7-6-6 0-7 6Zm0 5q7 0 7-5-6 0-7 5Z',
+  blossom: 'M8 7C7 0 17 0 16 7c6-3 9 6 2 7 5 5-3 11-6 5-3 6-11 0-6-5-7-1-4-10 2-7Zm6 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
   document: 'M5 2h10l4 4v16H5Zm9 0v5h5M8 11h8m-8 4h8',
   check: 'm4 12 5 5L20 6',
   x: 'm6 6 12 12M18 6 6 18',
   info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6m0-10v.2',
-  flag: 'M4 22V3c6-4 10 4 16 0v11c-6 4-10-4-16 0',
-  gift: 'M2 8h20v5H2zM4 13v8h16v-8M12 8v13m0-13C3 9 4 1 8 3c2 0 3 3 4 5Zm0 0c9 1 8-7 4-5-2 0-3 3-4 5Z',
   ticket: 'M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4Zm13 2v2m0 3v2',
-  bolt: 'm13 2-9 12h7l-1 8 10-13h-8Z',
   utensils: 'M3 2v6a3 3 0 0 0 6 0V2M6 2v20m13 0V2c-4 1-5 7-5 11h5',
   walk: 'M15 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM4 13l4-5 5-1 3 5 5 1m-9-5-3 7 5 3 2 5m-7-8-4 7',
   waves: 'M2 6q4-3 9 0t11 0M2 12q4-3 9 0t11 0M2 18q4-3 9 0t11 0',
@@ -43,10 +55,10 @@ const paths = {
   fire: 'M12 2c2 6-3 7-1 12 3-1 4-4 5-6 10 13-9 19-12 8-1-4 4-7 8-14Z',
   bath: 'M2 12h20l-2 7H5Zm3 0V5c0-4 6-4 6 0M7 19l-1 3m12-3 1 3',
 };
-export default function Icon({ name, size = 20 }) {
+export default function Icon({ name, size = 20, className }) {
   return (
     <svg
-      aria-hidden="true"
+      className={className} aria-hidden="true"
       width={size}
       height={size}
       viewBox="0 0 24 24"

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Dialog from './components/Dialog';
 import Footer from './components/Footer';
@@ -12,87 +12,86 @@ import DestinationDetail from './pages/DestinationDetail';
 
 import ExperienceList from './pages/ExperienceList';
 import ExperienceDetail from './pages/ExperienceDetail';
-import OfferList from './pages/OfferList';
-import OfferDetail from './pages/OfferDetail';
 
+import { CompareBar, ComparePage, RecentlyViewed } from './pages/StayLists';
 import Checkout from './pages/Checkout';
-import Orders, { Confirmation } from './pages/Orders';
+import { AccountProvider, useAccount } from './components/AccountState';
+import { Recovery } from './pages/Auth';
+import Auth from './pages/Auth';
+import { Protected, SessionProvider, useSession } from './components/Session';
+
+const Management = lazy(() => import('./pages/management/Management'));
+function Dashboard({ role }) {
+  return <Protected roles={[role]}>
+    <Suspense fallback={<main className="bk" role="status">Đang tải trang quản lý…</main>}>
+      <Management />
+    </Suspense>
+  </Protected>;
+}
 
 const pageTitles = {
-  '/dat-cho': 'Thanh toán · HaGiang Stay',
-  '/don-cua-toi': 'Đơn của tôi · HaGiang Stay',
+  '/so-sanh': 'So sánh homestay · HaGiang Stay',
+  '/quen-mat-khau': 'Quên mật khẩu · HaGiang Stay',
+  '/dat-lai-mat-khau': 'Đặt lại mật khẩu · HaGiang Stay',
+  '/dat-cho': 'Gửi yêu cầu đặt chỗ · HaGiang Stay',
+  '/yeu-cau': 'Yêu cầu của tôi · HaGiang Stay',
+  '/tin-nhan': 'Tin nhắn · HaGiang Stay',
+  '/dang-nhap': 'Đăng nhập · HaGiang Stay',
+  '/dang-ky': 'Đăng ký · HaGiang Stay',
+  '/quan-ly': 'Trang quản lý · HaGiang Stay',
   '/': 'HaGiang Stay – Homestay, điểm đến và trải nghiệm Hà Giang',
   '/homestay': 'Homestay Hà Giang · HaGiang Stay',
   '/diem-den': 'Điểm đến Hà Giang · HaGiang Stay',
   '/trai-nghiem': 'Trải nghiệm & tour Hà Giang · HaGiang Stay',
-  '/uu-dai': 'Ưu đãi · HaGiang Stay',
 };
-const detailPages = /^\/(homestays|diem-den|trai-nghiem|tour|uu-dai|dat-cho)\/./;
+const detailPages = /^\/(homestays|diem-den|trai-nghiem|tour)\/./;
 
-const notices = {
-  'Hỗ trợ 24/7': 'Kênh hỗ trợ trực tuyến đang được cập nhật.',
-  'Đăng nhập': 'Chức năng đăng nhập đang được cập nhật.',
-};
-export default function App() {
-  const [modal, setModal] = useState('');
-  const [offers, setOffers] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('hagiang-offer-favorites')) || {}; }
-    catch { return {}; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem('hagiang-offer-favorites', JSON.stringify(offers)); }
-    catch { /* Storage unavailable. */ }
-  }, [offers]);
-  function toggleOffer(item) {
-    setOffers(previous => {
-      const next = { ...previous };
-      if (next[item.slug]) delete next[item.slug]; else next[item.slug] = item.title;
-      return next;
-    });
-  }
-  const [saved, setSaved] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('hagiang-favorites')) || {};
-    } catch {
-      return {};
-    }
-  });
+export default function App(){
+  return <SessionProvider><AccountProvider><Application/></AccountProvider></SessionProvider>;
+}
+function Legacy({page}){
+  const {base}=useAccount();
+  const {search,state,hash}=useLocation();
+  return <Navigate replace state={state} to={base+'/'+page+search+hash}/>;
+}
+function Application() {
+  const [modal,setModal]=useState('');
+  const {saved,toggle}=useAccount();
+  const {user}=useSession();
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (pathname === '/homestay' && hash === '#ket-qua')
       document.getElementById('ket-qua')?.scrollIntoView();
-    else if (hash === '#uu-dai-noi-bat') document.getElementById('uu-dai-noi-bat')?.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [pathname, hash]);
   useEffect(() => {
     const path = pathname.replace(/\/$/, '') || '/';
-    if (pageTitles[path]) document.title = pageTitles[path];
+    if (path.startsWith('/tai-khoan')) document.title='Tài khoản · HaGiang Stay';
+    else if (/^\/quan-(ly|tri)(\/|$)/.test(path)) document.title = (path.startsWith('/quan-tri') ? 'Quản trị' : 'Trang quản lý') + ' · HaGiang Stay';
+    else if (pageTitles[path]) document.title = pageTitles[path];
     else if (!detailPages.test(path)) document.title = 'Không tìm thấy trang · HaGiang Stay';
   }, [pathname]);
-  function toggle(h) {
-    setSaved((previous) => {
-      const next = { ...previous };
-      if (next[h.slug]) delete next[h.slug];
-      else next[h.slug] = h.name;
-      return next;
-    });
-  }
-  useEffect(() => {
-    try {
-      localStorage.setItem('hagiang-favorites', JSON.stringify(saved));
-    } catch {
-      /* Private browsing may disable storage. */
-    }
-  }, [saved]);
   const close = () => setModal('');
+  const isAuthPage = /^\/(dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)\/*$/i.test(pathname);
+  const isDashboard = /^\/(quan-ly|quan-tri|tai-khoan)(\/|$)/.test(pathname);
   return (
     <>
-      <Header open={setModal} />
+      {!isAuthPage && !(isDashboard && user) && <Header open={setModal} />}
       <Routes>
-        <Route path="/dat-cho" element={<Checkout />} />
-        <Route path="/dat-cho/:code" element={<Confirmation />} />
-        <Route path="/don-cua-toi" element={<Orders />} />
-        <Route path="/" element={<Home saved={saved} toggle={toggle} offerFavorites={offers} toggleOffer={toggleOffer} />} />
+        <Route path="/dang-nhap" element={<Auth key="login" />} />
+        <Route path="/dang-ky" element={<Auth key="signup" signup />} />
+        <Route path="/quen-mat-khau" element={<Recovery key="forgot" />} />
+        <Route path="/dat-lai-mat-khau" element={<Recovery key="reset" reset />} />
+        <Route path="/so-sanh" element={<ComparePage />} />
+        {user === null && <Route path="/tai-khoan/da-xem" element={<main className="bk dash"><RecentlyViewed /></main>} />}
+        <Route path="/tai-khoan/*" element={<Dashboard role="guest"/>} />
+        <Route path="/quan-ly/*" element={<Dashboard role="owner"/>} />
+        <Route path="/quan-tri/*" element={<Dashboard role="admin"/>} />
+        <Route path="/dat-cho" element={<Protected roles={['guest']}><Checkout /></Protected>} />
+        <Route path="/yeu-cau" element={<Protected><Legacy page="yeu-cau"/></Protected>} />
+        <Route path="/don-cua-toi" element={<Navigate replace to="/yeu-cau" />} />
+        <Route path="/tin-nhan" element={<Protected><Legacy page="tin-nhan"/></Protected>} />
+        <Route path="/" element={<Home saved={saved} toggle={toggle} />} />
         <Route path="/homestay" element={<HomestayList saved={saved} toggle={toggle} />} />
         <Route
           path="/homestays/:slug"
@@ -105,14 +104,12 @@ export default function App() {
         <Route path="/trai-nghiem" element={<ExperienceList />} />
         <Route path="/trai-nghiem/:slug" element={<ExperienceDetail key={pathname} />} />
         <Route path="/tour/:slug" element={<ExperienceDetail key={pathname} tour />} />
-        <Route path="/uu-dai" element={<OfferList favorites={offers} toggle={toggleOffer} />} />
-        <Route path="/uu-dai/:slug" element={<OfferDetail key={pathname} favorites={offers} toggle={toggleOffer} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <CompareBar />
       {pathname === '/' && <Footer />}
       {modal && (
         <Dialog title={modal} close={close}>
-          {modal === 'Yêu thích' ? (
             <div className="dialog-links">
               {Object.keys(saved).length ? (
                 Object.entries(saved).map(([slug, name]) => (
@@ -121,13 +118,9 @@ export default function App() {
                   </Link>
                 ))
               ) : (
-                !Object.keys(offers).length && <p>Bạn chưa lưu homestay hoặc ưu đãi nào.</p>
+                <p>Bạn chưa lưu homestay nào.</p>
               )}
-              {Object.entries(offers).map(([slug, title]) => <Link key={slug} to={'/uu-dai/' + slug} onClick={close}>{title}</Link>)}
             </div>
-          ) : (
-            <p>{notices[modal]}</p>
-          )}
         </Dialog>
       )}
     </>

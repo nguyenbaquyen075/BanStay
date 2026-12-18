@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -6 314 112" fill="#00432c">
+  <title>Hà Giang</title>
+  <defs>
+    <filter id="brush" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".38 .65" numOctaves="3" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <path id="a" fill-rule="evenodd" d="M29 6C21-9 1 16 0 29c-1 14 11 11 25-6-10 27 8 20 24-3l-1-4C29 35 28 31 36 10l-3-5-4 1Zm-4 4C23 14 12 27 8 28 11 17 22 7 25 10Z"/>
+  </defs>
+  <g filter="url(#brush)" transform="translate(2 1) rotate(-6 150 50) skewX(-6)">
+    <path d="M10 85C14 70 34 17 45 0l8 1 4 5C44 26 23 65 15 83l1-6-6 8Zm42-4C59 56 79 15 89 5l9 4-3 6C84 28 66 59 57 78l2-9-7 12Z"/>
+    <path d="M4 50C26 40 67 32 90 34l6 6Q60 43 9 60L4 55l5-3-5 1Z"/>
+    <use href="#a" transform="translate(77 35) scale(1.04)"/>
+    <path d="M102 12l5-4 9 16-3 2-12-11Z"/>
+    <path d="M179 21c8-18 1-14-12-4-14 11-29 32-27 44 5 8 32-12 38-25l10 2c-2 8-12 29-14 35l-8 1 3-14c-21 18-42 19-42 0 0-23 25-48 43-57 17-8 27 1 14 17l-5 1Z"/>
+    <path d="M151 45q12-9 38-13l3 6-4 3q-15 1-35 9Z"/>
+    <path d="M196 35q5-6 10 1l-13 23c5 1 13-8 18-12l1 4c-19 24-37 24-24 0Zm9-12 6-10c5-1 9 3 6 7l-9 8-4-1Z"/>
+    <use href="#a" transform="translate(204 32) scale(.9 .97)"/>
+    <path d="M244 34q5-6 9 1l-7 14c13-16 31-25 25-9l-8 18c4 0 13-8 18-14v5c-16 24-34 26-23-1l2-5c-4 2-14 14-22 24l-7-3Z"/>
+    <path fill-rule="evenodd" d="M298 37c-6-13-28 8-30 23 0 12 11 9 23-5l-6 12c-41 13-58 36-39 38 20 3 38-14 49-35l14-5-1-5-11 2 10-24-5-4-4 3Zm-3 4c-4 7-14 16-19 19 4-13 15-21 19-19Zm-14 34c-9 14-24 24-35 24-4-4 20-18 35-24Z"/>
+    <path d="M9 78Q28 22 43 2L27 36Zm41-2Q65 35 86 7L68 37Zm75-20q1-23 30-44-23 21-30 44Z"/>
+  </g>
+</svg>

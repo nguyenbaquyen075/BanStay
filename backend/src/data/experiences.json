@@ -15,9 +15,7 @@
     "lat": 23.241,
     "lng": 105.411,
     "featured": true,
-    "image": "/images/places/deo-ma-pi-leng.webp",
-    "credit": "Hoach Le Dinh · CC0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:M%C3%A3_P%C3%AD_L%C3%A8ng,_Vietnam.jpg"
+    "image": "/images/places/anh-deo-ma-pi-leng.webp"
   },
   {
     "slug": "du-thuyen-song-nho-que",
@@ -35,9 +33,7 @@
     "lat": 23.241,
     "lng": 105.412,
     "featured": true,
-    "image": "/images/places/song-nho-que-va-hem-tu-san.webp",
-    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:S%C3%B4ng_Nho_Qu%E1%BA%BF_2022_-_NKS.jpg"
+    "image": "/images/places/anh-song-nho-que.webp"
   },
   {
     "slug": "kham-pha-cho-phien-dong-van",
@@ -155,9 +151,7 @@
     "lat": 23.364,
     "lng": 105.31,
     "featured": false,
-    "image": "/images/places/lang-lo-lo-chai.webp",
-    "credit": "NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:L%C3%B4_L%C3%B4_Ch%E1%BA%A3i_2022_-_NKS.jpg"
+    "image": "/images/places/anh-lang-lo-lo-chai.webp"
   },
   {
     "slug": "ghe-thac-du-gia",
@@ -235,9 +229,7 @@
     "lat": 23.278,
     "lng": 105.363,
     "featured": false,
-    "image": "/images/places/pho-co-dong-van.webp",
-    "credit": "HuangWending18072009 · CC0 · Wikimedia Commons",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Dong_Van_old_town.jpg"
+    "image": "/images/places/anh-cho-phien-dong-van.webp"
   },
   {
     "slug": "tham-dinh-thu-ho-vuong",

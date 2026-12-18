@@ -1,17 +1,13 @@
-import * as service from '../services/homestay.service.js';
+import { findAll, findAreas, listings } from '../services/homestay.service.js';
+import { found, string } from '../validate.js';
 
 export function getHomestays(req, res) {
-  res.json(service.findAll(req.query));
+  res.json(findAll(req.db, req.user, req.query));
 }
-
 export function getHomestayBySlug(req, res) {
-  const homestay = service.findBySlug(req.params.slug);
-  if (!homestay) {
-    return res.status(404).json({ message: 'Không tìm thấy nhà.' });
-  }
-  res.json({ data: homestay });
+  const slug = string(req.params.slug, 160);
+  res.json({ data: found(listings(req.db, req.user, { slug })[0]) });
 }
-
 export function getAreas(req, res) {
-  res.json({ data: service.findAreas() });
+  res.json({ data: findAreas(req.db) });
 }

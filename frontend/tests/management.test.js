@@ -1,0 +1,511 @@
+import { after, before, beforeEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { JSDOM } from 'jsdom';
+import { build } from 'esbuild';
+import { demoPassword } from '../src/lib/demoFixture.js';
+
+const dir = await mkdtemp(join(tmpdir(), 'banstay-ui-'));
+let app, root, window;
+const el = selector => document.querySelector(selector);
+const button = name => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === name);
+const login = name => app.store.login({ email: name + '@banstay.example', password: demoPassword });
+async function waitFor(query) {
+  for (let i = 0; i < 150; i++) {
+    const result = await query();
+    if (result) return result;
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+  assert.fail(document.body.textContent.slice(-500));
+}
+async function show(path, selector) {
+  root?.unmount();
+  root = app.render(path);
+  return waitFor(() => el(selector));
+}
+before(async () => {
+  // Chạy chính App và router, không cần máy chủ Vite hay đọc .env.
+  window = new JSDOM('<div id="root"></div>', { url: 'https://banstay.test' }).window;
+  globalThis.window = window;
+  for (const key of ['document', 'localStorage', 'sessionStorage', 'FormData', 'Event', 'HTMLElement', 'Node'])
+    Object.defineProperty(globalThis, key, { configurable: true, value: window[key] });
+  window.scrollTo = () => {};
+  window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  const outfile = join(dir, 'app.mjs');
+  await build({
+    stdin: { resolveDir: process.cwd(), loader: 'jsx', contents: `
+      import { createRoot } from 'react-dom/client';
+      import { MemoryRouter, useLocation } from 'react-router-dom';
+      import App from './src/App.jsx';
+      export * as store from './src/lib/store.js';
+      function Location() {
+        const { pathname, search, hash } = useLocation();
+        return <output id="location">{pathname + search + hash}</output>;
+      }
+      export function render(path) {
+        const root = createRoot(document.getElementById('root'));
+        root.render(<MemoryRouter initialEntries={[path]}><App /><Location /></MemoryRouter>);
+        return root;
+      }` },
+    bundle: true, outfile, format: 'esm', jsx: 'automatic', loader: { '.css': 'empty' },
+    define: { 'import.meta.env': '{"VITE_STATIC_API":"1"}', 'process.env.NODE_ENV': '"production"' },
+  });
+  app = await import(outfile);
+});
+beforeEach(() => {
+  root?.unmount();
+  root = null;
+  localStorage.clear();
+});
+after(async () => {
+  root?.unmount();
+  window.close();
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('Trang đăng nhập, đăng ký và khôi phục có liên kết về trang chủ và ẩn header site', async () => {
+  for (const path of ['/dang-nhap', '/dang-ky', '/quen-mat-khau', '/dat-lai-mat-khau']) {
+    await show(path, '.auth-page form');
+    assert.equal(el('header.top'), null, path);
+    assert.ok(el('main a.brand[href="/"]'), path);
+    assert.equal(el('main a[href="/"]:not(.brand)')?.textContent, '← Về trang chủ', path);
+  }
+});
+
+test('Đăng nhập demo – mỗi vai trò vào thẳng trang tổng quan của mình', async () => {
+  for (const [label, id, role, target] of [
+    ['Khách hàng', 'khach1', 'guest', '/tai-khoan'],
+    ['Chủ homestay', 'chu1', 'owner', '/quan-ly'],
+    ['Quản trị viên', 'admin', 'admin', '/quan-tri'],
+  ]) {
+    await show('/dang-nhap', '.auth-demo button:enabled');
+    const card = [...document.querySelectorAll('.auth-demo button')].find(b => b.textContent.includes(label));
+    assert.ok(card.textContent.includes(id + '@banstay.example'));
+    const form = el('.auth-page form');
+    card.click();
+    await waitFor(() => el(`a[aria-current="page"][href="${target}"]`));
+    assert.equal(el('#location').textContent, target);
+    const user = await app.store.currentUser();
+    assert.equal(user.id, id);
+    assert.equal(user.role, role);
+    assert.equal(form.elements.email.value, '');
+    assert.equal(form.elements.password.value, '');
+    await app.store.logout();
+  }
+});
+
+test('Đăng nhập từ trang chủ vào tài khoản, vẫn xem được trang chủ sau đăng nhập', async () => {
+  (await show('/', '.top-login')).click();
+  await waitFor(() => el('.auth-page button.green:enabled'));
+  const form = el('.auth-page form');
+  form.elements.email.value = 'khach1@banstay.example';
+  form.elements.password.value = demoPassword;
+  form.requestSubmit();
+  const brand = await waitFor(() => el('.dash-brand'));
+  assert.equal(el('#location').textContent, '/tai-khoan');
+  brand.click();
+  await waitFor(() => el('header.top .public-bell'));
+  assert.equal(el('#location').textContent, '/');
+});
+
+test('Đăng ký chủ homestay từ trang đặt chỗ sẽ vào trang quản lý', async () => {
+  (await show('/dat-cho', '.auth-page a[href="/dang-ky"]')).click();
+  const input = await waitFor(() => el('input[name=role][value=owner]'));
+  input.click();
+  const form = input.form;
+  form.elements.name.value = 'Chủ nhà mới';
+  form.elements.email.value = 'new-owner@example.test';
+  form.elements.password.value = form.elements.repeat.value = demoPassword;
+  form.requestSubmit();
+  await waitFor(() => el('.dashboard'));
+  assert.equal(el('#location').textContent, '/quan-ly');
+});
+
+test('Đăng nhập giữ đường dẫn hợp lệ và bỏ qua trang của vai trò khác', async () => {
+  const messages = '/tai-khoan/tin-nhan?homestay=nha-co-chu-than#chat';
+  for (const [from, account, target] of [
+    [messages, 'khach1', messages],
+    ['/quan-tri/nguoi-dung?trang=2', 'khach1', '/tai-khoan'],
+    ['/dat-cho?slug=nha-co-chu-than', 'chu1', '/quan-ly'],
+    ['/tai-khoan/yeu-thich', 'admin', '/quan-tri'],
+  ]) {
+    await show(from, 'main a[href="/dang-nhap"], .auth-demo button:enabled');
+    el('main a[href="/dang-nhap"]')?.click();
+    await waitFor(() => el('.auth-demo button:enabled'));
+    const card = [...document.querySelectorAll('.auth-demo button')].find(b => b.textContent.includes(account + '@'));
+    card.click();
+    await waitFor(() => el('#location')?.textContent === target && el('.dashboard'));
+    await app.store.logout();
+  }
+});
+
+test('C2 – Chặn cả đường dẫn con khi đăng nhập sai vai trò', async () => {
+  await show('/quan-ly', 'main [role=alert]');
+  assert.match(el('h1').textContent, /403/);
+  assert.ok(el('main a[href="/dang-nhap"]'));
+  for (const [account, path] of [['khach1', '/quan-ly'], ['chu1', '/quan-tri/nguoi-dung'], ['admin', '/quan-ly/lich']]) {
+    await login(account);
+    await show(path, 'main [role=alert]');
+    assert.match(el('h1').textContent, /403/);
+    assert.equal(el('.mg'), null);
+  }
+});
+
+test('C2 – Chủ xem tồn phòng, xác nhận nhận khách, lịch và lịch sử cập nhật', async () => {
+  await login('chu1');
+  const api = app.store.management;
+  const r = await api.booking(false, 'BS-0001');
+  await show('/quan-ly/yeu-cau/' + r.id, '.mg-timeline');
+  (await waitFor(() => button('Chấp nhận'))).click();
+  assert.match(el('main').textContent, /3\/3 phòng trống/);
+  assert.equal((await api.booking(false, r.id)).status, 'pending');
+  (await waitFor(() => button('Xác nhận chấp nhận'))).click();
+  await waitFor(() => el('.mg-timeline')?.textContent.includes('Đã chấp nhận'));
+  assert.equal((await api.availability(r.roomTypeId, r.checkIn, r.checkOut)).available, 2);
+  assert.ok(el('.mg-toast'));
+});
+
+test('C2 – Từ chối yêu cầu cần lý do và ghi lại người thao tác', async () => {
+  await login('chu1');
+  await show('/quan-ly/yeu-cau/BS-0001', '.mg-timeline');
+  (await waitFor(() => button('Từ chối'))).click();
+  (await waitFor(() => button('Xác nhận từ chối'))).click();
+  await waitFor(() => el('textarea[aria-invalid=true]'));
+  el('textarea').value = 'Tạm ngừng đón khách';
+  button('Xác nhận từ chối').click();
+  await waitFor(() => el('.mg-timeline')?.textContent.includes('Tạm ngừng đón khách'));
+  assert.match(el('.mg-timeline').textContent, /Chủ Mai/);
+  assert.equal((await app.store.management.booking(false, 'BS-0001')).status, 'rejected');
+});
+
+test('C2 – Phòng cuối được nhận trong lúc xác nhận, 409 hiển thị trong hộp thoại', async () => {
+  await login('chu1');
+  const api = app.store.management;
+  const r = await api.booking(false, 'BS-0001');
+  await show('/quan-ly/yeu-cau/' + r.id, '.mg-timeline');
+  (await waitFor(() => button('Chấp nhận'))).click();
+  const confirm = await waitFor(() => button('Xác nhận chấp nhận'));
+  // Một phiên khác nhận đủ cả ba phòng sau lần kiểm tra tồn phòng.
+  await login('khach2');
+  const other = await app.store.createRequest({ ...r, rooms: 3, guest: { name: 'Thử', phone: '0900000000' } });
+  await assert.rejects(app.store.createRequest({ ...r, phone: '0900000000' }), /ngày giao nhau/);
+  await login('chu1');
+  await api.decide(other.id, 'accepted');
+  confirm.click();
+  const error = await waitFor(() => el('dialog [role=alert]'));
+  assert.equal(error.textContent, 'Đã đủ phòng cho khoảng ngày này');
+  assert.equal((await api.booking(false, r.id)).status, 'pending');
+});
+
+test('C2 – Duyệt làm nhà xuất hiện trong tìm kiếm, ẩn lại và lưu nhật ký', async () => {
+  await login('chu1');
+  const api = app.store.management;
+  const h = (await api.homes(false))[0];
+  const visible = async () => (await app.store.search({})).data.some(item => item.slug === h.slug);
+  await api.saveHome(h.id, { ...h, name: 'Nhà đã sửa' });
+  assert.equal(await visible(), false);
+  await login('admin');
+  await show('/quan-tri/homestay/' + h.id, '.mg-panel');
+  button('Duyệt').click();
+  (await waitFor(() => button('Xác nhận duyệt'))).click();
+  await waitFor(() => button('Ẩn'));
+  assert.equal(await visible(), true);
+  button('Ẩn').click();
+  (await waitFor(() => el("dialog textarea[name=reason]"))).value = "Tạm ẩn để kiểm tra";
+  (await waitFor(() => button('Xác nhận ẩn'))).click();
+  await waitFor(() => button('Hiện lại'));
+  assert.equal(await visible(), false);
+  assert.deepEqual((await api.log()).map(x => x.status), ['hidden', 'approved']);
+  await show('/quan-tri/yeu-cau/BS-0001', '.mg-timeline');
+  assert.equal(button('Chấp nhận'), undefined);
+  assert.equal(button('Từ chối'), undefined);
+});
+
+test('C2 – Tạo nhà và nhập loại phòng, báo lỗi dưới từng trường, xoá có xác nhận', async () => {
+  await login('chu1');
+  await show('/quan-ly/homestay/tao', 'input[name=name]');
+  button('Tạo homestay').click();
+  await waitFor(() => el('#err-name'));
+  assert.equal(document.querySelectorAll('.mg-field [aria-invalid=true]').length, 6);
+  const fields = { name: 'Nhà ven suối', areaId: 'du-gia', address: 'Du Già', description: 'Nhà sàn',
+    hotline: '0900000000', email: 'nhasan@example.test' };
+  for (const [key, value] of Object.entries(fields)) el('[name=' + key + ']').value = value;
+  button('Tạo homestay').click();
+  (await waitFor(() => button('Xác nhận'))).click();
+  (await waitFor(() => button('+ Thêm loại phòng'))).click();
+  (await waitFor(() => button('Lưu và gửi duyệt'))).click();
+  await waitFor(() => el('#err-quantity'));
+  assert.equal(document.querySelectorAll('dialog [aria-invalid=true]').length, 4);
+  for (const [key, value] of Object.entries({ name: 'Nhà gỗ', capacity: 2, quantity: 5, price: 300000 }))
+    el('dialog [name=' + key + ']').value = value;
+  button('Lưu và gửi duyệt').click();
+  await waitFor(() => el('tbody')?.textContent.includes('Nhà gỗ'));
+  button('Xoá').click();
+  (await waitFor(() => button('Xác nhận xoá'))).click();
+  await waitFor(() => el('.mg-empty'));
+  const h = (await app.store.management.homes(false)).find(item => item.name === fields.name);
+  assert.equal(h.status, 'pending');
+  assert.equal(h.roomTypes.length, 0);
+});
+
+test('C2 – Quản trị lọc người dùng, chuyển trang, khoá, mở khoá và không tự khoá', async () => {
+  await login('admin');
+  await show('/quan-tri/nguoi-dung', 'tbody');
+  el('[aria-label="Trang sau"]').click();
+  await waitFor(() => document.querySelectorAll('tbody tr').length === 1);
+  const select = el('[aria-label="Vai trò"]');
+  select.value = 'admin';
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  await waitFor(() => el('tbody')?.textContent.includes('Tài khoản của bạn'));
+  assert.equal(button('Khoá'), undefined);
+  await assert.rejects(app.store.management.lock('admin', true), /tự khoá/);
+  await show('/quan-tri/nguoi-dung/chu1', '.mg-facts');
+  button('Khoá').click();
+  (await waitFor(() => button('Xác nhận khoá'))).click();
+  await waitFor(() => button('Mở khoá'));
+  await assert.rejects(login('chu1'), /bị khoá/);
+  button('Mở khoá').click();
+  (await waitFor(() => button('Xác nhận mở khoá'))).click();
+  await waitFor(() => el('.mg-timeline')?.children.length === 2);
+  await login('chu1');
+});
+
+test('Tổng quan và menu chủ nhà cùng cập nhật khi tin nhắn được đọc ở nơi khác', async t => {
+  await login('chu1');
+  const before = await app.store.management.unread();
+  const thread = (await app.store.listConversations()).find(row => row.unread);
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const badge = () => el('.navlink[href="/quan-ly/tin-nhan"] .counter')?.textContent || '0';
+  const metric = () => el('.metric[href="/quan-ly/tin-nhan"] .value')?.textContent;
+  await show('/quan-ly/tong-quan', '.tasks');
+  await waitFor(() => badge() === String(before) && metric() === badge());
+  await app.store.markRead(thread.id, thread.messages.at(-1).id);
+  t.mock.timers.tick(30000);
+  await waitFor(() => badge() === String(before - thread.unread));
+  assert.equal(metric(), badge());
+  assert.equal(el('.task[href="/quan-ly/tin-nhan"] b').textContent, badge());
+});
+
+test('C2 – Tin chưa đọc trên điện thoại chỉ giảm khi mở cuộc trò chuyện', async () => {
+  window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  await login('chu1');
+  const before = await app.store.management.unread();
+  await show('/tin-nhan', '.inbox nav a');
+  assert.equal(el('.chat-pane'), null);
+  assert.equal(await app.store.management.unread(), before);
+  el('.inbox nav a').click();
+  await waitFor(() => el('.chat-pane'));
+  assert.match(el('.bubbletime time').textContent, /\d{2}\/\d{2}\/\d{4}/);
+  // Chat đánh dấu đã đọc trong effect sau khi khung hội thoại xuất hiện.
+  await waitFor(async () => (await app.store.management.unread()) === before - 1);
+  assert.equal(await app.store.management.unread(), before - 1);
+});
+
+test('Dashboard – Gộp yêu thích cũ, bỏ thích và tách biệt tài khoản',async()=>{
+  const slug='nha-co-chu-than';
+  localStorage.setItem('hagiang-favorites',JSON.stringify({[slug]:'Nhà cổ'}));
+  await login('khach1');
+  await show('/tai-khoan/yeu-thich','.favorite');
+  assert.equal(localStorage.getItem('hagiang-favorites'),null);
+  assert.equal((await app.store.favorites())[0].slug,slug);
+  el('.favorite .love').click();
+  await waitFor(()=>el('main .mg-empty'));
+  assert.deepEqual(await app.store.favorites(),[]);
+  await app.store.setFavorite(slug,true);
+  await login('khach2');
+  assert.deepEqual(await app.store.favorites(),[]);
+});
+
+test('Dashboard – Sửa yêu cầu qua đường dẫn cũ, huỷ kèm lý do và thông báo cho chủ nhà',async()=>{
+  await login('khach1');
+  await show('/yeu-cau','main .mg-timeline');
+  const row=await waitFor(()=>button('#BS-0001'));
+  row.click();
+  (await waitFor(()=>button('Sửa yêu cầu'))).click();
+  (await waitFor(()=>el('dialog input[name=phone]'))).value='0912345678';
+  el('dialog textarea').value='Đến sớm';
+  button('Lưu thay đổi').click();
+  await waitFor(()=>el('.side-panel')?.textContent.includes('Đến sớm'));
+  button('Huỷ yêu cầu').click();
+  (await waitFor(()=>button('Xác nhận huỷ'))).click();
+  await waitFor(()=>el('.mg-timeline')?.textContent.includes('Đổi lịch trình'));
+  await login('chu1');
+  const b=await app.store.management.booking(false,'BS-0001');
+  assert.equal(b.status,'cancelled');
+  assert.equal(b.guestPhone,'0912345678');
+  assert.equal(b.note,'Đến sớm');
+  assert.equal((await app.store.notifications()).unread,2);
+  await app.store.readAllNotifications();
+  assert.equal((await app.store.notifications()).unread,0);
+});
+
+test('Dashboard – Báo cáo tin của người khác, chặn gửi trùng và không cho quản trị xem chat',async()=>{
+  await login('khach1');
+  await show('/tin-nhan?c=chat-0','.chat-pane');
+  el('.message:not(.mine) .report-link').click();
+  (await waitFor(()=>button('Gửi báo cáo'))).click();
+  await waitFor(()=>el('.mg-toast'));
+  const [report]=await app.store.reports();
+  assert.equal(report.targetType,'message');
+  await assert.rejects(app.store.report(report),/đã báo cáo/);
+  await login('admin');
+  await show('/tin-nhan','main .mg-panel');
+  assert.equal(el('.chat-pane'),null);
+});
+
+test('D3 – Chọn trên thẻ, giới hạn ba nhà, xem bảng sau khi tải lại và mở trang gửi yêu cầu', async () => {
+  window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  await show('/homestay', '.home-card .compare-choice');
+  const choices = [...document.querySelectorAll('.home-card .compare-choice')];
+  for (const choice of choices.slice(0, 3)) {
+    choice.click();
+    await waitFor(() => choice.getAttribute('aria-pressed') === 'true');
+  }
+  choices[3].click();
+  await waitFor(() => el('.mg-toast')?.textContent.includes('tối đa 3'));
+  assert.match(el('.compare-bar').textContent, /3\/3/);
+  await show('/so-sanh', '.compare-scroll table');
+  assert.equal(document.querySelectorAll('.compare-photo').length, 3);
+  assert.match(el('table').textContent, /Sức chứa tối đa/);
+  el('.compare-photo button').click();
+  await waitFor(() => document.querySelectorAll('.compare-photo').length === 2);
+  assert.match(el('td a.green').getAttribute('href'), /^\/dat-cho\?slug=/);
+  el('td a.green').click();
+  await waitFor(() => el('form input[name=email]'));
+});
+
+test('D3 – Mở chi tiết, xem lại trong tổng quan, xoá lịch sử và tách khách vãng lai', async () => {
+  await show('/homestays/nha-co-chu-than', '.bk-lead .compare-choice');
+  await show('/tai-khoan/da-xem', '.recent-home');
+  await login('khach1');
+  await show('/tai-khoan/da-xem', '.mg-empty');
+  await show('/homestays/cuc-bac-homestay', '.bk-lead .compare-choice');
+  const link = await show('/tai-khoan/tong-quan', '.recent-home');
+  assert.equal(link.getAttribute('href'), '/homestays/cuc-bac-homestay');
+  await show('/tai-khoan/da-xem', '.recent-home');
+  button('Xoá lịch sử').click();
+  await waitFor(() => el('.mg-empty'));
+  assert.equal(button('Xoá lịch sử'), undefined);
+  assert.ok(el('.mg-empty svg'));
+  assert.ok(el('.mg-empty a.btn[href="/homestay"]'));
+  await app.store.logout();
+  assert.equal((await show('/tai-khoan/da-xem', '.recent-home')).getAttribute('href'), '/homestays/nha-co-chu-than');
+});
+
+test('D3 – Chủ xem lịch sử, nhắn đúng khách, thu gọn menu và tìm nhanh bằng bàn phím', async () => {
+  await login('chu1');
+  await show('/quan-ly/khach-hang', 'tbody tr');
+  el('.side-toggle').click();
+  await waitFor(() => el('.shell.collapsed'));
+  button('Minh Anh').click();
+  await waitFor(() => el('dialog a[href="/quan-ly/yeu-cau/BS-0001"]'));
+  el('dialog .btn').click();
+  await waitFor(() => el('.chathead')?.textContent.includes('Minh Anh'));
+  const input = await show('/quan-ly/khach-hang', '.shell.collapsed');
+  assert.equal(input.querySelector('.scenery'), null);
+  const search = el('[role=combobox]');
+  const type = value => {
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(search, value);
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const press = key => search.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }));
+  type('m');
+  assert.equal(el('[role=listbox]'), null);
+  type('Minh Anh');
+  await waitFor(() => el('[role=listbox]')?.textContent.includes('Hội thoại'));
+  press('ArrowUp');
+  await waitFor(() => el('[role=option][aria-selected=true]')?.textContent.includes('Hội thoại'));
+  press('Escape');
+  await waitFor(() => !el('[role=listbox]'));
+  type('BS-0001');
+  await waitFor(() => el('[role=option]'));
+  press('ArrowDown');
+  await waitFor(() => search.getAttribute('aria-activedescendant') === 'quick-0');
+  press('Enter');
+  await waitFor(() => el('.mg-timeline'));
+  assert.match(el('.side-panel').textContent, /BS-0001/);
+});
+
+test('D3 – Quản trị gửi thông báo, loại tài khoản khoá và lưu nhật ký demo', async () => {
+  await login('admin');
+  const api = app.store.management;
+  await api.lock('khach2', true);
+  await show('/quan-tri/thong-bao-he-thong', 'input[name=title]');
+  el('input[name=title]').value = 'Lịch đón khách';
+  el('select[name=audience]').value = 'guest';
+  el('input[name=link]').value = '//example.org';
+  button('Gửi thông báo').click();
+  await waitFor(() => el('form [role=alert]'));
+  el('input[name=link]').value = '/homestay';
+  button('Gửi thông báo').click();
+  await waitFor(() => el('tbody')?.textContent.includes('Lịch đón khách'));
+  assert.equal((await api.announcements())[0].recipientCount, 2);
+  assert.equal((await api.audit())[0].action, 'announcement.create');
+  await login('khach1');
+  assert.equal((await app.store.notifications()).data[0].type, 'system');
+  await assert.rejects(api.announcements(), /quyền/);
+});
+
+test('D3 – Lọc khách theo homestay trước khi đếm, lấy số liên hệ và xuất CSV', async t => {
+  await login('khach1');
+  const slug = 'auberge-de-meo-vac';
+  const room = (await app.store.listRooms(slug))[0];
+  const request = await app.store.createRequest({ slug, roomId: room.id, checkIn: '2035-10-01',
+    checkOut: '2035-10-02', guests: 1, phone: '0912345678' });
+  await login('chu1');
+  await app.store.management.decide(request.id, 'accepted');
+  await show('/quan-ly/khach-hang', 'tbody tr');
+  const row = () => button('Minh Anh').closest('tr');
+  assert.equal(row().cells[2].textContent, '2');
+  assert.equal(row().cells[3].textContent, '1');
+  assert.match(row().cells[5].textContent, /2035/);
+  const select = el('select[aria-label=Homestay]');
+  select.value = 'nha-co-chu-than';
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  await waitFor(() => row().cells[2].textContent === '1');
+  assert.equal(row().cells[1].textContent, '—');
+  assert.equal(row().cells[3].textContent, '0');
+  let file;
+  t.mock.method(URL, 'createObjectURL', blob => { file = blob; return 'blob:banstay-test'; });
+  t.mock.method(window.HTMLAnchorElement.prototype, 'click', () => {});
+  button('Xuất CSV').click();
+  const csv = await file.text();
+  assert.match(csv, /Minh Anh/);
+  assert.doesNotMatch(csv, /0912345678|Auberge/);
+});
+
+test('Xác nhận tức thì – Bật trong Chính sách, lọc, xem chi tiết và gửi yêu cầu', async () => {
+  await login('chu1');
+  const slug = 'nha-co-chu-than';
+  const toggle = await show('/quan-ly/homestay/' + slug + '?tab=policy', '[role=switch][aria-label^="Xác nhận tức thì"]');
+  assert.equal(toggle.checked, false);
+  toggle.click();
+  await waitFor(() => toggle.checked && !toggle.disabled);
+  assert.equal((await app.store.management.home(slug)).status, 'approved');
+  button('Thông tin').click();
+  await waitFor(() => el('input[name=name]'));
+  button('Chính sách').click();
+  await waitFor(() => el('[role=switch][aria-label^="Xác nhận tức thì"]')?.checked);
+  await login('khach1');
+  await app.store.updateProfile({ phone: '0900000000' });
+  await show('/homestay', '.home-card');
+  el('.filters input[type=checkbox]').click();
+  await waitFor(() => document.querySelectorAll('.home-card').length === 4);
+  assert.equal(document.querySelectorAll('.home-card .instant-badge').length, 4);
+  el('#stay-' + slug + ' .home-card__book').click();
+  await waitFor(() => el('.bk-lead .instant-badge'));
+  assert.match(el('#gui-yeu-cau').textContent, /Yêu cầu sẽ được xác nhận ngay nếu còn phòng/);
+  (await waitFor(() => el('#gui-yeu-cau .green:enabled'))).click();
+  await waitFor(() => button('Xem lại yêu cầu')?.disabled === false);
+  button('Xem lại yêu cầu').click();
+  (await waitFor(() => button('Gửi yêu cầu đặt chỗ'))).click();
+  await waitFor(() => el('.mg-timeline')?.textContent.includes('Tự động xác nhận'));
+  assert.match(el('main .notice.ok').textContent, /đã được xác nhận/);
+  assert.match(el('.side-panel').textContent, /chu1@banstay.example/);
+  assert.equal(button('Sửa yêu cầu'), undefined);
+});

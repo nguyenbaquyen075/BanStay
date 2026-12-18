@@ -1,231 +1,157 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import Dialog from './Dialog';
-import useResource from '../api/useResource';
-import { homestayApi } from '../api/client';
-import { priceLabel } from './StayCard';
+import { placeTypes } from './DestinationMedia';
+import { priceLabel, priceUnit } from './StayCard';
+import TileLayer from './TileLayer';
 import VietMapView, { hasVietMap } from './VietMapView';
+import { mapAddress, pinLabels, placeLabels } from './mapLabels';
 
-// Bản đồ nền OpenStreetMap (ô ảnh 256px, phép chiếu Web Mercator) — không cần thư viện ngoài.
-const TILE = 256;
-const MIN_ZOOM = 7;
-const MAX_ZOOM = 16;
-const tileUrl = (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+const located = p => Number.isFinite(p.lat) && Number.isFinite(p.lng);
 
-const project = (lat, lng, z) => {
-  const size = TILE * 2 ** z;
-  const s = Math.sin((lat * Math.PI) / 180);
-  return {
-    x: ((lng + 180) / 360) * size,
-    y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * size,
-  };
-};
-const unproject = (x, y, z) => {
-  const size = TILE * 2 ** z;
-  const n = Math.PI - (2 * Math.PI * y) / size;
-  return {
-    lat: (180 / Math.PI) * Math.atan(Math.sinh(n)),
-    lng: (x / size) * 360 - 180,
-  };
-};
-
-// Khung nhìn vừa đủ chứa mọi điểm.
-function fitView(points, width, height) {
-  if (!points.length) return { lat: 23.05, lng: 105.15, zoom: 9 };
-  const lats = points.map((p) => p.lat);
-  const lngs = points.map((p) => p.lng);
-  const center = {
-    lat: (Math.min(...lats) + Math.max(...lats)) / 2,
-    lng: (Math.min(...lngs) + Math.max(...lngs)) / 2,
-  };
-  let zoom = MAX_ZOOM;
-  while (zoom > MIN_ZOOM) {
-    const a = project(Math.max(...lats), Math.min(...lngs), zoom);
-    const b = project(Math.min(...lats), Math.max(...lngs), zoom);
-    if (b.x - a.x < width - 70 && b.y - a.y < height - 80) break;
-    zoom -= 1;
-  }
-  return { ...center, zoom };
+function MapCard({ point, destination, search, close }) {
+  const image = destination ? point.cardPhoto?.image || point.image : point.image;
+  return <div className="tile-map__pop" aria-live="polite">
+    {image && <img src={image} alt="" />}
+    <div>
+      <b>{point.name}</b>
+      <small><Icon name="pin" size={13} /> {mapAddress(point)}</small>
+      <small>{destination
+        ? point.types.map(id => placeTypes[id]?.[0]).filter(Boolean).join(' · ')
+        : (point.priceTo ? 'Từ ' : '') + priceLabel(point) + ' / ' + priceUnit(point)}</small>
+      {point.coordsApprox && <small>Vị trí gần đúng</small>}
+      <Link to={(destination ? '/diem-den/' : '/homestays/') + point.slug}
+        state={destination ? { search } : undefined}>Xem chi tiết <Icon name="arrow" size={14} /></Link>
+    </div>
+    <button type="button" aria-label="Đóng thông tin" onClick={close}><Icon name="x" size={16} /></button>
+  </div>;
 }
 
-export function TileMap({ homes, highlight = [] }) {
-  const box = useRef(null);
-  const drag = useRef(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  const [view, setView] = useState(null);
-  const [open, setOpen] = useState(null);
+function MapView({ points, destination, search, selected, onSelect, hovered, mode, setMode, expanded, simple }) {
+  const camera = useRef(null);
+  const [fallback, setFallback] = useState(false);
+  const [highlight, setHighlight] = useState(null);
+  const handleFailure = useCallback(() => setFallback(true), []);
+  const Layer = simple || !hasVietMap || fallback ? TileLayer : VietMapView;
+  const homestays = !destination && !simple;
+  const active = points.find(p => p.slug === selected);
+  function reset() {
+    onSelect(null);
+    camera.current?.fit();
+  }
+  function renderPins(pins, zoom, width, height, places = []) {
+    const labels = pinLabels(pins, zoom, width, height, selected, highlight || hovered, { showNames: homestays });
+    const names = placeLabels(places, pins, labels, width, height, selected, zoom);
+    return <>
+      {names.map(({ point, name, element, style }) => {
+        const label = <span key={point.name} className={'tile-map__place' + (point.road ? ' is-road' : '')}
+          style={style}>{name}</span>;
+        return element ? createPortal(label, element, point.name) : label;
+      })}
+      {pins.map(({ point, x, y, element }) => {
+        const open = point === active;
+        const label = labels.get(point.slug);
+        const name = point.name.length > 20 ? point.name.replace(/ Homestay\b/i, '') : point.name;
+        const button = <button key={point.slug} type="button" style={element ? undefined : { left: x, top: y }}
+          className={'tile-map__pin' + (hovered === point.slug ? ' is-on' : '') + (open ? ' is-open' : '')}
+          aria-label={point.name} aria-pressed={open}
+          onMouseEnter={() => setHighlight(point.slug)} onMouseLeave={() => setHighlight(null)}
+          onFocus={() => setHighlight(point.slug)} onBlur={() => setHighlight(null)}
+          onClick={() => onSelect(open ? null : point)}>
+          <span><Icon name={destination ? 'mountain' : 'home'} size={16} /></span>
+          {label && <strong aria-hidden="true" className={'tile-map__name' + (label.above ? ' is-above' : '')}
+            style={{ marginLeft: label.offset, maxWidth: label.maxWidth }}>{name}</strong>}
+        </button>;
+        return element ? createPortal(button, element, point.slug) : button;
+      })}
+    </>;
+  }
 
-  useLayoutEffect(() => {
-    const el = box.current;
-    const ro = new ResizeObserver(([e]) =>
-      setSize({ w: e.contentRect.width, h: e.contentRect.height }),
-    );
-    ro.observe(el);
-    return () => ro.disconnect();
+  if (!points.length) return <p className="vm-status">Chưa có vị trí phù hợp.</p>;
+  const label = destination ? 'điểm đến' : 'homestay';
+  return <>
+    {/* Có những điểm rất gần nhau hoặc trùng hẳn tọa độ. */}
+    {!simple && <select className="dd-map-select" aria-label={'Chọn ' + label + ' trên bản đồ'}
+      value={active?.slug || ''} onChange={event => {
+        const point = points.find(p => p.slug === event.target.value);
+        if (point) onSelect(point);
+        else reset();
+      }}>
+      <option value="">Tất cả {points.length} {label}</option>
+      {points.map(p => <option key={p.slug} value={p.slug}>{p.name}</option>)}
+    </select>}
+    <div className="vm-wrap">
+      <Layer ref={camera} points={points} active={active} renderPins={renderPins}
+        mode={mode} onFailure={handleFailure} homestays={homestays} showRoute={expanded && !destination} />
+      {!simple && <div className="vm-switch" role="group" aria-label="Kiểu bản đồ">
+        <button type="button" aria-pressed={mode === 'hm'} onClick={() => setMode('hm')}>Vệ tinh</button>
+        <button type="button" aria-pressed={mode === 'tm'} onClick={() => setMode('tm')}>Bản đồ</button>
+      </div>}
+      <div className="zoom">
+        <button type="button" aria-label="Phóng to" onClick={() => camera.current?.zoomBy(1)}>+</button>
+        <button type="button" aria-label="Thu nhỏ" onClick={() => camera.current?.zoomBy(-1)}>−</button>
+        <button type="button" aria-label="Xem tất cả" title="Về vị trí ban đầu" onClick={reset}>
+          <Icon name="expand" size={16} />
+        </button>
+      </div>
+      {active && <MapCard point={active} destination={destination} search={search} close={() => onSelect(null)} />}
+    </div>
+  </>;
+}
+
+// Trang chi tiết tiếp tục dùng OSM gọn nhẹ cho một nhà.
+export function TileMap({ homes }) {
+  const [active, setActive] = useState(null);
+  return <MapView simple points={homes} mode="tm" selected={active?.slug} onSelect={setActive} />;
+}
+
+export function DestinationMap({ destinations, search }) {
+  const [active, setActive] = useState(null);
+  const [mode, setMode] = useState('hm');
+  const points = useMemo(() => destinations.filter(located), [destinations]);
+  return <MapView destination expanded points={points} search={search}
+    mode={mode} setMode={setMode} selected={active?.slug} onSelect={setActive} />;
+}
+
+export default function StayMap({ open, setOpen, homes, loading, selected, onSelect, hovered }) {
+  const panel = useRef(null);
+  const [visible, setVisible] = useState(false);
+  const [mode, setMode] = useState('hm');
+  const points = useMemo(() => homes.filter(located), [homes]);
+  useEffect(() => {
+    // Trên điện thoại khung bên phải bị ẩn, chỉ nạp bản đồ khi mở hộp thoại.
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(panel.current.clientWidth > 0);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '160px' });
+    observer.observe(panel.current);
+    return () => observer.disconnect();
   }, []);
 
-  const fit = useCallback(() => {
-    if (size.w && homes.length) setView(fitView(homes, size.w, size.h));
-  }, [homes, size.w, size.h]);
-  useEffect(() => {
-    if (!view) fit();
-  }, [fit, view]);
+  const content = expanded => loading
+    ? <p className="vm-status" role="status">Đang tải homestay…</p>
+    : <MapView {...{ points, selected, onSelect, hovered, mode, setMode, expanded }} />;
 
-  if (!view) return <div className="tile-map" ref={box} />;
-
-  const z = view.zoom;
-  const c = project(view.lat, view.lng, z);
-  const left = c.x - size.w / 2;
-  const top = c.y - size.h / 2;
-  const count = 2 ** z;
-  const tiles = [];
-  for (let tx = Math.floor(left / TILE); tx <= Math.floor((left + size.w) / TILE); tx++) {
-    for (let ty = Math.floor(top / TILE); ty <= Math.floor((top + size.h) / TILE); ty++) {
-      if (ty < 0 || ty >= count) continue;
-      tiles.push({ tx, ty, wx: ((tx % count) + count) % count });
-    }
-  }
-
-  const zoomBy = (step, at) => {
-    const nz = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z + step));
-    if (nz === z) return;
-    // Giữ nguyên điểm dưới con trỏ (hoặc tâm) khi phóng to / thu nhỏ.
-    const ax = at ? at.x : size.w / 2;
-    const ay = at ? at.y : size.h / 2;
-    const p = unproject(left + ax, top + ay, z);
-    const q = project(p.lat, p.lng, nz);
-    const ctr = unproject(q.x - ax + size.w / 2, q.y - ay + size.h / 2, nz);
-    setView({ ...ctr, zoom: nz });
-  };
-
-  const onDown = (e) => {
-    if (e.target.closest('button, a')) return;
-    drag.current = { x: e.clientX, y: e.clientY, c };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const onMove = (e) => {
-    const d = drag.current;
-    if (!d) return;
-    const scale = box.current.getBoundingClientRect().width / size.w || 1;
-    const p = unproject(d.c.x - (e.clientX - d.x) / scale, d.c.y - (e.clientY - d.y) / scale, z);
-    setView({ ...p, zoom: z });
-  };
-  const onUp = () => (drag.current = null);
-  const local = (e) => {
-    const r = box.current.getBoundingClientRect();
-    const scale = r.width / size.w || 1;
-    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
-  };
-
-  const active = homes.find((h) => h.slug === open);
-
-  return (
-    <div
-      className="tile-map"
-      ref={box}
-      onPointerDown={onDown}
-      onPointerMove={onMove}
-      onPointerUp={onUp}
-      onPointerCancel={onUp}
-      onDoubleClick={(e) => zoomBy(1, local(e))}
-      onWheel={(e) => {
-        if (e.ctrlKey || Math.abs(e.deltaY) > 30) zoomBy(e.deltaY < 0 ? 1 : -1, local(e));
-      }}
-    >
-      {tiles.map(({ tx, ty, wx }) => (
-        <img
-          key={`${z}/${tx}/${ty}`}
-          className="tile-map__tile"
-          src={tileUrl(z, wx, ty)}
-          alt=""
-          draggable="false"
-          style={{ left: tx * TILE - left, top: ty * TILE - top }}
-        />
-      ))}
-
-      {homes.map((h) => {
-        const p = project(h.lat, h.lng, z);
-        const on = highlight.includes(h.slug);
-        return (
-          <button
-            key={h.slug}
-            className={'tile-map__pin' + (on ? ' is-on' : '') + (open === h.slug ? ' is-open' : '')}
-            style={{ left: p.x - left, top: p.y - top }}
-            aria-label={h.name}
-            onClick={() => setOpen(open === h.slug ? null : h.slug)}
-          >
-            <Icon name="bed" size={14} />
-          </button>
-        );
-      })}
-
-      {active && (() => {
-        const p = project(active.lat, active.lng, z);
-        return (
-          <div
-            className="tile-map__pop"
-            style={{
-              left: Math.min(Math.max(p.x - left, 118), size.w - 118),
-              top: p.y - top,
-            }}
-          >
-            <img src={active.image} alt="" />
-            <div>
-              <b>{active.name}</b>
-              <small>{active.area} · {priceLabel(active)}</small>
-              <Link to={'/homestays/' + active.slug}>Xem chi tiết →</Link>
-            </div>
-          </div>
-        );
-      })()}
-
-      <div className="zoom">
-        <button aria-label="Phóng to" disabled={z >= MAX_ZOOM} onClick={() => zoomBy(1)}>+</button>
-        <button aria-label="Thu nhỏ" disabled={z <= MIN_ZOOM} onClick={() => zoomBy(-1)}>−</button>
-        <button aria-label="Xem tất cả" onClick={fit}><Icon name="expand" size={15} /></button>
-      </div>
-      <p className="tile-map__credit">
-        © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>{homes.some(home => home.coordsApprox) && ' · vị trí gần đúng'}
-      </p>
-    </div>
-  );
-}
-
-const loadAll = (signal) => homestayApi.list({ limit: 50 }, signal).then((r) => r.data);
-
-export default function StayMap({ highlight }) {
-  const [large, setLarge] = useState(false);
-  const { data } = useResource(loadAll);
-  const homes = useMemo(
-    () => (data || []).filter((h) => Number.isFinite(h.lat) && Number.isFinite(h.lng)),
-    [data],
-  );
-  // Có key VietMap thì dùng bản đồ Việt Nam; chưa có thì dùng OpenStreetMap.
-  const MapView = hasVietMap ? VietMapView : TileMap;
-  return (
-    <aside className="map-panel panel">
+  return <>
+    <aside className="map-panel panel" ref={panel}>
       <header>
-        <h2>
-          <Icon name="pin" />
-          Bản đồ homestay
-        </h2>
-        <button aria-label="Mở bản đồ lớn" onClick={() => setLarge(true)}>
-          <Icon name="expand" size={17} />
+        <h2><Icon name="pin" />Bản đồ homestay</h2>
+        <button aria-label="Phóng to bản đồ" onClick={() => setOpen(true)}>
+          <Icon name="expand" size={20} />
         </button>
       </header>
-      <MapView homes={homes} highlight={highlight} />
-      <button className="map-link" onClick={() => setLarge(true)}>
-        <Icon name="map" />
-        Xem trên bản đồ lớn <Icon name="arrow" size={17} />
-      </button>
-      {large && (
-        <Dialog title="Bản đồ homestay Hà Giang" close={() => setLarge(false)}>
-          <div className="tile-map-large">
-            <MapView homes={homes} highlight={highlight} />
-          </div>
-        </Dialog>
-      )}
+      {visible && content(false)}
     </aside>
-  );
+    {open && <Dialog className="dd-map-dialog" title="Bản đồ homestay Hà Giang" close={() => setOpen(false)}>
+      {content(true)}
+    </Dialog>}
+  </>;
 }

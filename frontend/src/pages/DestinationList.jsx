@@ -1,68 +1,128 @@
-import ScenicBanner from '../components/ScenicBanner';
-import useReveal from '../hooks/useReveal';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { destinationApi } from '../api/client';
 import useResource from '../api/useResource';
+import { GuideBanner } from '../components/ScenicBanner';
+import DestinationMedia, { categories, placeTypes } from '../components/DestinationMedia';
+import { useStoredList } from '../components/HomeHighlights';
+import PhotoCredit from '../components/PhotoCredit';
 import Icon from '../components/Icon';
 import Dialog from '../components/Dialog';
-import DestinationMedia, { categories, placeTypes } from '../components/DestinationMedia';
+import { DestinationMap } from '../components/StayMap';
+import GuideRoute from '../components/GuideRoute';
+import useReveal from '../hooks/useReveal';
 
-const favoritesKey = 'hagiang-dest-favorites';
-
-function readFavorites() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(favoritesKey));
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
+const firstCount = 11;
+async function loadCatalog(signal, filters = {}) {
+  const { data, meta } = await destinationApi.list({ ...filters, limit: 50 }, signal);
+  // Cần đủ toạ độ cho bản đồ, kể cả những thẻ chưa mở bằng “Xem thêm”.
+  for (let page = 2; page <= meta.totalPages; page++) {
+    const next = await destinationApi.list({ ...filters, limit: 50, page }, signal);
+    data.push(...next.data);
   }
+  return { data, meta };
+}
+const sortLabels = { featured: 'Nổi bật', nearest: 'Gần TP Hà Giang', name: 'Tên A–Z' };
+
+function GuideCard({ place, variant, query, saved, toggle }) {
+  const photo = place.cardPhoto || place;
+  const favorite = saved.includes(place.slug);
+  const name = place.cardName || place.name;
+  return <article className={'dd-card dd-' + variant} data-place={place.slug}>
+    <Link to={'/diem-den/' + place.slug} state={{ search: query }}>
+      <DestinationMedia place={photo} showCredit={false} />
+      {variant === 'lead' && <span className="dd-badge"><Icon name="sprig" />Đáng trải nghiệm</span>}
+      <div className="dd-copy">
+        <h3>{name}</h3>
+        {variant !== 'small' && <div className="dd-meta">
+          <span><Icon name="pin" />{place.locality || place.area}</span>
+          {place.rating != null && <strong><Icon name="star" />{place.rating.toFixed(1)}</strong>}
+        </div>}
+      </div>
+      {variant === 'lead' && <span className="dd-arrow"><Icon name="arrow" /></span>}
+    </Link>
+    <button className="dd-heart" aria-pressed={favorite}
+      aria-label={(favorite ? 'Bỏ yêu thích ' : 'Yêu thích ') + name}
+      onClick={() => toggle(place.slug)}><Icon name="heart" /></button>
+    <PhotoCredit photo={photo} />
+  </article>;
 }
 
-function FilterGroup({ title, options, selected, toggle }) {
-  return (
-    <fieldset>
-      <legend>{title}</legend>
-      {options.map(({ id, name, icon, count }) => (
-        <label key={id}>
-          <input type="checkbox" aria-label={name} checked={selected.includes(id)} onChange={() => toggle(id)} />
-          {icon && <Icon name={icon} size={19} />}
-          {name}{count !== undefined && <small>({count})</small>}
-        </label>
-      ))}
-    </fieldset>
-  );
+function AreaFilter({ areas, params, update, reset }) {
+  const popup = useRef(null);
+  const selected = key => (params.get(key) || '').split(',').filter(Boolean);
+  function toggle(key, value) {
+    const values = new Set(selected(key));
+    if (values.has(value)) values.delete(value);
+    else values.add(value);
+    update(key, [...values].join(','));
+  }
+  useEffect(() => {
+    const outside = event => {
+      if (!popup.current.contains(event.target)) popup.current.open = false;
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, []);
+  const chosen = areas.filter(area => selected('area').includes(area.id));
+  return <details className="dd-areas" ref={popup}
+    onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}
+    onKeyDown={event => {
+      if (event.key === 'Escape') {
+        popup.current.open = false;
+        popup.current.querySelector('summary').focus();
+      }
+    }}>
+    <summary className="dd-control"><Icon name="pin" />
+      {chosen.length === 1 ? chosen[0].name : chosen.length ? chosen.length + ' khu vực' : 'Khu vực'}
+      <Icon name="chevron" /></summary>
+    <div className="dd-dropdown">
+      <fieldset><legend>Khu vực</legend>
+        {areas.map(({ id, name }) => <label key={id}>
+          <input type="checkbox" checked={selected('area').includes(id)} onChange={() => toggle('area', id)} />{name}
+        </label>)}
+      </fieldset>
+      <fieldset><legend>Loại địa điểm</legend>
+        {Object.entries(placeTypes).map(([id, [name]]) => <label key={id}>
+          <input type="checkbox" checked={selected('type').includes(id)} onChange={() => toggle('type', id)} />{name}
+        </label>)}
+      </fieldset>
+      <label>Danh mục<select value={params.get('category') || ''} onChange={e => update('category', e.target.value)}>
+        {Object.entries(categories).map(([id, [name]]) => <option key={id} value={id}>{name}</option>)}
+      </select></label>
+      <div><button onClick={reset}>Xóa bộ lọc</button>
+        <button className="dd-button" onClick={() => { popup.current.open = false; }}>Xem kết quả</button></div>
+    </div>
+  </details>;
 }
-
-const typeOptions = Object.entries(placeTypes).map(([id, [name, icon]]) => ({ id, name, icon }));
 
 export default function DestinationList() {
   const [params, setParams] = useSearchParams();
-  const [drawer, setDrawer] = useState(false);
-  const [saved, setSaved] = useState(readFavorites);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [saved, toggle] = useStoredList('hagiang-dest-favorites');
   const q = params.get('q') || '';
   const [draft, setDraft] = useState(q);
   useEffect(() => setDraft(q), [q]);
-  useEffect(() => {
-    try { localStorage.setItem(favoritesKey, JSON.stringify(saved)); } catch { /* Storage unavailable. */ }
-  }, [saved]);
 
   const query = params.toString();
-  const load = useCallback(signal => destinationApi.list({
-    ...Object.fromEntries(new URLSearchParams(query)), limit: 8,
-  }, signal), [query]);
-  const result = useResource(load);
-  const reveal = useReveal('.place-toolbar h2, .place-card', result.data);
+  const sort = params.get('sort') || 'featured';
+  const filters = new URLSearchParams(params);
+  filters.delete('page');
+  filters.delete('limit');
+  const filterQuery = filters.toString();
+  // Ảnh trên banner không thay đổi theo bộ lọc.
+  const catalog = useResource(loadCatalog);
+  const loadResults = useCallback(signal => filterQuery
+    ? loadCatalog(signal, Object.fromEntries(new URLSearchParams(filterQuery)))
+    : Promise.resolve(null), [filterQuery]);
+  const filtered = useResource(loadResults);
+  const result = filterQuery ? filtered : catalog;
   const meta = result.data?.meta;
-  const requestedPage = params.get('page');
-  useEffect(() => {
-    if (meta && requestedPage && String(meta.page) !== requestedPage) {
-      const next = new URLSearchParams(query);
-      next.set('page', String(meta.page));
-      setParams(next, { replace: true });
-    }
-  }, [meta, requestedPage, query, setParams]);
-
+  const places = [...(result.data?.data || [])];
+  if (sort === 'featured') places.sort((a, b) => (a.guideOrder ?? firstCount + 1) - (b.guideOrder ?? firstCount + 1));
+  const shown = params.get('page') > 1 ? places : places.slice(0, firstCount);
+  const remaining = (meta?.total || 0) - shown.length;
+  const content = useReveal('h2', result.data);
   function update(key, value) {
     const next = new URLSearchParams(params);
     next.delete('page');
@@ -70,98 +130,60 @@ export default function DestinationList() {
     else next.delete(key);
     setParams(next);
   }
-  function selected(key) {
-    return (params.get(key) || '').split(',').filter(Boolean);
-  }
-  function toggle(key, id) {
-    const values = new Set(selected(key));
-    if (values.has(id)) values.delete(id);
-    else values.add(id);
-    update(key, [...values].join(','));
-  }
   function reset() {
     setDraft('');
     setParams({});
   }
-  const filters = (
-    <div className="place-filters filters panel">
-      <header><h2><Icon name="sliders" />Bộ lọc</h2><button onClick={reset}>Xóa tất cả</button></header>
-      <FilterGroup title="Khu vực" options={meta?.areas || result.previousData?.meta.areas || []}
-        selected={selected('area')} toggle={id => toggle('area', id)} />
-      <FilterGroup title="Loại địa điểm" options={typeOptions}
-        selected={selected('type')} toggle={id => toggle('type', id)} />
-    </div>
-  );
-  return (
-    <main className="places">
-      <ScenicBanner slug="deo-ma-pi-leng">
-        <nav className="place-crumb" aria-label="Đường dẫn">
-          <Link to="/"><Icon name="home" size={18} /> Trang chủ</Link><span aria-hidden="true">›</span>
-          <span aria-current="page">Điểm đến</span>
-        </nav>
-        <header className="place-intro">
-          <div><h1>Điểm đến tại Hà Giang</h1>
-            <p>Khám phá những địa danh hùng vĩ, bản làng yên bình và vẻ đẹp nguyên sơ của vùng cao Hà Giang.</p>
+  function card(place, variant) {
+    return <GuideCard key={place.slug} {...{ place, variant, query, saved, toggle }} />;
+  }
+
+  return <main className="dd-guide">
+    <GuideBanner places={catalog.data?.data || []}>
+      <form role="search" onSubmit={event => { event.preventDefault(); update('q', draft.trim()); }}>
+        <Icon name="search" />
+        <input type="search" name="q" value={draft} onChange={event => setDraft(event.target.value)}
+          aria-label="Tìm kiếm điểm đến" placeholder="Bạn muốn đi đâu?" />
+        <button className="dd-button">Tìm kiếm</button>
+      </form>
+    </GuideBanner>
+    <div className="dd-content" ref={content}>
+      <section aria-labelledby="dd-featured">
+        <header className="dd-toolbar">
+          <h2 id="dd-featured">Điểm đến <span>nổi bật</span></h2>
+          <span aria-live="polite">{meta && meta.total + ' địa điểm'}</span>
+          <div className="dd-filters">
+            <AreaFilter areas={catalog.data?.meta.areas || meta?.areas || []} {...{ params, update, reset }} />
+            <label className="dd-control"><Icon name="sort" />{sortLabels[sort] || 'Nổi bật'}<Icon name="chevron" />
+              <select aria-label="Sắp xếp" value={sort} onChange={event => update('sort', event.target.value)}>
+                {Object.entries(sortLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+              </select>
+            </label>
           </div>
-          <form role="search" onSubmit={event => { event.preventDefault(); update('q', draft.trim()); }}>
-            <label><Icon name="search" /><input type="search" value={draft} onChange={event => setDraft(event.target.value)}
-              aria-label="Tìm kiếm điểm đến" placeholder="Tìm kiếm điểm đến (ví dụ: Mã Pí Lèng, Lũng Cú…)" /></label>
-            <button className="green">Tìm kiếm</button>
-          </form>
         </header>
-      </ScenicBanner>
-      <div className="place-layout" ref={reveal}>
-        <aside>{filters}</aside>
-        <section aria-label="Danh sách điểm đến">
-          <div className="place-categories" aria-label="Danh mục" role="group">
-            {Object.entries(categories).map(([id, [name, icon]]) => (
-              <button key={id} aria-pressed={(params.get('category') || '') === id} onClick={() => update('category', id)}>
-                <Icon name={icon} size={21} />{name}
-              </button>
-            ))}
-          </div>
-          <div className="place-toolbar">
-            <h2 aria-live="polite">{meta ? `Có ${meta.total} điểm đến` : 'Điểm đến'}</h2>
-            <button className="place-filter-trigger" onClick={() => setDrawer(true)}><Icon name="sliders" size={16} /> Bộ lọc</button>
-            <label>Sắp xếp <select value={params.get('sort') || 'featured'} onChange={e => update('sort', e.target.value)}>
-              <option value="featured">Nổi bật</option><option value="nearest">Gần TP Hà Giang</option><option value="name">Tên A–Z</option>
-            </select></label>
-          </div>
-          {result.loading && <p role="status">Đang tải điểm đến…</p>}
-          {result.error && <p role="alert">Chưa tải được điểm đến. <button onClick={result.retry}>Thử lại</button> <button onClick={reset}>Xóa bộ lọc</button></p>}
-          {meta?.total === 0 && <p className="place-empty"><Icon name="mountain" size={32} />Không tìm thấy điểm đến phù hợp. <button onClick={reset}>Xóa bộ lọc</button></p>}
-          <div className="place-grid">
-            {result.data?.data.map(place => {
-              const favorite = saved.includes(place.slug);
-              return <article className="place-card" key={place.slug}>
-                <div className="card-content">
-                  <DestinationMedia place={place} />
-                  <div className="place-copy"><h3><Link className="card-link" to={'/diem-den/' + place.slug} state={{ search: query }}>{place.name}</Link></h3>
-                    <div className="place-meta"><span><Icon name="pin" size={15} />{place.area}</span><small>{categories[place.category][0]}</small></div>
-                    <p>{place.summary}</p>
-                  </div>
-                </div>
-                <button className="place-heart" aria-pressed={favorite}
-                  aria-label={`${favorite ? 'Bỏ yêu thích' : 'Yêu thích'} ${place.name}`}
-                  onClick={() => setSaved(previous => previous.includes(place.slug)
-                    ? previous.filter(slug => slug !== place.slug) : [...previous, place.slug])}>
-                  <Icon name="heart" size={22} />
-                </button>
-              </article>;
-            })}
-          </div>
-          {meta?.totalPages > 1 && <nav className="place-pages" aria-label="Phân trang">
-            <button disabled={meta.page === 1} aria-label="Trang trước" onClick={() => update('page', meta.page - 1)}>‹</button>
-            {Array.from({ length: meta.totalPages }, (_, i) => i + 1).map(page =>
-              <button key={page} aria-label={`Trang ${page}`} aria-current={page === meta.page ? 'page' : undefined}
-                onClick={() => update('page', page)}>{page}</button>)}
-            <button disabled={meta.page === meta.totalPages} aria-label="Trang sau" onClick={() => update('page', meta.page + 1)}>›</button>
-          </nav>}
-        </section>
-      </div>
-      {drawer && <Dialog drawer title="Bộ lọc" close={() => setDrawer(false)}>{filters}
-        <button className="green" onClick={() => setDrawer(false)}>Xem kết quả</button>
-      </Dialog>}
-    </main>
-  );
+        {result.loading && <p className="dd-status" role="status">Đang tải điểm đến…</p>}
+        {result.error && <p className="dd-status" role="alert">Chưa tải được điểm đến. <button onClick={result.retry}>Thử lại</button> <button onClick={reset}>Xóa bộ lọc</button></p>}
+        {meta?.total === 0 && <p className="dd-status" role="status">Không tìm thấy điểm đến phù hợp. <button onClick={reset}>Xóa bộ lọc</button></p>}
+        {shown.length > 0 && <div className="dd-bento">
+          {card(shown[0], 'lead')}
+          {shown.slice(1, 3).map(place => card(place, 'small'))}
+          <GuideRoute open={() => setMapOpen(true)} />
+        </div>}
+      </section>
+      {shown.length > 3 && <section className="dd-explore" aria-labelledby="dd-more">
+        <h2 id="dd-more">Khám <span>phá thêm</span></h2>
+        <div className="dd-grid">{shown.slice(3).map(place => card(place, 'item'))}</div>
+      </section>}
+      {shown.length > 0 && <footer className="dd-progress">
+        <p aria-live="polite">Đã hiển thị {shown.length}/{meta.total} điểm đến</p>
+        <progress aria-label="Số điểm đến đã hiển thị" value={shown.length} max={meta.total} />
+        {remaining > 0 && <button className="dd-button" onClick={() => update('page', '2')}>
+          Xem thêm {remaining} điểm đến <Icon name="chevron" />
+        </button>}
+      </footer>}
+    </div>
+    {mapOpen && <Dialog className="dd-map-dialog" title="Bản đồ điểm đến Hà Giang" close={() => setMapOpen(false)}>
+      <DestinationMap destinations={places} search={query} />
+    </Dialog>}
+  </main>;
 }

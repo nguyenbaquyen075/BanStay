@@ -1,31 +1,57 @@
-import { useCallback, useState } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import useResource from '../api/useResource';
+import useReveal from '../hooks/useReveal';
+import { GuideStamp } from '../components/DetailGuide';
+import { GuideMotif } from '../components/ScenicBanner';
 import usePageTitle from '../hooks/usePageTitle';
-import { homestayApi, formatPrice, formatNumber } from '../api/client';
-import { Amenities, priceUnit } from '../components/StayCard';
+import { homestayApi, formatPrice } from '../api/client';
+import { useSession } from '../components/Session';
+import { useAccount } from '../components/AccountState';
+import { recordVisit } from '../lib/stayLists';
+import { Amenities, CompareButton, InstantBadge } from '../components/StayCard';
 import Icon from '../components/Icon';
 import NotFound from './NotFound';
 import NearbyHomes from '../components/NearbyHomes';
 import { TileMap } from '../components/StayMap';
 import BookingFields, { useBooking } from '../components/BookingFields';
-import { Cost, Hotline } from '../components/BookingSummary';
-import { checkoutUrl } from '../lib/booking';
+import { ConfirmationNote, Cost } from '../components/BookingSummary';
+import { ReportButton } from './management/Account';
+import { PublicReviews } from './management/Reviews';
+import { checkoutUrl, soldOut } from '../lib/booking';
 
-function StayBooking({ home }) {
-  const booking = useBooking(home, 'stay');
+function StayBooking({ home, booking }) {
   const navigate = useNavigate();
-  const proceed = () => navigate(checkoutUrl('stay', home.slug, booking.selection));
-  return <aside className="bk-card bk-stack bk-sticky bk-reserve" aria-label="Đặt phòng">
-    <div><p>Từ <strong>{formatNumber(home.price)}{home.priceTo && '–' + formatNumber(home.priceTo)} VNĐ</strong></p>
-      <small>/ {priceUnit(home)}{home.priceText && ' · Giá tham khảo ' + home.priceText}</small></div>
+  const proceed = () => navigate(checkoutUrl(home.slug, booking.selection));
+  return <aside id="gui-yeu-cau" className="bk-card bk-stack bk-sticky bk-reserve journal-ticket" aria-label="Gửi yêu cầu đặt chỗ">
+    <div><h2>Gửi yêu cầu đặt chỗ</h2>
+      <small>Dữ liệu giả lập · Giá tham khảo mỗi đêm</small></div>
     <BookingFields booking={booking} />
-    <Cost price={home.price} cost={booking.cost} from />
-    <button className="green" disabled={!!booking.cost.error} onClick={proceed}><Icon name="calendar" />Đặt phòng</button>
-    <Hotline phone={home.hotline} />
-    <div className="od-mobile-book"><span>Từ <strong>{formatPrice(home.price)}</strong><br />/ {home.priceUnit === 'người' && 'người / '}đêm</span>
-      <button className="green" disabled={!!booking.cost.error} onClick={proceed}>Đặt phòng</button></div>
+    <Cost rooms={booking.selection.rooms} price={booking.room?.price} cost={booking.cost} />
+    <p><ConfirmationNote home={home} /></p>
+    <button className="green" disabled={home.paused || booking.checking || !!booking.cost.error} onClick={proceed}><Icon name="calendar" />Gửi yêu cầu đặt chỗ</button>
+    <Link className="bk-secondary" to={'/tin-nhan?homestay=' + home.slug}><Icon name="chat" />Nhắn tin cho chủ nhà</Link>
+    <div className="od-mobile-book">
+      <span>{booking.room?.name || 'Loại phòng'}<br />
+        {booking.room && <strong>{formatPrice(booking.room.price)} / đêm</strong>}</span>
+      <button className="green" onClick={() => document.getElementById('gui-yeu-cau').scrollIntoView()}>Chọn ngày</button>
+    </div>
   </aside>;
+}
+
+function RoomList({ booking }) {
+  return <section className="bk-card bk-stack room-list">
+    <h2>Loại phòng</h2>
+    <small>Giá tham khảo mỗi đêm và số phòng theo ngày đã chọn.</small>
+    {booking.rooms.map(room => <button key={room.id} aria-pressed={booking.room?.id === room.id}
+      onClick={() => booking.change({ roomId: room.id })}>
+      <span className="bk-row"><strong>{room.name}</strong><b>{formatPrice(room.price)} / đêm</b></span>
+      <span>Tối đa {room.maxGuests} khách · {room.available ?? room.quantity} phòng
+        {soldOut(room, booking.selection) && <strong className="bk-error"> · Hết phòng vào ngày đã chọn</strong>}</span>
+      <span className="bk-row"><span>{room.amenities.join(' · ')}</span>
+        <b>{booking.room?.id === room.id ? '✓ Đã chọn' : 'Chọn phòng'}</b></span>
+    </button>)}
+  </section>;
 }
 
 export default function HomestayDetail({ saved, toggle }) {
@@ -34,37 +60,63 @@ export default function HomestayDetail({ saved, toggle }) {
     (signal) => homestayApi.detail(slug, signal),
     [slug],
   );
-  const { data: h, error, retry } = useResource(load);
+  const { data, error, retry } = useResource(load);
+  const [params] = useSearchParams();
+  const h = data;
   usePageTitle(h?.name);
-  const [photo, setPhoto] = useState(null);
+  const { user } = useSession();
+  const { notify } = useAccount();
+  useEffect(() => {
+    if (!h || user === undefined || (user && user.role !== 'guest')) return;
+    try { recordVisit(user?.id, h.slug); }
+    catch { notify('Không lưu được lịch sử xem trên trình duyệt.', true); }
+  }, [h, user, notify]);
+
   if (error?.response?.status === 404) return <NotFound />;
   if (error)
     return (
       <main className="detail">
-        Chưa tải được homestay. <button onClick={retry}>Thử lại</button>
+        {error.message} <button onClick={retry}>Thử lại</button>
       </main>
     );
   if (!h) return <main className="detail">Đang tải homestay…</main>;
+  return <StayDetail key={params.toString()} h={h} params={params} saved={saved} toggle={toggle} />;
+}
+
+function StayDetail({ h, params, saved, toggle }) {
+  const { slug } = h;
+  const reveal = useReveal('.bk-info > section:first-child, .place-nearby', h);
+  const [photo, setPhoto] = useState(null);
+  const booking = useBooking(h, params);
+  const {hash}=useLocation();
+  useEffect(()=>{if(hash==='#vi-tri')document.getElementById('vi-tri')?.scrollIntoView?.();},[hash]);
   const photos = [h.image, ...h.gallery];
   const located = Number.isFinite(h.lat) && Number.isFinite(h.lng);
-  return <main className="bk bk-home">
+  return <main ref={reveal} className="bk bk-home journal">
     <Link to="/homestay#ket-qua">← Tất cả homestay</Link>
     <div className="bk-layout">
       <section className="bk-card bk-lead">
+        <div className="journal-category"><GuideMotif />Homestay <InstantBadge home={h} /></div>
         <div className="detail-title"><h1>{h.name}</h1>
-          <button aria-label="Yêu thích" aria-pressed={Boolean(saved[slug])} onClick={() => toggle(h)}><Icon name="heart" /></button>
+          <div className="detail-actions"><CompareButton home={h} />
+            <button className="detail-favorite" aria-label="Yêu thích" aria-pressed={Boolean(saved[slug])} onClick={() => toggle(h)}><Icon name="heart" /></button>
+          </div>
         </div>
-        <p><Icon name="pin" size={18} /> {[h.area, h.distance].filter(Boolean).join(' · ')}</p>
-        <img className="detail-cover" src={photo || h.image} alt={h.name} />
+        <div className="bk-row"><p><Icon name="pin" size={18} /> {[h.area, h.distance].filter(Boolean).join(' · ')}</p><ReportButton type="homestay" id={h.id}/></div>
+        <div className="journal-print">
+          <img className="detail-cover" src={photo || h.image} alt={h.name} />
+          <GuideStamp />
+        </div>
         <div className="detail-thumbs">{photos.map((src, i) =>
           <button key={src} aria-label={'Xem ảnh ' + (i + 1)} aria-pressed={src === (photo || h.image)} onClick={() => setPhoto(src)}>
             <img src={src} alt="" />
           </button>)}</div>
-        <p className="detail-source">Thông tin và ảnh tham khảo từ <a href={h.source} target="_blank" rel="noreferrer">{h.sourceName}</a>.
-          Giá có thể đã thay đổi, vui lòng gọi chủ nhà để xác nhận.</p>
+        <p className="detail-source">Dữ liệu giả lập, thông tin cơ sở chưa được xác minh.
+          {h.source && h.sourceName && <> Nguồn tham khảo <a href={h.source} target="_blank" rel="noreferrer">{h.sourceName}</a>.</>}</p>
       </section>
-      <StayBooking home={h} />
+      <StayBooking home={h} booking={booking} />
       <div className="bk-stack bk-info">
+        <RoomList booking={booking} />
         <section className="bk-card bk-stack">
           <h2>Giới thiệu</h2><p>{h.description}</p>
           <h2>Tiện ích</h2><Amenities items={h.amenities} />
@@ -74,11 +126,12 @@ export default function HomestayDetail({ saved, toggle }) {
             <dt>Chính sách huỷ</dt><dd>{h.cancellation || 'Cần xác nhận với chủ nhà'}</dd>
           </dl>
         </section>
-        <section className="bk-card bk-stack"><h2>Vị trí</h2><p>{h.address}</p>
+        <PublicReviews home={h}/>
+        <section id="vi-tri" className="bk-card bk-stack"><h2>Vị trí</h2><p>{h.address}</p>
           {located && <>{h.coordsApprox && <small>Vị trí gần đúng</small>}<TileMap homes={[h]} /></>}
         </section>
-        {located && <NearbyHomes place={h} />}
       </div>
     </div>
+    {located && <NearbyHomes place={h} />}
   </main>;
 }

@@ -21,7 +21,7 @@ export const placeTypes = {
   'check-in': ['Check-in nổi bật', 'camera'],
 };
 
-export default function DestinationMedia({ place, large = false, icon, children }) {
+export default function DestinationMedia({ place, large = false, icon, children, showCredit = true }) {
   const [failed, setFailed] = useState(null);
   const showImage = place.image && place.image !== failed;
   const name = place.name || place.title;
@@ -32,7 +32,7 @@ export default function DestinationMedia({ place, large = false, icon, children 
         children ? <img src="/images/panorama.webp" alt="" /> :
         <span className="media-fallback"><Icon name={icon || categories[place.category]?.[1] || 'mountain'} size={32} />{name}</span>}
       {children}
-      {showImage && !large && <PhotoCredit photo={place} />}
+      {showImage && showCredit && !large && <PhotoCredit photo={place} />}
     </div>
     {large && showImage && <PhotoCredit photo={place} caption />}
     {large && !showImage && children && (

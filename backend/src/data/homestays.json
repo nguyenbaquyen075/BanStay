@@ -23,7 +23,8 @@
       "/images/homes/nha-co-chu-than-4.webp"
     ],
     "address": "Số 10, phố cổ Đồng Văn, Đồng Văn, Hà Giang",
-    "hotline": "038 812 0866",
+    "hotline": "0000000001",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/nha-co-homestay-dong-van-homestay-chu-than-ha-giang-mang-dam-chat-dan-toc-mong-10162",
@@ -56,7 +57,8 @@
       "/images/homes/bui-homestay-dong-van-4.webp"
     ],
     "address": "Cổng chào Đồng Văn, ngã 3 Đoàn Kết, Hà Giang",
-    "hotline": "0968 890 690",
+    "hotline": "0000000002",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/bui-homestay-ha-giang-diem-den-binh-yen-noi-cao-nguyen-xanh-9937",
@@ -91,7 +93,8 @@
       "/images/homes/cuc-bac-homestay-4.webp"
     ],
     "address": "Số 86, thôn Lô Lô Chải, xã Lũng Cú, Đồng Văn, Hà Giang",
-    "hotline": "082 404 0555",
+    "hotline": "0000000003",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/cuc-bac-homestay-ha-giang-diem-den-binh-di-tai-ngoi-lang-dan-toc-10254",
@@ -102,6 +105,7 @@
   },
   {
     "slug": "long-co-tran",
+    "instantBook": true,
     "name": "Long Cổ Trấn Homestay & Tea",
     "areaId": "lung-cu",
     "area": "Lũng Cú",
@@ -124,7 +128,8 @@
       "/images/homes/long-co-tran-4.webp"
     ],
     "address": "Thôn Lô Lô Chải, xã Lũng Cú, Hà Giang",
-    "hotline": "",
+    "hotline": "0000000004",
+    "isDemo": true,
     "checkIn": null,
     "checkOut": null,
     "source": "https://mia.vn/cam-nang-du-lich/long-co-tran-homestay-review-21062",
@@ -157,7 +162,8 @@
       "/images/homes/lo-lo-homestay-cafe-4.webp"
     ],
     "address": "Thôn Lô Lô Chải, xã Lũng Cú, Đồng Văn, Hà Giang",
-    "hotline": "0984 089 894",
+    "hotline": "0000000005",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/lo-lo-homestay-cafe-meo-vac-thien-duong-nghi-duong-giua-nui-rung-tay-bac-9946",
@@ -190,7 +196,8 @@
       "/images/homes/auberge-de-meo-vac-4.webp"
     ],
     "address": "Thôn Chúng Pả A, thị trấn Mèo Vạc, Hà Giang",
-    "hotline": "",
+    "hotline": "0000000006",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/auberge-de-meovac-homestay-mang-den-dich-vu-dang-cap-noi-nui-rung-9767",
@@ -202,6 +209,7 @@
   },
   {
     "slug": "vivi-homestay-meo-vac",
+    "instantBook": true,
     "name": "Vivi Homestay Mèo Vạc",
     "areaId": "meo-vac",
     "area": "Mèo Vạc",
@@ -222,7 +230,8 @@
       "/images/homes/vivi-homestay-meo-vac-4.webp"
     ],
     "address": "Thôn Pả Vi Hạ, xã Pả Vi, Mèo Vạc, Hà Giang",
-    "hotline": "0868 363 988",
+    "hotline": "0000000007",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/vivi-homestay-meo-vac-diem-nghi-duong-hoai-co-noi-nui-rung-dong-bac-10249",
@@ -256,7 +265,8 @@
       "/images/homes/bong-bang-homestay-4.webp"
     ],
     "address": "Xã Nà Mạ, Yên Minh, Hà Giang",
-    "hotline": "0825 888 939",
+    "hotline": "0000000008",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/bong-bang-homestay-ha-giang-diem-den-cao-cap-tren-cao-nguyen-da-10200",
@@ -267,6 +277,7 @@
   },
   {
     "slug": "du-gia-waterfall-hostel",
+    "instantBook": true,
     "name": "Du Già Waterfall Hostel",
     "areaId": "du-gia",
     "area": "Du Già",
@@ -290,7 +301,8 @@
       "/images/homes/du-gia-waterfall-hostel-4.webp"
     ],
     "address": "195B Du Già, Yên Minh, Hà Giang",
-    "hotline": "0357 720 252",
+    "hotline": "0000000009",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/du-gia-waterfall-hostel-homestay-diem-dung-chan-dam-chat-dan-toc-dat-ha-giang-9975",
@@ -321,7 +333,8 @@
       "/images/homes/du-gia-stream-lodge-4.webp"
     ],
     "address": "176 cầu Du Già, đường Yên Minh, Hà Giang",
-    "hotline": "098 333 6868",
+    "hotline": "0000000010",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/du-gia-stream-lodge-thien-duong-nghi-duong-ben-suoi-10503",
@@ -353,7 +366,8 @@
       "/images/homes/lang-tay-homestay-4.webp"
     ],
     "address": "Đường K8, thôn Tiến Thắng, xã Phương Thiện, TP Hà Giang",
-    "hotline": "0914 843 659",
+    "hotline": "0000000011",
+    "isDemo": true,
     "checkIn": null,
     "checkOut": null,
     "source": "https://mia.vn/cam-nang-du-lich/lang-tay-homestay-ha-giang-diem-den-dang-tien-noi-cao-nguyen-9958",
@@ -387,7 +401,8 @@
       "/images/homes/mr-hung-homestay-4.webp"
     ],
     "address": "Tổ 1, cầu Mè, Phương Thiện, TP Hà Giang",
-    "hotline": "0219 3860 386",
+    "hotline": "0000000012",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/mr-hung-homestay-ha-giang-diem-den-mang-hoi-tho-cua-nui-rung-10224",
@@ -421,7 +436,8 @@
       "/images/homes/kikis-house-4.webp"
     ],
     "address": "134B Lý Tự Trọng, TP Hà Giang",
-    "hotline": "096 872 2242",
+    "hotline": "0000000013",
+    "isDemo": true,
     "checkIn": "14:00",
     "checkOut": "12:00",
     "source": "https://mia.vn/cam-nang-du-lich/kiki-s-house-ha-giang-diem-den-tien-nghi-noi-cao-nguyen-da-9877",

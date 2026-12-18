@@ -1,6 +1,5 @@
 import Icon from './Icon';
-export const emptyFilters = { areas: [], scores: [], amenities: [] };
-export default function Filters({ areas, filters, update }) {
+export default function Filters({ areas, filters, update, reset }) {
   const groups = [
     ['Khu vực', 'areas', areas.map((a) => [a.id, a.name, a.count])],
     [
@@ -31,8 +30,16 @@ export default function Filters({ areas, filters, update }) {
           <Icon name="sliders" />
           Bộ lọc
         </h2>
-        <button onClick={() => update(emptyFilters)}>Xóa tất cả</button>
+        <button onClick={reset}>Xóa tất cả</button>
       </header>
+      <details open>
+        <summary>Đặt chỗ</summary>
+        <label>
+          <input type="checkbox" checked={filters.instantBook}
+            onChange={e => update({ ...filters, instantBook: e.target.checked })} />
+          Xác nhận tức thì
+        </label>
+      </details>
       {groups.map(([label, key, options]) => (
         <details key={key} open>
           <summary>{label}</summary>

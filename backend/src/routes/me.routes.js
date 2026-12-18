@@ -1,0 +1,110 @@
+import { Router } from 'express';
+import { check, fields, found, id, integer } from '../validate.js';
+import { requireRole } from './auth.routes.js';
+import { listings } from '../services/homestay.service.js';
+
+const router = Router();
+router.use(requireRole());
+
+router.get('/favorites', (req, res) => {
+  const ids = req.db
+    .prepare('SELECT homestay_id id FROM favorites WHERE user_id=? ORDER BY created_at DESC')
+    .all(req.user.id)
+    .map((row) => row.id);
+  const homes = new Map(listings(req.db, req.user).map((home) => [home.id, home]));
+  // Homestay đã bị ẩn vẫn giữ trong danh sách yêu thích nhưng không trả chi tiết.
+  res.json({ data: ids.map((key) => homes.get(key) ?? { id: key, unavailable: true }) });
+});
+// Gộp danh sách yêu thích lưu tạm trên trình duyệt khi khách đăng nhập.
+router.post('/favorites/merge', (req, res) => {
+  const { slugs } = fields(req.body, ['slugs'], ['slugs']);
+  check(Array.isArray(slugs) && slugs.length <= 200 && slugs.every((s) => typeof s === 'string'), 'Danh sách không hợp lệ.');
+  const insert = req.db.prepare(`INSERT INTO favorites(user_id,homestay_id)
+    SELECT ?,id FROM homestays WHERE slug=? ON CONFLICT DO NOTHING`);
+  for (const slug of slugs) insert.run(req.user.id, slug);
+  res.json({ data: { success: true } });
+});
+router.put('/favorites/:homestayId', (req, res) => {
+  const key = id(req.params.homestayId);
+  found(req.db.prepare("SELECT 1 FROM homestays WHERE id=? AND status='approved'").get(key));
+  req.db.prepare('INSERT INTO favorites(user_id,homestay_id) VALUES(?,?) ON CONFLICT DO NOTHING').run(req.user.id, key);
+  res.json({ data: { homestayId: key, favorite: true } });
+});
+router.delete('/favorites/:homestayId', (req, res) => {
+  const key = id(req.params.homestayId);
+  req.db.prepare('DELETE FROM favorites WHERE user_id=? AND homestay_id=?').run(req.user.id, key);
+  res.json({ data: { homestayId: key, favorite: false } });
+});
+
+router.get('/notifications', (req, res) => {
+  const limit = req.query.limit ? integer(Number(req.query.limit), 100) : 30;
+  const data = req.db
+    .prepare(
+      `SELECT id,type,title,link,created_at createdAt,read_at readAt FROM notifications
+    WHERE user_id=? ORDER BY id DESC LIMIT ?`,
+    )
+    .all(req.user.id, limit);
+  const { unread } = req.db
+    .prepare('SELECT count(*) unread FROM notifications WHERE user_id=? AND read_at IS NULL')
+    .get(req.user.id);
+  res.json({ data, unread });
+});
+router.patch('/notifications/:id/read', (req, res) => {
+  const key = id(req.params.id);
+  // Điều kiện user_id ngăn đánh dấu thông báo của người khác.
+  found(
+    req.db
+      .prepare('UPDATE notifications SET read_at=coalesce(read_at,CURRENT_TIMESTAMP) WHERE id=? AND user_id=?')
+      .run(key, req.user.id).changes,
+  );
+  res.json({ data: { id: key } });
+});
+router.post('/notifications/read-all', (req, res) => {
+  req.db
+    .prepare('UPDATE notifications SET read_at=CURRENT_TIMESTAMP WHERE user_id=? AND read_at IS NULL')
+    .run(req.user.id);
+  res.json({ data: { success: true } });
+});
+
+const targets = {
+  homestay: "SELECT 1 FROM homestays WHERE id=? AND status='approved'",
+  review: 'SELECT 1 FROM reviews WHERE id=? AND hidden=0',
+  // Chỉ người trong hội thoại mới báo cáo được tin nhắn của hội thoại đó.
+  message: `SELECT 1 FROM messages m JOIN conversations c ON c.id=m.conversation_id
+    WHERE m.id=$id AND $user IN (c.guest_id,c.owner_id) AND m.sender_id<>$user`,
+};
+router.post('/reports', (req, res) => {
+  const body = fields(req.body, ['targetType', 'targetId', 'reason', 'description'], ['targetType', 'targetId', 'reason']);
+  check(Object.hasOwn(targets, body.targetType), 'Loại nội dung không hợp lệ.');
+  check(['spam', 'sai_thong_tin', 'ngon_tu', 'lua_dao', 'khac'].includes(body.reason), 'Lý do không hợp lệ.');
+  integer(body.targetId);
+  const description =
+    body.description === undefined || body.description === '' ? null : String(body.description).trim().slice(0, 1000);
+  check(body.reason !== 'khac' || description, 'Vui lòng mô tả khi chọn lý do khác.');
+  const sql = targets[body.targetType];
+  found(
+    body.targetType === 'message'
+      ? req.db.prepare(sql).get({ $id: body.targetId, $user: req.user.id })
+      : req.db.prepare(sql).get(body.targetId),
+  );
+  const dup = req.db
+    .prepare(
+      "SELECT id FROM reports WHERE reporter_id=? AND target_type=? AND target_id=? AND status IN ('new','processing')",
+    )
+    .get(req.user.id, body.targetType, body.targetId);
+  check(!dup, 'Bạn đã báo cáo nội dung này, quản trị viên đang xử lý.');
+  const row = req.db
+    .prepare('INSERT INTO reports(reporter_id,target_type,target_id,reason,description) VALUES(?,?,?,?,?)')
+    .run(req.user.id, body.targetType, body.targetId, body.reason, description);
+  res.status(201).json({ data: { id: row.lastInsertRowid, status: 'new' } });
+});
+router.get('/reports', (req, res) => {
+  const data = req.db
+    .prepare(
+      `SELECT id,target_type targetType,target_id targetId,reason,description,status,resolution,created_at createdAt
+    FROM reports WHERE reporter_id=? ORDER BY id DESC`,
+    )
+    .all(req.user.id);
+  res.json({ data });
+});
+export default router;

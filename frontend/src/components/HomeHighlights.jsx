@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import ExperienceCard, { experienceCategories } from './ExperienceCard';
-import OfferCard, { DemoNotice } from './OfferCard';
+import { experienceCategories } from './ExperienceCard';
 import DestinationMedia, { categories, placeTypes } from './DestinationMedia';
+import { GuideFlight, GuideMotif } from './ScenicBanner';
 import PhotoCredit from './PhotoCredit';
 import Icon from './Icon';
 import useReveal from '../hooks/useReveal';
@@ -29,8 +29,8 @@ function Favorite({ name, pressed, onClick }) {
     aria-label={(pressed ? 'Bỏ yêu thích ' : 'Yêu thích ') + name} onClick={onClick}><Icon name="heart" size={18} /></button>;
 }
 
-// Ảnh thật luôn có ghi nguồn; mục chỉ có đường dẫn ảnh mà thiếu credit coi như chưa có ảnh.
-const hasImage = item => (item.image && item.credit ? 0 : 1);
+// Một số điểm cũ chỉ có đường dẫn dự kiến, chưa có tệp ảnh.
+const hasImage = item => (item.image && (item.credit || item.image.startsWith('/images/places/anh-')) ? 0 : 1);
 
 function PlaceImage({ place, size }) {
   const [failed, setFailed] = useState(null);
@@ -40,13 +40,17 @@ function PlaceImage({ place, size }) {
   return <span className="hl-place-blank"><Icon name={categories[place.category]?.[1] || 'mountain'} size={size} /></span>;
 }
 
-export function Section({ id, title, label = title, description, to, more = 'Xem tất cả', resource, tools, className = '', children }) {
+export function Section({ title, label = title, description, to, more = 'Xem tất cả', resource, tools, className = '', children }) {
   const ref = useReveal('.hl-heading, .hl-reveal', resource?.data);
   const state = !resource ? null : resource.loading ? <p className="hl-state" role="status">Đang tải…</p> :
     resource.error ? <p className="hl-state" role="alert">Chưa tải được dữ liệu. <button onClick={resource.retry}>Thử lại</button></p> : null;
-  return <section id={id} ref={ref} className={'hl-section ' + className} aria-label={label}>
+  return <section ref={ref} className={'hl-section ' + className} aria-label={label}>
     <header className="hl-heading">
-      <div className="hl-title"><h2>{title}</h2>{description && <p>{description}</p>}</div>
+      <div className="hl-title">
+        <span className="hl-eyebrow" aria-hidden="true"><GuideMotif />HaGiang Stay</span>
+        <h2>{title}</h2>
+        {description && <p>{description}</p>}
+      </div>
       {to && <Link to={to} className="hl-more" aria-label={more + ' · ' + label}>{more}<Icon name="arrow" size={16} /></Link>}
     </header>
     {tools}
@@ -90,10 +94,13 @@ export function AreaGrid({ areas, homes }) {
 
 /* ——— Điểm đến nổi bật ——— */
 function PlaceTile({ place, lead, saved, toggle, children }) {
+  const type = placeTypes[place.types?.[0]] || categories[place.category];
   return <article className={'hl-place' + (lead ? ' is-lead' : '')}>
     <PlaceImage place={place} size={lead ? 44 : 30} />
     <div className="hl-place-copy">
-      <span className="hl-place-type">{placeTypes[place.types?.[0]]?.[0] || categories[place.category]?.[0]}</span>
+      <span className="hl-place-type">
+        <Icon name={type?.[1] || 'mountain'} size={14} />{type?.[0]}
+      </span>
       <h3>{place.name}</h3>
       <p className="hl-place-area"><Icon name="pin" size={14} />{place.area}</p>
       {lead && <p className="hl-place-summary">{place.summary}</p>}
@@ -150,80 +157,234 @@ export function PlaceTicker({ items }) {
 
 /* ——— Hà Giang theo mùa ——— */
 const seasons = [
-  { id: 'hoa', months: [1, 3], name: 'Mùa hoa đào, hoa mận', place: 'cao-nguyen-da-dong-van',
+  { id: 'hoa', months: [1, 3], name: 'Mùa hoa đào, hoa mận', icon: 'blossom', place: 'cao-nguyen-da-dong-van',
+    stops: ['lang-van-hoa-lung-cam', 'pho-co-dong-van'],
     text: 'Đầu năm, hoa đào và hoa mận nở trắng hồng quanh các bản làng trên cao nguyên đá.',
     link: '/diem-den/cao-nguyen-da-dong-van', linkText: 'Cao nguyên đá Đồng Văn' },
-  { id: 'nuoc', months: [4, 6], name: 'Mùa nước đổ', place: null,
+  { id: 'nuoc', months: [4, 6], name: 'Mùa nước đổ', icon: 'waves', place: 'ruong-bac-thang-hoang-su-phi',
+    stops: ['ruong-bac-thang-hoang-su-phi', 'thung-lung-lung-tam'],
     photo: { name: 'Hà Giang, tháng 5', image: '/images/places/ruong-nuoc-do-ha-giang.webp',
       credit: 'Quangpraha · CC0 · Wikimedia Commons',
       creditUrl: 'https://commons.wikimedia.org/wiki/File:Terraced_paddy_fields,_Ha_Giang,_Vietnam.jpg' },
-    text: 'Ruộng bậc thang được dẫn nước để cấy lúa. Những thửa ruộng đầy nước uốn theo sườn núi, sáng loáng như gương lúc hoàng hôn.',
+    text: 'Nước được dẫn vào ruộng bậc thang để cấy lúa. Những thửa ruộng đầy nước uốn theo sườn núi.',
+    bestTime: 'Lúc hoàng hôn, mặt ruộng sáng như gương.',
     link: '/diem-den/ruong-bac-thang-hoang-su-phi', linkText: 'Ruộng bậc thang Hoàng Su Phì' },
-  { id: 'lua', months: [9, 10], name: 'Mùa lúa chín', place: 'ruong-bac-thang-hoang-su-phi',
+  { id: 'lua', months: [9, 10], name: 'Mùa lúa chín', icon: 'sprig', place: 'ruong-bac-thang-hoang-su-phi',
+    stops: ['ruong-bac-thang-hoang-su-phi', 'thung-lung-lung-tam'],
     text: 'Lúa trên những thửa ruộng bậc thang chuyển vàng, rõ nhất ở vùng Hoàng Su Phì.',
     link: '/trai-nghiem/mua-vang-hoang-su-phi', linkText: 'Trải nghiệm mùa vàng Hoàng Su Phì' },
-  { id: 'tgm', months: [10, 12], name: 'Mùa hoa tam giác mạch', place: 'lang-van-hoa-lung-cam',
+  { id: 'tgm', months: [10, 12], name: 'Mùa hoa tam giác mạch', icon: 'blossom', place: 'lang-van-hoa-lung-cam',
+    stops: ['nha-cua-pao', 'dinh-thu-ho-vuong'],
     text: 'Hoa tam giác mạch hồng, trắng phủ các triền đồi quanh Lũng Cẩm và Sủng Là.',
     link: '/trai-nghiem/ngam-hoa-tam-giac-mach-o-sung-la', linkText: 'Ngắm hoa tam giác mạch ở Sủng Là' },
 ];
 
-function seasonFor(month) {
-  const now = seasons.filter(season => month >= season.months[0] && month <= season.months[1]);
-  if (now.length) return now[now.length - 1];
-  return seasons.find(season => season.months[0] > month) || seasons[0];
+function currentSeason(month) {
+  // Tháng 10 có hai mùa, lịch ưu tiên mùa bắt đầu sau.
+  return seasons.findLast(({ months: [start, end] }) => month >= start && month <= end);
 }
 
-export function SeasonCalendar({ places }) {
+export function SeasonLink() {
+  const season = currentSeason(new Date().getMonth() + 1);
+  if (!season) return null;
+  const name = season.name.replace(/^Mùa /, '');
+  return <Link className="stay-season" to={season.link} aria-label={`Đang mùa: ${name}. ${season.linkText}`}>
+    <Icon name={season.icon} />
+    <span><small>Đang mùa</small> <b>{name}</b></span>
+    <Icon name="arrow" size={16} />
+  </Link>;
+}
+
+function SeasonSketch({ id }) {
+  return <svg className="hl-season-sketch" viewBox="0 0 48 48" fill="none" stroke="currentColor"
+    strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {id === 'hoa' && <>
+      <path d="M5 43Q21 30 28 19M13 36Q22 35 36 27M11 37 8 25" />
+      <path fill="currentColor" d="M21 33q10-2 15 5-11 0-15-5ZM8 30q-7-5-4-12 6 5 4 12Z" />
+      <path fill="var(--season-wash)" d="M26 12C20 3 33 0 33 10c8-8 15 5 5 7 11 4 2 16-5 7-1 12-15 7-9-2-12 3-10-12 2-10Z" />
+      <path d="m30 17-4-2m5 2 2-4m-2 5 3 2m-4-2-2 3" /><circle cx="31" cy="17" r="2" fill="var(--sun)" />
+    </>}
+    {id === 'nuoc' && <>
+      <path d="m4 23 9-12 6 6L28 6l8 9m-23-4 1 5 3-1M24 11l5 2 2-3" />
+      <path fill="var(--season-wash)" d="M3 32c12-15 26-4 42-14v16c-11 9-28 1-42 9Z" />
+      <path d="M3 36c14-12 28-2 42-13M5 40c13-10 26 0 40-11M15 42q8-2 16-1" />
+      <path fill="currentColor" d="M43 10c5 8-6 9-5 3l3-7Z" />
+    </>}
+    {id === 'lua' && <>
+      <path d="M8 44Q17 7 39 10M10 39q4-19-6-25 2 14 6 25Zm3-4q9-15 27-13-15 3-27 13Z" />
+      <g fill="var(--season-wash)">
+        <path d="M17 25q-5-8 1-13 4 8-1 13Zm3-6q5-6 11-2-5 5-11 2Zm3-4q-2-8 5-11 1 8-5 11Zm6-4q5-8 12-6-4 6-12 6Zm5 0q9 0 10 7-8-1-10-7Z" />
+      </g>
+      <path d="M19 40q10-10 19-9M30 38l7-2" />
+    </>}
+    {id === 'tgm' && <>
+      <path d="M21 44q10-20 5-33m-2 24L12 20m15 7 11-10" />
+      <path fill="currentColor" d="M21 39q-12-1-15-10 13 0 15 10Zm5-7q6-9 16-6-5 8-16 6Z" />
+      {[[23, 8], [30, 12], [21, 16], [12, 19], [38, 17]].map(([x, y]) =>
+        <g key={x} transform={`translate(${x} ${y})`} fill="var(--season-wash)" strokeWidth="1.5">
+          <path d="M-2-2Q0-8 2-2q6-1 2 3 1 6-4 2-5 4-4-2-4-4 2-3Z" /><circle r=".8" />
+        </g>)}
+    </>}
+  </svg>;
+}
+
+function SeasonPhoto({ season, photo }) {
+  return <div className="hl-season-media">
+    {photo ? <>
+      <img src={photo.image} alt="" loading="lazy" />
+      <span className="hl-season-place"><Icon name="pin" size={15} />{photo.name}</span>
+      <PhotoCredit photo={photo} />
+    </> : <span className="hl-season-art"><SeasonSketch id={season.id} /></span>}
+    <span className="hl-season-stamp" aria-hidden="true">
+      HÀ GIANG<SeasonSketch id={season.id} />T{season.months.join('–')}
+    </span>
+  </div>;
+}
+
+function SeasonPlaces({ places }) {
+  return <div className="hl-season-stops">
+    <h4><Icon name="map" size={19} />Nên đi đâu</h4>
+    <div>{places.map(place => {
+      const photo = place.cardPhoto || place;
+      return <div key={place.slug} className="hl-season-stop">
+        <Link to={'/diem-den/' + place.slug}>
+          <span className="hl-season-print"><PlaceImage place={photo} size={24} /></span>
+          <span>{place.name}<small><Icon name="pin" size={13} />{place.area}</small></span>
+          <Icon name="arrow" size={16} />
+        </Link>
+        <PhotoCredit photo={photo} />
+      </div>;
+    })}</div>
+  </div>;
+}
+
+export function SeasonCalendar({ places, homes = [], activities = [] }) {
   const month = new Date().getMonth() + 1;
-  const [active, setActive] = useState(() => seasonFor(month).id);
-  const season = seasons.find(item => item.id === active);
-  const photo = season.photo || places.find(place => place.slug === season.place && hasImage(place) === 0);
-  const ref = useReveal('.hl-season-card');
+  const [season, setSeason] = useState(() =>
+    currentSeason(month) || seasons.find(item => item.months[0] > month) || seasons[0]);
+  const [start, end] = season.months;
+  const place = places.find(item => item.slug === season.place);
+  const photo = season.photo || (place && hasImage(place) === 0 ? place : null);
+  const activity = activities.find(item => season.link === '/trai-nghiem/' + item.slug);
+  // Ở Lũng Cẩm, dùng thời điểm ngắm hoa thay vì giờ đi bộ quanh làng.
+  const bestTime = season.bestTime || (season.id === 'tgm' && activity?.bestTime) || place?.bestTime;
+  const tip = activity?.notes || place?.tips;
+  const stops = season.stops.map(slug => places.find(item => item.slug === slug)).filter(Boolean);
+  const stays = place ? homes.filter(home => home.areaId === place.areaId).slice(0, 2) : [];
+  const ref = useReveal('.hl-calendar, .hl-season-page, .hl-flight');
+
   return <div className="hl-seasons" ref={ref}>
-    <div className="hl-calendar" style={{ '--now': month }}>
-      <div className="hl-months" aria-hidden="true">{Array.from({ length: 12 }, (_, index) =>
-        <span key={index} className={index + 1 === month ? 'is-now' : ''}>T{index + 1}</span>)}</div>
-      <span className="hl-now" aria-hidden="true"><b>Tháng này</b></span>
+    <GuideFlight className="hl-flight" />
+    <div className="hl-calendar">
+      <div className="hl-months">
+        {Array.from({ length: 12 }, (_, index) => {
+          const number = index + 1;
+          return <span key={number} aria-current={number === month ? 'date' : undefined}
+            className={number >= start && number <= end ? 'in-season' : ''}>
+            T{number}{number === month && <b className="hl-now">Tháng này</b>}
+          </span>;
+        })}
+        {seasons.map(item => <i key={item.id} aria-hidden="true" className={'is-' + item.id}
+          style={{ gridColumn: `${item.months[0]} / ${item.months[1] + 1}` }} />)}
+      </div>
       <div className="hl-bars" role="group" aria-label="Các mùa trong năm">{seasons.map(item =>
-        <button key={item.id} type="button" aria-pressed={item.id === active} className={'is-' + item.id}
-          style={{ gridColumn: `${item.months[0]} / ${item.months[1] + 1}` }} onClick={() => setActive(item.id)}>
-          {item.name}<small>Tháng {item.months[0]}–{item.months[1]}</small>
+        <button key={item.id} type="button" aria-pressed={item === season} className={'is-' + item.id}
+          onClick={() => setSeason(item)}>
+          <SeasonSketch id={item.id} />
+          <span>{item.name}<small>Tháng {item.months.join('–')}</small></span>
+          {item === season && <Icon name="check" size={18} />}
         </button>)}</div>
     </div>
-    <article className={'hl-season-card is-' + season.id} key={season.id}>
-      <div className="hl-season-media">
-        {photo ? <img src={photo.image} alt="" /> : <span className="hl-season-art" />}
-        {photo ? <span className="hl-season-place"><Icon name="pin" size={13} />Ảnh: {photo.name}</span> :
-          <span className="hl-season-place"><Icon name="waves" size={13} />Hình minh hoạ</span>}
-        {photo && <PhotoCredit photo={photo} />}
-      </div>
-      <div className="hl-season-copy">
-        <span className="hl-season-when"><Icon name="calendar" size={15} />Tháng {season.months[0]}–{season.months[1]}
-          {month >= season.months[0] && month <= season.months[1] && <b>Đang vào mùa</b>}</span>
-        <h3>{season.name}</h3>
-        <p>{season.text}</p>
-        <Link to={season.link} className="hl-season-link">{season.linkText}<Icon name="arrow" size={16} /></Link>
-      </div>
-    </article>
+    <div className="hl-season-page" aria-live="polite">
+      <article className={'hl-season-card is-' + season.id} key={season.id}>
+        <SeasonPhoto season={season} photo={photo} />
+        <div className="hl-season-copy">
+          <div className="hl-season-when">
+            <span><Icon name="calendar" size={16} />Tháng {start}–{end}</span>
+            {place && <span><Icon name="pin" size={16} />{place.area}</span>}
+            {month >= start && month <= end && <b>Đang vào mùa</b>}
+          </div>
+          <h3>{season.name}</h3>
+          <p>{season.text}</p>
+          {bestTime && <p className="hl-season-note"><Icon name="calendar" size={17} /><span><b>Thời điểm đẹp</b> · {bestTime}</span></p>}
+          {tip && stays.length > 0 && <p className="hl-season-note"><Icon name="info" size={17} /><span><b>Lưu ý</b> · {tip}</span></p>}
+          <Link to={season.link} className="hl-season-link">{season.linkText}<Icon name="arrow" size={16} /></Link>
+        </div>
+        {stops.length > 0 && <div className="hl-season-guide">
+          <SeasonPlaces places={stops} />
+          {stays.length > 0 ? <div className="hl-season-stays">
+            <h4><Icon name="bed" size={20} />Gợi ý ở {place.area}</h4>
+            {stays.map(home => <Link key={home.slug} to={'/homestays/' + home.slug}>
+              {home.name}<Icon name="arrow" size={16} />
+            </Link>)}
+          </div> : tip && <div className="hl-season-tip">
+            <h4><Icon name="info" size={18} />Lưu ý khi ghé thăm</h4>
+            <p>{tip}</p>
+          </div>}
+        </div>}
+      </article>
+    </div>
   </div>;
 }
 
 /* ——— Trải nghiệm ——— */
+const experienceSketches = {
+  '': 'M3 6 10 3l8 3 7-3-1 19-7 3-8-3-6 2ZM10 3 9 22m9-16-1 19M6 16q1-6 6-3t8-3m-1-2 4 3m0-4-4 5',
+  'thien-nhien': 'M2 22 11 7l5 8 4-5 6 12Q15 21 2 22Zm5-9 3 1 2-3 2 2m-2 8 4-6M21 5a2.7 2.7 0 1 1-5.4 0A2.7 2.7 0 0 1 21 5Z',
+  'van-hoa': 'M2 14 11 5l10 9H2Zm9-9 8 1 7 7-5 1M5 14v9l18-1v-8m-6 1v7m-9 0v-5h5v5M8 8 6 5m8 3 2-4',
+  'am-thuc': 'M3 14q2 10 11 10t11-11Q14 15 3 14Zm2 4q10 2 18-1M10 10C6 7 13 6 10 3m5 7q-2-2 0-4m3 7 5-10m-2 10 5-8M9 25h10',
+  trekking: 'M4 15C0 10 5 2 9 4q4 2 1 10Zm1 3 6-1c2 6-5 7-6 1Zm12-1c-3-6-1-12 3-10 5 2 5 8 3 11Zm0 3 5 1c-1 6-7 5-5-1Z',
+  'check-in': 'M3 9l6-1 2-4h7l2 4 5 1-1 14-21-1ZM19 15a5 5 0 1 1-10 0 5 5 0 0 1 10 0Zm2-4h1',
+};
+
+function ExperienceSketch({ category }) {
+  return <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"
+    strokeLinecap="round" aria-hidden="true"><path d={experienceSketches[category] || experienceSketches['']} /></svg>;
+}
+
+function experienceLabel(id) {
+  return ({ 'am-thuc': 'Ẩm thực', trekking: 'Trekking' })[id] || experienceCategories[id]?.[0];
+}
+
+function ExperiencePostcard({ item, saved, toggle }) {
+  const path = '/trai-nghiem/' + item.slug;
+  return <article className="hl-postcard">
+    <div className="hl-postcard-photo">
+      {item.image ? <DestinationMedia place={item} icon={experienceCategories[item.category]?.[1]} /> :
+        <div className="place-media hl-postcard-art"><ExperienceSketch category={item.category} /></div>}
+      <span className="hl-postcard-stamp"><ExperienceSketch category={item.category} />{experienceLabel(item.category)}</span>
+      <Favorite name={item.name} pressed={saved.includes(path)} onClick={() => toggle(path)} />
+    </div>
+    <div className="hl-postcard-body">
+      <h3><Link to={path} className="card-link">{item.name}</Link></h3>
+      {item.bestTime && <p><Icon name="calendar" size={16} />{item.bestTime}</p>}
+      <footer>
+        <span><Icon name="pin" size={16} />{item.area}</span>
+        <span className="hl-postcard-cta" aria-hidden="true">Xem chi tiết <Icon name="arrow" size={15} /></span>
+      </footer>
+    </div>
+  </article>;
+}
+
 export function ExperienceRail({ items, saved, toggle }) {
   const rail = useRef(null);
+  const drag = useRef(null);
   const [category, setCategory] = useState('');
   const [edges, setEdges] = useState({ start: true, end: false });
-  const options = Object.entries(experienceCategories)
-    .map(([id, [name, icon]]) => [id, name, icon, id ? items.filter(item => item.category === id).length : items.length])
-    .filter(option => option[3] > 0);
+  const options = Object.keys(experienceCategories)
+    .map(id => ({ id, count: id ? items.filter(item => item.category === id).length : items.length }))
+    .filter(option => option.count);
   const shown = items.filter(item => !category || item.category === category)
-    .map((item, index) => [item, index]).sort((a, b) => hasImage(a[0]) - hasImage(b[0]) || a[1] - b[1]).map(([item]) => item);
+    .sort((a, b) => hasImage(a) - hasImage(b));
   useEffect(() => {
     const el = rail.current;
+    if (!el) return;
     function update() {
-      setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
+      const start = el.scrollLeft < 2;
+      const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+      setEdges(prev => prev.start === start && prev.end === end ? prev : { start, end });
     }
-    el.scrollLeft = 0;
+    drag.current = null;
     const resize = new ResizeObserver(update);
     resize.observe(el);
     el.addEventListener('scroll', update, { passive: true });
@@ -234,82 +395,68 @@ export function ExperienceRail({ items, saved, toggle }) {
     };
   }, [shown.length, category]);
   function move(direction) {
-    rail.current.scrollBy({ left: direction * rail.current.clientWidth * 0.75 });
+    const el = rail.current;
+    const step = el.children[1].offsetLeft - el.children[0].offsetLeft;
+    el.scrollBy({ left: direction * step });
   }
+  function startDrag(event) {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('button, .photo-credit')) return;
+    drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft };
+  }
+  function onDrag(event) {
+    const start = drag.current;
+    if (!start || event.pointerType !== 'mouse' || event.buttons !== 1) return;
+    const dx = event.clientX - start.x;
+    const el = event.currentTarget;
+    if (!el.hasPointerCapture(event.pointerId)) {
+      if (Math.abs(dx) < 6) return;
+      el.setPointerCapture(event.pointerId);
+      el.dataset.dragging = 'true';
+    }
+    el.scrollLeft = start.left - dx;
+  }
+  function stopDrag(event) {
+    drag.current = null;
+    delete event.currentTarget.dataset.dragging;
+  }
+  if (!items.length) return <p className="hl-state">Chưa có trải nghiệm nào.</p>;
   return <>
-    <div className="hl-toolbar">
-      <Chips label="Lọc trải nghiệm" options={options} value={category} onChange={setCategory} />
-      {!(edges.start && edges.end) && <div className="hl-paging">
-        <button type="button" aria-label="Trải nghiệm trước" disabled={edges.start} onClick={() => move(-1)}><Icon name="arrow" size={18} /></button>
-        <button type="button" aria-label="Trải nghiệm tiếp theo" disabled={edges.end} onClick={() => move(1)}><Icon name="arrow" size={18} /></button>
+    <div className="hl-toolbar hl-reveal">
+      <GuideFlight className="hl-experience-flight" />
+      <div className="hl-stickers" role="group" aria-label="Lọc trải nghiệm">
+        {options.map(({ id, count }) => <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}>
+          <ExperienceSketch category={id} />{experienceLabel(id)}<small>{count}</small>
+        </button>)}
+      </div>
+      {shown.length > 1 && !(edges.start && edges.end) && <div className="hl-paging">
+        <button type="button" aria-label="Trải nghiệm trước" disabled={edges.start} onClick={() => move(-1)}><Icon name="chevron" size={20} /></button>
+        <button type="button" aria-label="Trải nghiệm tiếp theo" disabled={edges.end} onClick={() => move(1)}><Icon name="chevron" size={20} /></button>
       </div>}
     </div>
-    <div className="hl-rail-wrap" data-start={edges.start} data-end={edges.end}>
-      <div className="hl-rail" ref={rail} role="region" aria-label="Danh sách trải nghiệm" tabIndex={0} key={category}>
-        {shown.map(item => <ExperienceCard key={item.slug} item={item} saved={saved} toggle={toggle} />)}
+    <div className="hl-rail-wrap hl-reveal">
+      <div className="hl-rail" ref={rail} role="region" aria-label="Danh sách trải nghiệm" tabIndex={0} key={category}
+        data-count={shown.length} onDragStart={event => event.preventDefault()} onPointerDown={startDrag}
+        onPointerMove={onDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}>
+        {shown.map(item => <div key={item.slug}><ExperiencePostcard item={item} saved={saved} toggle={toggle} /></div>)}
       </div>
     </div>
   </>;
-}
-
-/* ——— Tour gợi ý ——— */
-export function TourGrid({ items, saved, toggle }) {
-  return <div className="hl-tours">{items.map(item => {
-    const path = '/tour/' + item.slug;
-    const stops = item.destinations || [];
-    const visible = stops.length > 4 ? [...stops.slice(0, 3), stops[stops.length - 1]] : stops;
-    const hidden = stops.length - visible.length;
-    return <article className="hl-tour hl-reveal" key={path}>
-      <div className="hl-tour-media">
-        <DestinationMedia place={item} />
-        <span className="hl-tour-badge"><Icon name="calendar" size={14} />{item.duration}</span>
-        <Favorite name={item.name} pressed={saved.includes(path)} onClick={() => toggle(path)} />
-      </div>
-      <div className="hl-tour-body">
-        <h3><Link to={path} className="card-link">{item.name}</Link></h3>
-        <ol className="hl-route" aria-label="Điểm dừng">
-          {visible.map((stop, index) => <li key={stop.slug}>
-            {stop.name}
-            {hidden > 0 && index === 2 && <small>+{hidden} điểm dừng khác</small>}
-          </li>)}
-        </ol>
-        <footer>
-          <span><Icon name="car" size={15} />{item.transport}</span>
-          <span className="hl-tour-cta" aria-hidden="true">Xem lịch trình <Icon name="arrow" size={15} /></span>
-        </footer>
-      </div>
-    </article>;
-  })}</div>;
-}
-
-/* ——— Ưu đãi ——— */
-export function OfferGrid({ items, saved, toggle }) {
-  return <><div className="hl-offers">{items.map(item => {
-    const cover = item.gallery?.find(photo => photo.src === item.image);
-    const card = cover?.credit ? { ...item, credit: cover.credit, creditUrl: cover.creditUrl } : item;
-    return <div className="hl-reveal" key={item.slug}>
-      <OfferCard item={card} saved={!!saved[item.slug]} toggle={() => toggle(item)} />
-    </div>;
-  })}</div>{items.some(item => item.demo) && <DemoNotice />}</>;
-}
-
-export function maxDiscount(items = []) {
-  return items.reduce((max, item) => Math.max(max, item.discountPercent || 0), 0);
 }
 
 /* ——— Banner đặt chỗ ——— */
 const steps = [
   ['pin', 'Chọn khu vực', 'Lọc homestay theo khu vực, số khách và tiện nghi.'],
   ['bed', 'Xem kỹ chỗ ở', 'Ảnh, tiện nghi, giá phòng và vị trí trên bản đồ.'],
-  ['check', 'Liên hệ chủ nhà', 'Gọi hotline để hỏi phòng trống và giữ chỗ.'],
+  ['check', 'Liên hệ chủ nhà', 'Nhắn tin hoặc gửi yêu cầu đặt chỗ và xem trạng thái xác nhận.'],
 ];
 
 export function BookingBanner({ areas = [] }) {
   const ref = useReveal('.hl-banner-copy, .hl-steps');
   const total = areas.reduce((sum, area) => sum + area.count, 0);
   return <section className="hl-banner" ref={ref} aria-label="Tìm homestay">
+    <span className="dd-photo-paper" aria-hidden="true"><span className="dd-scenes" /></span>
     <div className="hl-banner-copy">
-      <h2>Bạn muốn nghỉ ở đâu tại Hà Giang?</h2>
+      <h2>Bạn muốn nghỉ ở đâu tại <mark>Hà Giang?</mark></h2>
       {total > 0 && <p>{total} homestay ở {areas.length} khu vực, từ thành phố Hà Giang lên tới Lũng Cú.</p>}
       {areas.length > 0 && <nav className="hl-banner-areas" aria-label="Khu vực">
         {areas.map(area => <Link key={area.id} to={'/homestay?area=' + area.id}>{area.name}</Link>)}
@@ -317,13 +464,11 @@ export function BookingBanner({ areas = [] }) {
       <Link className="hl-banner-cta" to="/homestay"><Icon name="search" size={18} />Tìm homestay</Link>
     </div>
     <div className="hl-steps">
-      <h3>Đặt chỗ trong 3 bước</h3>
+      <h3>Gửi yêu cầu trong 3 bước</h3>
       <ol>{steps.map(([icon, title, detail]) => <li key={title}>
         <span className="hl-step-icon"><Icon name={icon} size={18} /></span>
         <div><h4>{title}</h4><p>{detail}</p></div>
       </li>)}</ol>
     </div>
-    <PhotoCredit photo={{ credit: 'NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:S%C3%B4ng_Nho_Qu%E1%BA%BF_2022_-_NKS.jpg' }} />
   </section>;
 }
