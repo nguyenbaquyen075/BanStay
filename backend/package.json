@@ -14,7 +14,8 @@
     "db:backup": "node --env-file-if-exists=.env scripts/db.js backup",
     "db:restore": "node --env-file-if-exists=.env scripts/db.js restore",
     "db:stats": "node --env-file-if-exists=.env scripts/db.js stats",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "bench:search": "node scripts/benchmark.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

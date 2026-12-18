@@ -1,109 +1,180 @@
-import homestays from '../data/homestays.json' with { type: 'json' };
 import areas from '../data/areas.json' with { type: 'json' };
+import { check, dates, integer } from '../validate.js';
+
+export const areaNames = new Map(areas.map(({ id, name }) => [id, name]));
+export function findAreas(db) {
+  const rows = db
+    .prepare("SELECT area_id,count(*) AS n FROM homestays WHERE status='approved' GROUP BY area_id")
+    .all();
+  return areas.map((area) => ({ ...area, count: rows.find((row) => row.area_id === area.id)?.n ?? 0 }));
+}
+
 const sorts = new Map([
   ['price_asc', (a, b) => a.price - b.price],
   ['price_desc', (a, b) => b.price - a.price],
-  ['rating', (a, b) => b.rating - a.rating],
+  ['rating', (a, b) => (b.rating ?? 0) - (a.rating ?? 0)],
 ]);
-
-function invalid(message) {
-  throw Object.assign(new Error(message), { status: 400 });
+function number(value, fallback, min = 1) {
+  if (value === undefined) return fallback;
+  check(/^\d+$/.test(value), 'Tham số phải là số nguyên.');
+  return integer(Number(value), Number.MAX_SAFE_INTEGER, min);
 }
+const split = (value) =>
+  (value || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
 
-function integer(value, name, minimum = 1) {
-  if (value === undefined) return undefined;
-  if (
-    typeof value !== 'string' ||
-    !/^\d+$/.test(value) ||
-    !Number.isSafeInteger(Number(value)) ||
-    Number(value) < minimum
-  ) {
-    invalid(`${name} phải là số nguyên từ ${minimum} trở lên.`);
-  }
-  return Number(value);
-}
-
-function validateDate(value, name) {
-  if (value === undefined) return;
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    invalid(`${name} phải có định dạng YYYY-MM-DD.`);
-  }
-  const date = new Date(value);
-  if (
-    !Number.isFinite(date.getTime()) ||
-    date.toISOString().slice(0, 10) !== value
-  ) {
-    invalid(`${name} phải là ngày hợp lệ.`);
-  }
-}
-
-export function findAll({
-  area,
-  minRating,
-  guests,
-  checkIn,
-  checkOut,
-  minPrice,
-  maxPrice,
-  amenities,
-  sort,
-  page,
-  limit,
-} = {}) {
-  const capacity = integer(guests, 'Số khách') ?? 1;
-  const min = integer(minPrice, 'Giá tối thiểu', 0) ?? 0;
-  const max = integer(maxPrice, 'Giá tối đa', 0) ?? Infinity;
-  if (max < min) invalid('Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.');
-  validateDate(checkIn, 'Ngày nhận phòng');
-  validateDate(checkOut, 'Ngày trả phòng');
-  if (checkIn && checkOut && checkOut <= checkIn)
-    invalid('Ngày trả phòng phải sau ngày nhận phòng.');
-  if (amenities !== undefined && typeof amenities !== 'string') {
-    invalid('Các tiện nghi phải được phân cách bằng dấu phẩy.');
-  }
-  if (area !== undefined && typeof area !== 'string')
-    invalid('Khu vực không hợp lệ.');
-  const selectedAreas = area?.split(',').filter(Boolean) ?? [];
+export function findAll(db, user, query = {}) {
+  const {
+    area,
+    minRating,
+    instantBook,
+    guests,
+    rooms,
+    checkIn,
+    checkOut,
+    minPrice,
+    maxPrice,
+    amenities,
+    sort,
+    page,
+    limit,
+  } = query;
+  const filters = {
+    areas: split(area),
+    guests: number(guests, 1),
+    rooms: number(rooms, 1),
+    min: number(minPrice, 0, 0),
+    max: number(maxPrice, Number.MAX_SAFE_INTEGER, 0),
+    checkIn,
+    checkOut,
+  };
+  check(instantBook === undefined || ['true', 'false'].includes(instantBook), 'Bộ lọc instantBook không hợp lệ.');
+  check(filters.max >= filters.min, 'Khoảng giá không hợp lệ.');
+  if (checkIn !== undefined || checkOut !== undefined) dates(checkIn, checkOut);
+  check(minRating === undefined || /^\d+(\.\d+)?$/.test(minRating), 'Điểm đánh giá không hợp lệ.');
   const rating = Number(minRating ?? 0);
-  if (!Number.isFinite(rating) || rating < 0 || rating > 10)
-    invalid('Điểm đánh giá không hợp lệ.');
-  if (sort !== undefined && !sorts.has(sort))
-    invalid('Thứ tự sắp xếp không hợp lệ.');
-
-  const requestedAmenities =
-    amenities
-      ?.split(',')
-      .map((item) => item.trim().toLowerCase())
-      .filter(Boolean) ?? [];
-  const result = homestays.filter(
+  check(Number.isFinite(rating) && rating >= 0 && rating <= 10, 'Điểm đánh giá không hợp lệ.');
+  check(sort === undefined || sorts.has(sort), 'Thứ tự sắp xếp không hợp lệ.');
+  const wanted = split(amenities).map((name) => name.toLowerCase());
+  const current = number(page, 1);
+  const size = Math.min(number(limit, 50), 50);
+  const result = listings(db, user, { filters }).filter(
     (home) =>
-      (!selectedAreas.length || selectedAreas.includes(home.areaId)) &&
-      (!rating || (home.rating ?? 0) >= rating) &&
-      home.maxGuests >= capacity &&
-      home.price >= min &&
-      home.price <= max &&
-      requestedAmenities.every((item) =>
-        home.amenities.some((amenity) => amenity.toLowerCase() === item),
-      ),
+      (instantBook !== 'true' || (home.instantBook && !home.paused)) &&
+      (home.rating ?? 0) >= rating &&
+      wanted.every((name) => home.amenities.some((a) => a.toLowerCase() === name)),
   );
   if (sort) result.sort(sorts.get(sort));
-
-  const pageNum = integer(page, 'Số trang') ?? 1;
-  const size = Math.min(integer(limit, 'Số nhà mỗi trang') ?? 50, 50);
-  const start = (pageNum - 1) * size;
+  const start = (current - 1) * size;
   return {
     data: result.slice(start, start + size),
-    pagination: { page: pageNum, limit: size, total: result.length },
+    pagination: { page: current, limit: size, total: result.length },
   };
 }
 
-export function findAreas() {
-  return areas.map((area) => ({
-    ...area,
-    count: homestays.filter((home) => home.areaId === area.id).length,
-  }));
-}
-
-export function findBySlug(slug) {
-  return homestays.find((item) => item.slug === slug);
+// Dùng chung phép chiếu dữ liệu cho tìm kiếm, chi tiết và trang quản lý.
+export function listings(db, user, { filters, slug, ownerId, id, status, manage = false } = {}) {
+  const where = [];
+  const values = [];
+  function add(clause, ...args) {
+    where.push(clause);
+    values.push(...args);
+  }
+  if (!manage) add("h.status='approved'");
+  if (status) add('h.status=?', status);
+  if (slug) add('h.slug=?', slug);
+  if (ownerId) add('h.owner_id=?', ownerId);
+  if (id) add('h.id=?', id);
+  if (filters?.areas.length)
+    add('h.area_id IN (SELECT value FROM json_each(?))', JSON.stringify(filters.areas));
+  const homes = db
+    .prepare(
+      `SELECT h.*, ${manage ? `(SELECT reason FROM moderation_log WHERE homestay_id=h.id
+      ORDER BY id DESC LIMIT 1) AS reason,` : ''} EXISTS(SELECT 1 FROM booking_requests b
+    JOIN room_types r ON r.id=b.room_type_id WHERE b.guest_id=? AND b.status='accepted'
+    AND r.homestay_id=h.id) AS allowed,
+    (SELECT round(avg(v.rating),1) FROM reviews v JOIN booking_requests b ON b.id=v.booking_id
+      JOIN room_types r ON r.id=b.room_type_id WHERE r.homestay_id=h.id AND v.hidden=0) AS rating,
+    (SELECT count(*) FROM reviews v JOIN booking_requests b ON b.id=v.booking_id
+      JOIN room_types r ON r.id=b.room_type_id WHERE r.homestay_id=h.id AND v.hidden=0) AS review_count
+    FROM homestays h
+    ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY h.id`,
+    )
+    .all(user?.id ?? null, ...values);
+  if (!homes.length) return [];
+  const keys = JSON.stringify(homes.map((h) => h.id));
+  const inHomes = 'IN (SELECT value FROM json_each(?))';
+  const byHome = (sql, ...params) =>
+    Map.groupBy(db.prepare(sql).all(...params), (row) => row.homestayId);
+  const availability = filters?.checkIn
+    ? `coalesce((SELECT min(a.available) FROM availability a
+    WHERE a.room_type_id=r.id AND a.start_day<? AND a.end_day>?),quantity)`
+    : 'quantity';
+  const rooms = byHome(
+    `SELECT id,homestay_id homestayId,name,capacity,price,quantity,${availability} AS available
+    FROM room_types r WHERE homestay_id ${inHomes}
+    AND price BETWEEN ? AND ? ORDER BY price,id`,
+    ...(filters?.checkIn ? [filters.checkOut, filters.checkIn] : []),
+    keys,
+    filters?.min ?? 0,
+    filters?.max ?? 1e9,
+  );
+  const amenities = byHome(
+    `SELECT homestay_id homestayId,a.id,a.name FROM homestay_amenities ha
+    JOIN amenities a ON a.id=ha.amenity_id WHERE homestay_id ${inHomes} ORDER BY ha.rowid`,
+    keys,
+  );
+  const images = byHome(
+    `SELECT id,homestay_id homestayId,path FROM images WHERE homestay_id ${inHomes} ORDER BY id`,
+    keys,
+  );
+  const result = [];
+  for (const h of homes) {
+    const roomTypes = (rooms.get(h.id) || []).filter(
+      (r) => !filters || (r.capacity * filters.rooms >= filters.guests && r.available >= filters.rooms),
+    );
+    if (filters && !roomTypes.length) continue;
+    const photos = images.get(h.id) || [];
+    const features = amenities.get(h.id) || [];
+    const contact =
+      user && (user.role === 'admin' || user.id === h.owner_id || h.allowed)
+        ? { hotline: h.hotline, email: h.email }
+        : {};
+    const { distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation, rules, paused, instantBook } =
+      JSON.parse(h.details);
+    result.push({
+      distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation, rules: rules ?? null,
+      paused: Boolean(paused),
+      instantBook: Boolean(instantBook),
+      source: null,
+      sourceName: h.is_demo ? 'Dữ liệu giả lập' : null,
+      id: h.id,
+      slug: h.slug,
+      name: h.name,
+      ownerId: h.owner_id,
+      status: h.status,
+      ...(manage && h.status === 'rejected' && { reason: h.reason }),
+      isDemo: h.is_demo,
+      areaId: h.area_id,
+      area: areaNames.get(h.area_id),
+      address: h.address,
+      description: h.description,
+      rating: h.rating,
+      reviewCount: h.review_count,
+      price: roomTypes[0]?.price ?? null,
+      priceTo: roomTypes.at(-1)?.price ?? null,
+      priceUnit: 'đêm',
+      maxGuests: Math.max(0, ...roomTypes.map((r) => r.capacity)),
+      roomTypes,
+      amenities: features.map((a) => a.name),
+      amenityIds: features.map((a) => a.id),
+      images: photos,
+      image: photos[0]?.path ?? null,
+      gallery: photos.slice(1).map((photo) => photo.path),
+      ...contact,
+    });
+  }
+  return result;
 }
