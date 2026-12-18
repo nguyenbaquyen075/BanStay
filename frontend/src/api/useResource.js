@@ -5,6 +5,7 @@ export default function useResource(load) {
   const [result, setResult] = useState(null);
 
   useEffect(() => {
+    if (!load) return;
     const controller = new AbortController();
     load(controller.signal).then(
       (data) => {
@@ -21,7 +22,7 @@ export default function useResource(load) {
   return {
     ...current,
     previousData: result?.data,
-    loading: !current,
+    loading: !!load && !current,
     retry: () => setAttempt((value) => value + 1),
   };
 }

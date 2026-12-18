@@ -102,9 +102,9 @@ function StaySearch({ areas, onSearch, initial }) {
   );
 }
 
-export default function Hero({ isHome, areas, cheapest, initial = {}, onSearch }) {
-  const first = cheapest?.data[0];
-  const total = cheapest?.pagination.total;
+export default function Hero({ isHome, areas, homes, initial = {}, onSearch }) {
+  const first = homes?.reduce((best, home) => !best || home.price < best.price ? home : best, null);
+  const total = homes?.length;
   const search = <StaySearch key={[initial.area, initial.guests, initial.checkIn, initial.checkOut, initial.minPrice, initial.maxPrice].join('|')}
     areas={areas} initial={initial} onSearch={onSearch} />;
   if (isHome) return <div className="stay-hero">

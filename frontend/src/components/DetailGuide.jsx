@@ -1,4 +1,9 @@
 import { useId } from 'react';
+import { Link } from 'react-router-dom';
+import { loadHomes } from '../api/client';
+import useResource from '../api/useResource';
+import { located, proximitySummary } from '../lib/proximity';
+import NearbyHomes, { NearbyStrip } from './NearbyHomes';
 import DestinationMedia from './DestinationMedia';
 import { GuideFlight, GuideMotif } from './ScenicBanner';
 
@@ -18,14 +23,34 @@ export function GuideStamp() {
   </svg>;
 }
 
-export function GuideCover({ place, icon, category, children }) {
+export function GuideCover({ place, icon, category, intro, children }) {
   return <div className="journal-cover">
     <header>
       <div className="journal-category"><GuideMotif />{category}</div>
       <h1>{place.name}</h1>
       <div className="place-meta">{children}</div>
+      {intro && <p className="journal-intro">{intro}</p>}
       <GuideFlight className="journal-flight" />
     </header>
     <DestinationMedia place={place} large icon={icon}><GuideStamp /></DestinationMedia>
   </div>;
+}
+
+export function GuideStory({ place, children }) {
+  const stays = useResource(located(place) ? loadHomes : null);
+  const summary = proximitySummary(place, stays.data);
+  return <>
+    <NearbyHomes place={place} stays={stays} />
+    <div className="place-story">
+      <section>
+        <h2>Giới thiệu</h2>
+        {place.description.filter(text => text !== place.summary).map(text => <p key={text}>{text}</p>)}
+        {place.destinationSlug && <Link className="related-place" to={'/diem-den/' + place.destinationSlug}>Xem điểm đến liên quan →</Link>}
+      </section>
+      <aside>
+        {children}
+        <NearbyStrip place={place} summary={summary} />
+      </aside>
+    </div>
+  </>;
 }

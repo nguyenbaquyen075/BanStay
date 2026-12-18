@@ -43,6 +43,7 @@ before(async () => {
       import { MemoryRouter, useLocation } from 'react-router-dom';
       import App from './src/App.jsx';
       export * as store from './src/lib/store.js';
+      export { homestayApi } from './src/api/client.js';
       function Location() {
         const { pathname, search, hash } = useLocation();
         return <output id="location">{pathname + search + hash}</output>;
@@ -624,4 +625,152 @@ test('Danh sách demo – kết hợp điểm du lịch với khu vực, bỏ ch
   assert.equal(el('.sort select').value, 'price_desc');
   assert.equal(document.querySelectorAll('.home-card').length, 2);
   assert.equal(el('.home-card__distance'), null);
+});
+
+test('Liên kết gan chọn điểm đến hoặc trải nghiệm và bỏ riêng bộ lọc bán kính', async () => {
+  for (const [slug, name] of [
+    ['pho-co-dong-van', 'Phố cổ Đồng Văn'],
+    ['kham-pha-cho-phien-dong-van', 'Khám phá chợ phiên Đồng Văn'],
+  ]) {
+    await show('/homestay?gan=' + slug + '&sort=price_desc', '.nearby-notice');
+    assert.equal(el('.nearby-notice strong').textContent, '2 homestay trong 5 km quanh ' + name);
+    assert.equal(el('.sort select').value, 'nearest');
+    assert.equal(document.querySelectorAll('.home-card__distance').length, 2);
+    el('#ket-qua').scrollIntoView = () => {};
+    button('Trong 5 km quanh ' + name).click();
+    await waitFor(() => el('#location').textContent === '/homestay?sort=price_desc');
+    assert.equal(el('.sort select').value, 'price_desc');
+    assert.equal(el('.nearby-notice'), null);
+  }
+  await show('/homestay?gan=khong-ton-tai', '.home-card');
+  assert.equal(el('.filter-chip'), null);
+  assert.equal(el('[role=alert]'), null);
+});
+
+test('Mỗi thẻ có liên kết chi tiết và homestay riêng, giữ đúng lọc khu vực và gợi ý theo mùa', async t => {
+  const list = t.mock.method(app.homestayApi, 'list');
+  for (const [path, selector] of [
+    ['/', '.hl-place, .hl-postcard, .hl-season-stop'],
+    ['/diem-den', '.dd-card'],
+    ['/trai-nghiem', '.exp-section:first-of-type .exp-card'],
+  ]) {
+    list.mock.resetCalls();
+    await show(path, path === '/' ? '.hl-postcard .nearby-link' : '.nearby-link');
+    assert.equal(list.mock.callCount(), 1, path);
+    const cards = [...document.querySelectorAll(selector)];
+    assert.ok(cards.length);
+    for (const card of cards) {
+      const main = card.querySelector('a[href^="/diem-den/"], a[href^="/trai-nghiem/"]');
+      const link = card.querySelector('.nearby-link');
+      assert.equal(link.getAttribute('href'), '/homestay?gan=' + main.pathname.split('/').at(-1));
+      assert.match(link.textContent, /homestay trong 5 km · từ [\d.]+\sđ|Homestay gần nhất cách [\d,]+ km/);
+      const minis = [...card.querySelectorAll('.nearby-mini')];
+      assert.equal(minis.length, card.matches('.hl-place.is-lead') ? 3 : 2, main.pathname);
+      assert.equal(card.querySelector('.nearby-more').href, link.href);
+      assert.equal(new Set(minis.map(a => a.href)).size, minis.length);
+      for (const mini of minis) {
+        assert.match(mini.pathname, /^\/homestays\/[a-z0-9-]+$/);
+        assert.equal(mini.querySelector('img[loading="lazy"]').alt, mini.querySelector('b').textContent);
+        assert.match(mini.querySelector('small').textContent, /\d+,\d km · từ [\d.]+\sđ/);
+      }
+      assert.equal(card.querySelector('a a'), null);
+    }
+    if (path === '/') {
+      const area = el('.hl-area:has(a[href="/homestay?area=dong-van"])');
+      assert.equal(area.querySelectorAll('.hl-area-faces a img[alt][loading="lazy"]').length, 2);
+      assert.match(area.querySelector('.hl-area-price').textContent, /100\.000/);
+      assert.equal(el('.hl-area a a'), null);
+      el('.hl-bars .is-hoa').click();
+      await waitFor(() => el('.hl-season-card.is-hoa .season-stay'));
+      const springStay = el('.season-stay').pathname;
+      el('.hl-bars .is-lua').click();
+      await waitFor(() => el('.hl-season-card.is-lua .hl-season-stays'));
+      const stays = [...document.querySelectorAll('.hl-season-stays a')];
+      assert.deepEqual(stays.map(a => a.pathname), ['/homestays/lang-tay-homestay', '/homestays/mr-hung-homestay', '/homestays/kikis-house']);
+      assert.notEqual(stays[0].pathname, springStay);
+      for (const stay of stays) {
+        assert.match(stay.textContent, /km · Từ [\d.]+đ/);
+        assert.equal(stay.querySelector('img[loading="lazy"]').alt, stay.querySelector('b').textContent);
+        assert.ok(stay.querySelector('.season-stay-action > :is(.stay-score, small)'));
+        assert.ok(stay.querySelector('.nearby-amenity'));
+        assert.match(stay.textContent, /Xem phòng/);
+      }
+      assert.equal(el('.hl-season-card a a'), null);
+      assert.equal(list.mock.callCount(), 1);
+      el('.hl-area a[href="/homestay?area=dong-van"]').click();
+      await waitFor(() => el('.filter-chip')?.textContent.trim() === 'Đồng Văn' && el('.home-card'));
+      for (const node of document.querySelectorAll('.home-card__place')) assert.match(node.textContent, /Đồng Văn/);
+    }
+  }
+});
+
+test('Chi tiết dẫn tới đúng danh sách, phân biệt gợi ý ngoài 5 km', async () => {
+  const link = await show('/diem-den/cot-co-lung-cu', '.nearby-all');
+  assert.equal(link.textContent, 'Xem tất cả 3 homestay trong 5 km');
+  assert.ok(el('.place-nearby .instant-badge'));
+  assert.match(el('.place-nearby small').textContent, /km đường chim bay/);
+  assert.ok(el('.nearby-price strong'));
+  assert.equal(el('.place-nearby a a'), null);
+  link.click();
+  await waitFor(() => el('.nearby-notice'));
+  assert.equal(el('#location').textContent, '/homestay?gan=cot-co-lung-cu');
+  const fallback = await show('/trai-nghiem/mua-vang-hoang-su-phi', '.nearby-all');
+  assert.match(el('.place-nearby p').textContent, /Chưa có homestay trong 5 km/);
+  assert.equal(document.querySelectorAll('.place-nearby a[href^="/homestays/"]').length, 3);
+  assert.equal(fallback.getAttribute('href'), '/homestay?gan=mua-vang-hoang-su-phi');
+});
+
+test('Mini Cột cờ Lũng Cú dẫn thẳng đến đúng nhà và chỉ báo một nhà khác trong bán kính', async () => {
+  const card = await show('/diem-den', '[data-place="cot-co-lung-cu"]:has(.nearby-mini)');
+  const minis = [...card.querySelectorAll('.nearby-mini')];
+  assert.deepEqual(minis.map(a => a.pathname), ['/homestays/long-co-tran', '/homestays/cuc-bac-homestay']);
+  assert.ok(minis[0].querySelector('[aria-label="Xác nhận tức thì"]'));
+  assert.equal(minis[1].querySelector('.instant-bolt'), null);
+  assert.equal(card.querySelector('.nearby-more').textContent, '+1 homestay khác →');
+  minis[1].click();
+  await waitFor(() => el('#location').textContent === '/homestays/cuc-bac-homestay');
+});
+
+test('Chi tiết dùng chung một lần tải cho gợi ý đầu trang và cột bên', async t => {
+  const list = t.mock.method(app.homestayApi, 'list');
+  for (const path of ['/diem-den/cot-co-lung-cu', '/trai-nghiem/mua-vang-hoang-su-phi']) {
+    list.mock.resetCalls();
+    await show(path, '.place-story aside .nearby-mini');
+    assert.equal(list.mock.callCount(), 1);
+    assert.ok(el('.journal-cover .journal-intro'));
+    assert.ok(el('.journal-cover + .place-nearby + .place-story'));
+    assert.equal(el('.place-detail a a'), null);
+    assert.equal(document.querySelectorAll('.place-story .nearby-mini').length, 2);
+    assert.equal(el('.place-story .nearby-mini').href, el('.place-nearby a').href);
+    assert.ok(el('.place-nearby .nearby-amenity'));
+  }
+});
+
+test('Thẻ theo mùa hiển thị đánh giá sẵn có và không gắn nhãn tức thì khi tạm dừng', async t => {
+  const list = app.homestayApi.list;
+  t.mock.method(app.homestayApi, 'list', async (...args) => {
+    const result = await list(...args);
+    return { ...result, data: result.data.map(home => home.slug === 'lang-tay-homestay'
+      ? { ...home, rating: 4.8, reviewCount: 17, instantBook: true, paused: true } : home) };
+  });
+  await show('/', '.season-stay');
+  el('.hl-bars .is-lua').click();
+  const card = await waitFor(() => el('.hl-season-card.is-lua .season-stay'));
+  assert.equal(card.querySelector('.stay-score').textContent, '4.8 (17)');
+  assert.ok(card.querySelector('.stay-score svg'));
+  assert.equal(card.querySelector('.instant-badge'), null);
+});
+
+test('Homestay có rating null hiện “Chưa có đánh giá” và không có sao hay điểm mặc định', async t => {
+  const list = app.homestayApi.list;
+  t.mock.method(app.homestayApi, 'list', async (...args) => {
+    const result = await list(...args);
+    return { ...result, data: result.data.map(home => ({ ...home, rating: null, reviewCount: 0 })) };
+  });
+  for (const [path, selector] of [['/', '.season-stay-action'], ['/diem-den/cot-co-lung-cu', '.nearby-price']]) {
+    const row = await show(path, selector);
+    assert.equal(row.querySelector('small')?.textContent, 'Chưa có đánh giá');
+    assert.doesNotMatch(row.textContent, /4,5/);
+    assert.equal(row.querySelector('svg'), null);
+  }
 });
