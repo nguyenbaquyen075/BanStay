@@ -13,12 +13,22 @@ import DestinationDetail from './pages/DestinationDetail';
 import ExperienceList from './pages/ExperienceList';
 import ExperienceDetail from './pages/ExperienceDetail';
 
+import { CompareBar, ComparePage, RecentlyViewed } from './pages/StayLists';
 import Checkout from './pages/Checkout';
 import Orders, { Confirmation } from './pages/Orders';
 import { AccountProvider, useAccount } from './components/AccountState';
 import { Recovery } from './pages/Auth';
 import Auth from './pages/Auth';
 import { Protected, SessionProvider, useSession } from './components/Session';
+
+const Management = lazy(() => import('./pages/management/Management'));
+function Dashboard({ role }) {
+  return <Protected roles={[role]}>
+    <Suspense fallback={<main className="bk" role="status">Đang tải trang quản lý…</main>}>
+      <Management />
+    </Suspense>
+  </Protected>;
+}
 
 const pageTitles = {
   '/so-sanh': 'So sánh homestay · HaGiang Stay',
@@ -39,6 +49,11 @@ const detailPages = /^\/(homestays|diem-den|trai-nghiem|tour)\/./;
 
 export default function App(){
   return <SessionProvider><AccountProvider><Application/></AccountProvider></SessionProvider>;
+}
+function Legacy({page}){
+  const {base}=useAccount();
+  const {search,state,hash}=useLocation();
+  return <Navigate replace state={state} to={base+'/'+page+search+hash}/>;
 }
 function Application() {
   const [modal,setModal]=useState('');
@@ -68,6 +83,9 @@ function Application() {
         <Route path="/dang-ky" element={<Auth key="signup" signup />} />
         <Route path="/quen-mat-khau" element={<Recovery key="forgot" />} />
         <Route path="/dat-lai-mat-khau" element={<Recovery key="reset" reset />} />
+        <Route path="/so-sanh" element={<ComparePage />} />
+        {user === null && <Route path="/tai-khoan/da-xem" element={<main className="bk dash"><RecentlyViewed /></main>} />}
+        <Route path="/tai-khoan/*" element={<Dashboard role="guest"/>} />
         <Route path="/dat-cho" element={<Checkout />} />
         <Route path="/dat-cho/:code" element={<Confirmation />} />
         <Route path="/don-cua-toi" element={<Orders />} />
@@ -86,6 +104,7 @@ function Application() {
         <Route path="/tour/:slug" element={<ExperienceDetail key={pathname} tour />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <CompareBar />
       {pathname === '/' && <Footer />}
       {modal && (
         <Dialog title={modal} close={close}>
