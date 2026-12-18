@@ -1,3 +1,8 @@
+export const statuses = {
+  pending: 'Chờ xử lý', accepted: 'Đã chấp nhận', rejected: 'Bị từ chối', cancelled: 'Đã huỷ',
+};
+export const canCancel = status => status === 'pending' || status === 'accepted';
+
 const day = 86400000;
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
 export const todayVN = () => calendar.format(new Date());
