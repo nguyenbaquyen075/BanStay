@@ -2,7 +2,7 @@ import ScenicBanner from '../components/ScenicBanner';
 import useReveal from '../hooks/useReveal';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { experienceApi, tourApi } from '../api/client';
+import { experienceApi, loadHomes, tourApi } from '../api/client';
 import useResource from '../api/useResource';
 import ExperienceCard, { experienceCategories } from '../components/ExperienceCard';
 import Icon from '../components/Icon';
@@ -15,7 +15,7 @@ function readFavorites() {
   } catch { return []; }
 }
 
-function Collection({ tour = false, featured, search, q, category, page, saved, toggle, changePage }) {
+function Collection({ homes, tour = false, featured, search, q, category, page, saved, toggle, changePage }) {
   const api = tour ? tourApi : experienceApi;
   const load = useCallback(signal => api.list(featured ? { featured: true, limit: 4 } :
     { q, category: tour ? undefined : category, page: /^\d+$/.test(page) && Number.isSafeInteger(+page) && +page > 0 ? page : 1, limit: 8 }, signal), [api, featured, q, tour, category, page]);
@@ -39,7 +39,7 @@ function Collection({ tour = false, featured, search, q, category, page, saved, 
     {error && <p role="alert">Chưa tải được {label}. <button onClick={retry}>Thử lại</button></p>}
     {meta?.total === 0 && <p className="place-empty"><Icon name="mountain" size={32} />Không tìm thấy {label} phù hợp. <Link to={'?view=' + (tour ? 'tours' : 'experiences')}>Xóa bộ lọc</Link></p>}
     <div className="place-grid">{data?.data.map(item =>
-      <ExperienceCard key={item.slug} {...{ item, tour, search, saved, toggle }} />)}</div>
+      <ExperienceCard key={item.slug} {...{ item, tour, search, saved, toggle, homes }} />)}</div>
     {!featured && meta?.totalPages > 1 && <nav className="place-pages" aria-label="Phân trang">
       {Array.from({ length: meta.totalPages }, (_, index) => index + 1).map(number =>
         <button key={number} aria-label={'Trang ' + number} aria-current={number === meta.page ? 'page' : undefined}
@@ -63,6 +63,7 @@ export default function ExperienceList() {
   const rawPage = params.get('page');
   const page = rawPage ?? '1';
   const tours = params.get('view') === 'tours';
+  const stays = useResource(tours ? null : loadHomes);
   const featured = !params.has('view') && !category && !q && !rawPage;
   const changePage = useCallback((number, replace = false) => {
     const next = new URLSearchParams(search);
@@ -75,7 +76,7 @@ export default function ExperienceList() {
     if (selectedCategory && !showTours) next.category = selectedCategory;
     setParams(next, { replace });
   }
-  const shared = { search, q, category, page, saved, toggle, changePage, featured };
+  const shared = { homes: stays.data, search, q, category, page, saved, toggle, changePage, featured };
   return <main className="places experiences">
     <ScenicBanner slug="song-nho-que-va-hem-tu-san">
       <nav className="place-crumb" aria-label="Đường dẫn">

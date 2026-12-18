@@ -6,6 +6,8 @@ import { GuideFlight, GuideMotif } from './ScenicBanner';
 import PhotoCredit from './PhotoCredit';
 import Icon from './Icon';
 import useReveal from '../hooks/useReveal';
+import { NearbyLink, NearbyStrip, SeasonStay } from './NearbyHomes';
+import { proximitySummary } from '../lib/proximity';
 import { formatNumber } from '../api/client';
 
 export function useStoredList(key) {
@@ -72,48 +74,55 @@ export function AreaGrid({ areas, homes }) {
   const tiles = useMemo(() => [...areas].sort((a, b) => b.count - a.count).map(area => {
     const inArea = homes.filter(home => home.areaId === area.id);
     const cover = inArea.find(home => home.image);
-    const prices = inArea.map(home => home.price).filter(Boolean);
+    const prices = inArea.map(home => home.price).filter(Number.isFinite);
     return { ...area, cover, faces: inArea.filter(home => home.image).slice(0, 3), from: prices.length ? Math.min(...prices) : null };
   }), [areas, homes]);
   return <div className="hl-areas">{tiles.map(area =>
     <article className="hl-area hl-reveal" key={area.id}>
       <Link to={'/homestay?area=' + area.id} aria-label={`Homestay ở ${area.name}: ${area.count} chỗ nghỉ`}>
         {area.cover ? <img src={area.cover.image} alt="" loading="lazy" /> : <span className="hl-area-blank"><Icon name="mountain" size={32} /></span>}
-        <div className="hl-area-copy">
-          <h3>{area.name}</h3>
-          <p className="hl-area-count"><span className="hl-area-faces" aria-hidden="true">{area.faces.map(home =>
-            <img key={home.slug} src={home.image} alt="" loading="lazy" />)}</span>{area.count} homestay</p>
-          {area.from && <p className="hl-area-price">Từ <b>{formatNumber(area.from)}đ</b> / đêm</p>}
-        </div>
         <span className="hl-area-go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
       </Link>
+      <div className="hl-area-copy">
+        <h3>{area.name}</h3>
+        <p className="hl-area-count"><span className="hl-area-faces">{area.faces.map(home =>
+          <Link key={home.slug} to={'/homestays/' + home.slug} title={home.name}>
+            <img src={home.image} alt={home.name} loading="lazy" />
+          </Link>)}</span>{area.count} homestay</p>
+        {area.from != null && <p className="hl-area-price">Từ <b>{formatNumber(area.from)} đ</b> / đêm</p>}
+      </div>
       {area.cover && <PhotoCredit photo={{ credit: area.cover.sourceName || 'MIA.vn', creditUrl: area.cover.source }} />}
     </article>
   )}</div>;
 }
 
 /* ——— Điểm đến nổi bật ——— */
-function PlaceTile({ place, lead, saved, toggle, children }) {
+function PlaceTile({ homes, place, lead, saved, toggle, children }) {
+  const summary = proximitySummary(place, homes);
   const type = placeTypes[place.types?.[0]] || categories[place.category];
   return <article className={'hl-place' + (lead ? ' is-lead' : '')}>
-    <PlaceImage place={place} size={lead ? 44 : 30} />
-    <div className="hl-place-copy">
-      <span className="hl-place-type">
-        <Icon name={type?.[1] || 'mountain'} size={14} />{type?.[0]}
-      </span>
-      <h3>{place.name}</h3>
-      <p className="hl-place-area"><Icon name="pin" size={14} />{place.area}</p>
-      {lead && <p className="hl-place-summary">{place.summary}</p>}
-      {lead && place.bestTime && <p className="hl-place-time"><Icon name="calendar" size={14} />{place.bestTime}</p>}
+    <div className="hl-place-main">
+      <PlaceImage place={place} size={lead ? 44 : 30} />
+      <div className="hl-place-copy">
+        <span className="hl-place-type">
+          <Icon name={type?.[1] || 'mountain'} size={14} />{type?.[0]}
+        </span>
+        <h3>{place.name}</h3>
+        <p className="hl-place-area"><Icon name="pin" size={14} />{place.area}</p>
+        {lead && <p className="hl-place-summary">{place.summary}</p>}
+        {lead && place.bestTime && <p className="hl-place-time"><Icon name="calendar" size={14} />{place.bestTime}</p>}
+        <NearbyLink place={place} summary={summary} />
+      </div>
+      <Link to={'/diem-den/' + place.slug} className="hl-cover" aria-label={'Xem ' + place.name} />
+      <Favorite name={place.name} pressed={saved.includes(place.slug)} onClick={() => toggle(place.slug)} />
+      {hasImage(place) === 0 && <PhotoCredit photo={place} />}
+      {children}
     </div>
-    <Link to={'/diem-den/' + place.slug} className="hl-cover" aria-label={'Xem ' + place.name} />
-    <Favorite name={place.name} pressed={saved.includes(place.slug)} onClick={() => toggle(place.slug)} />
-    {hasImage(place) === 0 && <PhotoCredit photo={place} />}
-    {children}
+    <NearbyStrip place={place} summary={summary} limit={lead ? 3 : 2} />
   </article>;
 }
 
-export function DestinationMosaic({ items }) {
+export function DestinationMosaic({ items, homes }) {
   const [category, setCategory] = useState('');
   const [turn, setTurn] = useState(0);
   const [saved, toggle] = useStoredList('hagiang-dest-favorites');
@@ -134,7 +143,7 @@ export function DestinationMosaic({ items }) {
   return <>
     <Chips label="Lọc điểm đến" options={options} value={category} onChange={choose} />
     {lead && <div className={'hl-mosaic count-' + (smalls.length + 1)} key={category}>
-      <PlaceTile key={lead.slug} place={lead} lead saved={saved} toggle={toggle}>
+      <PlaceTile homes={homes} key={lead.slug} place={lead} lead saved={saved} toggle={toggle}>
         {leads.length > 1 && <div className="hl-story" role="group" aria-label="Chọn điểm đến nổi bật">
           {leads.map((place, index) => <button key={place.slug} type="button" aria-label={'Xem ' + place.name}
             aria-current={index === turn % leads.length} onClick={() => setTurn(index)}>
@@ -142,7 +151,7 @@ export function DestinationMosaic({ items }) {
           </button>)}
         </div>}
       </PlaceTile>
-      {smalls.map(place => <PlaceTile key={place.slug} place={place} saved={saved} toggle={toggle} />)}
+      {smalls.map(place => <PlaceTile homes={homes} key={place.slug} place={place} saved={saved} toggle={toggle} />)}
     </div>}
   </>;
 }
@@ -241,17 +250,20 @@ function SeasonPhoto({ season, photo }) {
   </div>;
 }
 
-function SeasonPlaces({ places }) {
+function SeasonPlaces({ places, homes }) {
   return <div className="hl-season-stops">
     <h4><Icon name="map" size={19} />Nên đi đâu</h4>
     <div>{places.map(place => {
       const photo = place.cardPhoto || place;
+      const summary = proximitySummary(place, homes);
       return <div key={place.slug} className="hl-season-stop">
         <Link to={'/diem-den/' + place.slug}>
           <span className="hl-season-print"><PlaceImage place={photo} size={24} /></span>
           <span>{place.name}<small><Icon name="pin" size={13} />{place.area}</small></span>
           <Icon name="arrow" size={16} />
         </Link>
+        <NearbyLink place={place} summary={summary} />
+        <NearbyStrip place={place} summary={summary} />
         <PhotoCredit photo={photo} />
       </div>;
     })}</div>
@@ -270,7 +282,7 @@ export function SeasonCalendar({ places, homes = [], activities = [] }) {
   const bestTime = season.bestTime || (season.id === 'tgm' && activity?.bestTime) || place?.bestTime;
   const tip = activity?.notes || place?.tips;
   const stops = season.stops.map(slug => places.find(item => item.slug === slug)).filter(Boolean);
-  const stays = place ? homes.filter(home => home.areaId === place.areaId).slice(0, 2) : [];
+  const { nearest: stays } = proximitySummary(place, homes);
   const ref = useReveal('.hl-calendar, .hl-season-page, .hl-flight');
 
   return <div className="hl-seasons" ref={ref}>
@@ -310,17 +322,15 @@ export function SeasonCalendar({ places, homes = [], activities = [] }) {
           {tip && stays.length > 0 && <p className="hl-season-note"><Icon name="info" size={17} /><span><b>Lưu ý</b> · {tip}</span></p>}
           <Link to={season.link} className="hl-season-link">{season.linkText}<Icon name="arrow" size={16} /></Link>
         </div>
-        {stops.length > 0 && <div className="hl-season-guide">
-          <SeasonPlaces places={stops} />
+        {(stops.length > 0 || stays.length > 0) && <div className="hl-season-guide">
           {stays.length > 0 ? <div className="hl-season-stays">
-            <h4><Icon name="bed" size={20} />Gợi ý ở {place.area}</h4>
-            {stays.map(home => <Link key={home.slug} to={'/homestays/' + home.slug}>
-              {home.name}<Icon name="arrow" size={16} />
-            </Link>)}
+            <h4><Icon name="bed" size={20} />Homestay gần {place.name}</h4>
+            <div>{stays.map(({ home, km }) => <SeasonStay key={home.slug} {...{ home, km, place }} />)}</div>
           </div> : tip && <div className="hl-season-tip">
             <h4><Icon name="info" size={18} />Lưu ý khi ghé thăm</h4>
             <p>{tip}</p>
           </div>}
+          {stops.length > 0 && <SeasonPlaces places={stops} homes={homes} />}
         </div>}
       </article>
     </div>
@@ -346,8 +356,9 @@ function experienceLabel(id) {
   return ({ 'am-thuc': 'Ẩm thực', trekking: 'Trekking' })[id] || experienceCategories[id]?.[0];
 }
 
-function ExperiencePostcard({ item, saved, toggle }) {
+function ExperiencePostcard({ homes, item, saved, toggle }) {
   const path = '/trai-nghiem/' + item.slug;
+  const summary = proximitySummary(item, homes);
   return <article className="hl-postcard">
     <div className="hl-postcard-photo">
       {item.image ? <DestinationMedia place={item} icon={experienceCategories[item.category]?.[1]} /> :
@@ -358,15 +369,17 @@ function ExperiencePostcard({ item, saved, toggle }) {
     <div className="hl-postcard-body">
       <h3><Link to={path} className="card-link">{item.name}</Link></h3>
       {item.bestTime && <p><Icon name="calendar" size={16} />{item.bestTime}</p>}
+      <NearbyLink place={item} summary={summary} />
       <footer>
         <span><Icon name="pin" size={16} />{item.area}</span>
         <span className="hl-postcard-cta" aria-hidden="true">Xem chi tiết <Icon name="arrow" size={15} /></span>
       </footer>
+      <NearbyStrip place={item} summary={summary} />
     </div>
   </article>;
 }
 
-export function ExperienceRail({ items, saved, toggle }) {
+export function ExperienceRail({ homes, items, saved, toggle }) {
   const rail = useRef(null);
   const drag = useRef(null);
   const [category, setCategory] = useState('');
@@ -437,7 +450,7 @@ export function ExperienceRail({ items, saved, toggle }) {
       <div className="hl-rail" ref={rail} role="region" aria-label="Danh sách trải nghiệm" tabIndex={0} key={category}
         data-count={shown.length} onDragStart={event => event.preventDefault()} onPointerDown={startDrag}
         onPointerMove={onDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}>
-        {shown.map(item => <div key={item.slug}><ExperiencePostcard item={item} saved={saved} toggle={toggle} /></div>)}
+        {shown.map(item => <div key={item.slug}><ExperiencePostcard homes={homes} item={item} saved={saved} toggle={toggle} /></div>)}
       </div>
     </div>
   </>;

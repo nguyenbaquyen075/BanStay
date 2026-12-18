@@ -6,6 +6,17 @@ export const homestayApi = {
   areas: signal => catalog('/areas', undefined, signal).then(r => r.data),
 };
 
+// Toàn bộ các trang cho bản đồ và gợi ý, cùng số khách mặc định với trang tìm kiếm.
+export async function loadHomes(signal, filters = {}) {
+  const params = { guests: 2, ...filters, limit: 50 };
+  const { data, pagination } = await homestayApi.list(params, signal);
+  for (let page = 2; page <= Math.ceil(pagination.total / pagination.limit); page++) {
+    const next = await homestayApi.list({ ...params, limit: pagination.limit, page }, signal);
+    data.push(...next.data);
+  }
+  return data;
+}
+
 export const formatNumber = (number) =>
   new Intl.NumberFormat('vi-VN').format(number);
 export const formatPrice = (number) => `${formatNumber(number)} VNĐ`;

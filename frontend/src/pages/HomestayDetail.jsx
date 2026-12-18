@@ -132,6 +132,6 @@ function StayDetail({ h, params, saved, toggle }) {
         </section>
       </div>
     </div>
-    {located && <NearbyHomes place={h} />}
+    {located && <NearbyHomes place={h} otherHomes />}
   </main>;
 }

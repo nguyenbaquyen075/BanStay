@@ -3,10 +3,9 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { experienceApi, tourApi } from '../api/client';
 import useResource from '../api/useResource';
 import useReveal from '../hooks/useReveal';
-import { GuideCover } from '../components/DetailGuide';
+import { GuideCover, GuideStory } from '../components/DetailGuide';
 import usePageTitle from '../hooks/usePageTitle';
 import { experienceCategories } from '../components/ExperienceCard';
-import NearbyHomes from '../components/NearbyHomes';
 import Icon from '../components/Icon';
 
 function TourStory({ item }) {
@@ -46,21 +45,15 @@ export default function ExperienceDetail({ tour = false }) {
     {error && <p role="alert">{error.response?.status === 404 ? 'Không tìm thấy ' + label + '.' :
       <>Chưa tải được {label}. <button onClick={retry}>Thử lại</button></>}</p>}
     {item && <>
-      <GuideCover place={item} icon={experienceCategories[item.category]?.[1]}
+      <GuideCover place={item} intro={!tour && item.summary} icon={experienceCategories[item.category]?.[1]}
         category={tour ? item.duration : experienceCategories[item.category][0]}>
         {tour ? <strong><Icon name="calendar" size={17} /> Lịch trình gợi ý – liên hệ để được báo giá</strong>
           : <span><Icon name="pin" size={17} />{item.area}, Hà Giang</span>}
       </GuideCover>
-      {tour ? <TourStory item={item} /> : <>
-        <div className="place-story exp-story">
-          <section><h2>Giới thiệu</h2>{item.description.map(text => <p key={text}>{text}</p>)}
-            {item.destinationSlug && <Link to={'/diem-den/' + item.destinationSlug}>Xem điểm đến liên quan →</Link>}
-          </section>
-          <aside><h2><Icon name="calendar" /> Thời điểm phù hợp</h2><p>{item.bestTime}</p>
-            <h2><Icon name="map" /> Lưu ý</h2><p>{item.notes}</p></aside>
-        </div>
-        <NearbyHomes place={item} />
-      </>}
+      {tour ? <TourStory item={item} /> : <GuideStory place={item}>
+        <h2><Icon name="calendar" /> Thời điểm phù hợp</h2><p>{item.bestTime}</p>
+        <h2><Icon name="map" /> Lưu ý</h2><p>{item.notes}</p>
+      </GuideStory>}
     </>}
   </main>;
 }

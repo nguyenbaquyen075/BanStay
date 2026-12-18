@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAccount } from './AccountState';
 import Icon from './Icon';
+import { formatKm } from '../lib/proximity';
 import { formatNumber } from '../api/client';
 
 const amenityIcons = {
@@ -45,8 +46,11 @@ export function CompareButton({ home }) {
   </button>;
 }
 
-export function InstantBadge({ home }) {
-  return home.instantBook && !home.paused ? <span className="instant-badge">Xác nhận tức thì</span> : null;
+export function InstantBadge({ home, compact = false }) {
+  if (!home.instantBook || home.paused) return null;
+  return compact
+    ? <span className="instant-bolt" role="img" aria-label="Xác nhận tức thì" title="Xác nhận tức thì">⚡</span>
+    : <span className="instant-badge">Xác nhận tức thì</span>;
 }
 
 export default function StayCard({ home: h, selection, saved, toggle, selected, onHighlight, place, km }) {
@@ -69,7 +73,7 @@ export default function StayCard({ home: h, selection, saved, toggle, selected, 
         <h3><Link to={link}>{h.name}</Link></h3>
         <p className="home-card__place"><Icon name="pin" size={18} />{h.area}{h.rating!=null&&<span className="stay-score"><Icon name="star" size={15}/>{h.rating} ({h.reviewCount})</span>}</p>
         {place && <p className="home-card__distance">
-          Cách {place.name} {km.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km
+          Cách {place.name} {formatKm(km)}
           {h.coordsApprox && <small> (khoảng cách ước tính)</small>}
         </p>}
         <Amenities items={h.amenities} compact />

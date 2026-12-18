@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import Dialog from './Dialog';
 import { placeTypes } from './DestinationMedia';
+import { NearbyLink } from './NearbyHomes';
 import { priceLabel, priceUnit } from './StayCard';
 import TileLayer from './TileLayer';
 import VietMapView, { hasVietMap } from './VietMapView';
@@ -20,7 +21,7 @@ function TouristPin() {
   </i>;
 }
 
-function MapCard({ point, destination, search, close }) {
+function MapCard({ homes, point, destination, search, close }) {
   const image = destination ? point.cardPhoto?.image || point.image : point.image;
   return <div className="tile-map__pop" aria-live="polite">
     {image && <img src={image} alt="" />}
@@ -30,6 +31,7 @@ function MapCard({ point, destination, search, close }) {
       <small>{destination
         ? point.types.map(id => placeTypes[id]?.[0]).filter(Boolean).join(' · ')
         : (point.priceTo ? 'Từ ' : '') + priceLabel(point) + ' / ' + priceUnit(point)}</small>
+      {destination && <NearbyLink place={point} homes={homes} />}
       {point.coordsApprox && <small>Vị trí gần đúng</small>}
       <Link to={(destination ? '/diem-den/' : '/homestays/') + point.slug}
         state={destination ? { search } : undefined}>Xem chi tiết <Icon name="arrow" size={14} /></Link>
@@ -38,7 +40,7 @@ function MapCard({ point, destination, search, close }) {
   </div>;
 }
 
-function MapView({ points, destination, search, selected, onSelect, hovered, mode, setMode, expanded, simple,
+function MapView({ homes, points, destination, search, selected, onSelect, hovered, mode, setMode, expanded, simple,
   sights = [], place, onPlace, showPlaces, onTogglePlaces, matches, viewResults }) {
   const camera = useRef(null);
   const [fallback, setFallback] = useState(false);
@@ -125,7 +127,7 @@ function MapView({ points, destination, search, selected, onSelect, hovered, mod
           <Icon name="expand" size={16} />
         </button>
       </div>
-      {active && <MapCard point={active} destination={destination} search={search} close={() => onSelect(null)} />}
+      {active && <MapCard homes={homes} point={active} destination={destination} search={search} close={() => onSelect(null)} />}
     </div>
     {place && expanded && <div className="nearby-notice">
       <strong>{matches || 'Chưa có'} homestay trong {RADIUS_KM} km quanh {place.name}</strong>
@@ -140,11 +142,11 @@ export function TileMap({ homes }) {
   return <MapView simple points={homes} mode="tm" selected={active?.slug} onSelect={setActive} />;
 }
 
-export function DestinationMap({ destinations, search }) {
+export function DestinationMap({ destinations, search, homes }) {
   const [active, setActive] = useState(null);
   const [mode, setMode] = useState('hm');
   const points = useMemo(() => destinations.filter(located), [destinations]);
-  return <MapView destination expanded points={points} search={search}
+  return <MapView homes={homes} destination expanded points={points} search={search}
     mode={mode} setMode={setMode} selected={active?.slug} onSelect={setActive} />;
 }
 

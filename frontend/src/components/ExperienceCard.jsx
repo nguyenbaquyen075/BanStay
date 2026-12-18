@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import DestinationMedia from './DestinationMedia';
+import { proximitySummary } from '../lib/proximity';
+import { NearbyLink, NearbyStrip } from './NearbyHomes';
 import Icon from './Icon';
 
 export const experienceCategories = {
@@ -11,8 +13,9 @@ export const experienceCategories = {
   'check-in': ['Check-in', 'camera'],
 };
 
-export default function ExperienceCard({ item, tour, search, saved, toggle }) {
+export default function ExperienceCard({ item, tour, search, saved, toggle, homes }) {
   const path = (tour ? '/tour/' : '/trai-nghiem/') + item.slug;
+  const summary = !tour && proximitySummary(item, homes);
   const favorite = saved.includes(path);
   const category = experienceCategories[item.category];
   return <article className="place-card exp-card">
@@ -27,6 +30,10 @@ export default function ExperienceCard({ item, tour, search, saved, toggle }) {
           <div className="exp-quote"><strong>Liên hệ báo giá</strong><span className="green">Liên hệ</span></div>
         </> : <div className="place-meta"><span><Icon name="pin" size={16} />{item.area}, Hà Giang</span>
           <small>{category[0]}</small></div>}
+        {!tour && <>
+          <NearbyLink place={item} summary={summary} />
+          <NearbyStrip place={item} summary={summary} />
+        </>}
       </div>
     </div>
     <button className="place-heart" aria-pressed={favorite}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { homesAround, located, RADIUS_KM } from '../lib/proximity';
-import { formatNumber, homestayApi, loadDestinations } from '../api/client';
+import { experienceApi, formatNumber, homestayApi, loadDestinations, loadHomes } from '../api/client';
 import { displayDate, searchError } from '../lib/booking';
 import useResource from '../api/useResource';
 import Hero from '../components/Hero';
@@ -16,22 +16,11 @@ import useReveal from '../hooks/useReveal';
 const pageSize = 6;
 const emptyHomes = [];
 
-// Bản đồ bao gồm cả các trang kết quả còn lại của cùng bộ lọc.
-async function loadHomes(filters, signal) {
+async function filteredHomes(filters, signal) {
   const values = Object.fromEntries(new URLSearchParams(filters));
   if (searchError(values)) return [];
-  const { area, amenities, instantBook, minPrice, maxPrice, guests = 2, checkIn, checkOut, sort } = values;
-  const params = { area, amenities, instantBook, minPrice, maxPrice, guests, checkIn, checkOut, sort, limit: 50 };
-  const { data, pagination } = await homestayApi.list(params, signal);
-  for (let page = 2; page <= Math.ceil(pagination.total / pagination.limit); page++) {
-    const next = await homestayApi.list({ ...params, page }, signal);
-    data.push(...next.data);
-  }
-  return data;
-}
-async function lowestPrice(signal) {
-  const data = await loadHomes('sort=price_asc', signal);
-  return { data, pagination: { total: data.length } };
+  const { area, amenities, instantBook, minPrice, maxPrice, guests, checkIn, checkOut, sort } = values;
+  return loadHomes(signal, { area, amenities, instantBook, minPrice, maxPrice, guests, checkIn, checkOut, sort });
 }
 
 const sidebarKey = 'banstay.filters.open';
@@ -64,10 +53,12 @@ function useFilterPanel() {
 
 export default function HomestayList(props) {
   const places = useResource(loadDestinations);
-  return <StayCatalog {...props} places={places} />;
+  const stays = useResource(loadHomes);
+  const areas = useResource(homestayApi.areas);
+  return <StayCatalog {...props} places={places} stays={stays} areas={areas} />;
 }
 
-export function StayCatalog({ saved, toggle, places, isHome = false }) {
+export function StayCatalog({ saved, toggle, places, stays, areas, isHome = false }) {
   const { user } = useSession();
   const [query] = useSearchParams();
   // Bỏ điều kiện đánh giá từ các liên kết cũ vì homestay chưa có dữ liệu này.
@@ -92,6 +83,7 @@ export function StayCatalog({ saved, toggle, places, isHome = false }) {
   if (!filters.get('guests')) filters.set('guests', '2');
   const moreQuery = filters.toString();
   filters.delete('near');
+  filters.delete('gan');
   const filterQuery = filters.toString();
   const invalid = searchError(Object.fromEntries(filters));
   const [picked, setPicked] = useState(null);
@@ -101,15 +93,24 @@ export function StayCatalog({ saved, toggle, places, isHome = false }) {
   const panel = useFilterPanel();
   const filterTrigger = useRef(null);
   const [showPlaces, setShowPlaces] = useState(true);
-  const destinations = useMemo(() => (places.data?.data || []).filter(located), [places.data]);
-  const place = destinations.find(p => p.slug === params.get('near'));
-  const areas = useResource(homestayApi.areas);
-  const cheapest = useResource(lowestPrice);
-  const load = useCallback(signal => loadHomes(filterQuery, signal), [filterQuery]);
-  const result = useResource(load);
-  const candidates = result.data || emptyHomes;
+  const sights = useMemo(() => (places.data?.data || []).filter(located), [places.data]);
+  const slug = params.get('gan') || params.get('near');
+  const destination = sights.find(p => p.slug === slug);
+  const loadExperience = useCallback(signal => experienceApi.detail(slug, signal), [slug]);
+  const experience = useResource(slug && !places.loading && !destination && /^[a-z0-9-]+$/.test(slug)
+    ? loadExperience : null);
+  const place = destination || (located(experience.data) ? experience.data : null);
+  // Ghim của trải nghiệm đang chọn dùng chung vòng tròn và thao tác bỏ chọn với điểm đến.
+  const destinations = useMemo(() => place && !destination ? [...sights, place] : sights, [sights, place, destination]);
+  const load = useCallback(signal => filteredHomes(filterQuery, signal), [filterQuery]);
+  const defaultList = filterQuery === 'guests=2';
+  const filtered = useResource(defaultList ? null : load);
+  const result = defaultList ? stays : filtered;
+  const resolvingPlace = slug && (places.loading || experience.loading);
+  const placeError = experience.error && experience.error.response?.status !== 404 ? experience.error : null;
+  const candidates = resolvingPlace || placeError ? emptyHomes : result.data || emptyHomes;
   const nearby = useMemo(() => place && homesAround(place, candidates), [place, candidates]);
-  const total = result.data && (nearby ? nearby.matches.length : candidates.length);
+  const total = resolvingPlace || placeError || !result.data ? undefined : nearby ? nearby.matches.length : candidates.length;
   // Giữ riêng gợi ý ngoài bán kính để không tính vào tiêu đề và phân trang.
   const ranked = nearby && (nearby.matches.length ? nearby.matches : nearby.suggestions);
   const homes = useMemo(() => ranked ? ranked.map(item => item.home) : candidates, [ranked, candidates]);
@@ -141,7 +142,7 @@ export function StayCatalog({ saved, toggle, places, isHome = false }) {
   }
   function selectPlace(point) {
     selectHome(null);
-    change({ near: point?.slug, page: null });
+    change({ gan: point?.slug, near: null, page: null });
     if (!mapOpen) document.getElementById('ket-qua')?.scrollIntoView();
   }
   function reset() {
@@ -191,7 +192,7 @@ export function StayCatalog({ saved, toggle, places, isHome = false }) {
   if (place) chips.push({ key: 'near', label: `Trong ${RADIUS_KM} km quanh ${place.name}`, remove: () => selectPlace(null) });
   return (
     <div className={isHome ? 'stay-catalog stay-home' : 'stay-catalog'}>
-      <Hero isHome={isHome} cheapest={cheapest.data} initial={Object.fromEntries(params)}
+      <Hero isHome={isHome} homes={stays.data} initial={Object.fromEntries(params)}
         areas={areas.data || []} onSearch={submit} />
       <main className={'workspace' + (!panel.compact && !panel.open ? ' filters-hidden' : '')} id="ket-qua">
         {!panel.compact && <aside id="stay-filters" className="sidebar" hidden={!panel.open}>{filterBox}</aside>}
@@ -250,7 +251,8 @@ export function StayCatalog({ saved, toggle, places, isHome = false }) {
             ))}
             <button type="button" className="filter-clear" onClick={reset}>Bỏ tất cả bộ lọc</button>
           </div>}
-          {result.loading && <p role="status">Đang tìm homestay…</p>}
+          {(result.loading || resolvingPlace) && <p role="status">Đang tìm homestay…</p>}
+          {placeError && <p role="alert">Chưa tải được vị trí trải nghiệm. <button onClick={experience.retry}>Thử lại</button></p>}
           {(result.error || areas.error) && (
             <p role="alert">
               {(result.error || areas.error).message}{' '}
@@ -319,7 +321,7 @@ export function StayCatalog({ saved, toggle, places, isHome = false }) {
             </Link>
           )}
         </section>
-        <StayMap open={mapOpen} setOpen={setMapOpen} homes={homes} loading={result.loading}
+        <StayMap open={mapOpen} setOpen={setMapOpen} homes={homes} loading={result.loading || resolvingPlace}
           selected={selectedSlug} onSelect={selectHome} hovered={hovered}
           destinations={destinations} place={place} onPlace={selectPlace} matches={total}
           showPlaces={showPlaces} onTogglePlaces={() => {

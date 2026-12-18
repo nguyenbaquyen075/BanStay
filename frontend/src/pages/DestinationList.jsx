@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { loadDestinations } from '../api/client';
+import { proximitySummary } from '../lib/proximity';
+import { NearbyLink, NearbyStrip } from '../components/NearbyHomes';
+import { loadDestinations, loadHomes } from '../api/client';
 import useResource from '../api/useResource';
 import { GuideBanner } from '../components/ScenicBanner';
 import DestinationMedia, { categories, placeTypes } from '../components/DestinationMedia';
@@ -15,27 +17,32 @@ import useReveal from '../hooks/useReveal';
 const firstCount = 11;
 const sortLabels = { featured: 'Nổi bật', nearest: 'Gần TP Hà Giang', name: 'Tên A–Z' };
 
-function GuideCard({ place, variant, query, saved, toggle }) {
+function GuideCard({ homes, place, variant, query, saved, toggle }) {
+  const summary = proximitySummary(place, homes);
   const photo = place.cardPhoto || place;
   const favorite = saved.includes(place.slug);
   const name = place.cardName || place.name;
   return <article className={'dd-card dd-' + variant} data-place={place.slug}>
-    <Link to={'/diem-den/' + place.slug} state={{ search: query }}>
-      <DestinationMedia place={photo} showCredit={false} />
-      {variant === 'lead' && <span className="dd-badge"><Icon name="sprig" />Đáng trải nghiệm</span>}
+    <div className="dd-card-main">
+      <Link aria-label={name} to={'/diem-den/' + place.slug} state={{ search: query }}>
+        <DestinationMedia place={photo} showCredit={false} />
+        {variant === 'lead' && <span className="dd-badge"><Icon name="sprig" />Đáng trải nghiệm</span>}
+        {variant === 'lead' && <span className="dd-arrow"><Icon name="arrow" /></span>}
+      </Link>
       <div className="dd-copy">
         <h3>{name}</h3>
         {variant !== 'small' && <div className="dd-meta">
           <span><Icon name="pin" />{place.locality || place.area}</span>
           {place.rating != null && <strong><Icon name="star" />{place.rating.toFixed(1)}</strong>}
         </div>}
+        <NearbyLink place={place} summary={summary} />
       </div>
-      {variant === 'lead' && <span className="dd-arrow"><Icon name="arrow" /></span>}
-    </Link>
-    <button className="dd-heart" aria-pressed={favorite}
-      aria-label={(favorite ? 'Bỏ yêu thích ' : 'Yêu thích ') + name}
-      onClick={() => toggle(place.slug)}><Icon name="heart" /></button>
-    <PhotoCredit photo={photo} />
+      <button className="dd-heart" aria-pressed={favorite}
+        aria-label={(favorite ? 'Bỏ yêu thích ' : 'Yêu thích ') + name}
+        onClick={() => toggle(place.slug)}><Icon name="heart" /></button>
+      <PhotoCredit photo={photo} />
+    </div>
+    <NearbyStrip place={place} summary={summary} />
   </article>;
 }
 
@@ -103,6 +110,7 @@ export default function DestinationList() {
   const filterQuery = filters.toString();
   // Ảnh trên banner không thay đổi theo bộ lọc.
   const catalog = useResource(loadDestinations);
+  const stays = useResource(loadHomes);
   const loadResults = useCallback(signal => filterQuery
     ? loadDestinations(signal, Object.fromEntries(new URLSearchParams(filterQuery)))
     : Promise.resolve(null), [filterQuery]);
@@ -126,7 +134,7 @@ export default function DestinationList() {
     setParams({});
   }
   function card(place, variant) {
-    return <GuideCard key={place.slug} {...{ place, variant, query, saved, toggle }} />;
+    return <GuideCard homes={stays.data} key={place.slug} {...{ place, variant, query, saved, toggle }} />;
   }
 
   return <main className="dd-guide">
@@ -174,7 +182,7 @@ export default function DestinationList() {
       </footer>}
     </div>
     {mapOpen && <Dialog className="dd-map-dialog" title="Bản đồ điểm đến Hà Giang" close={() => setMapOpen(false)}>
-      <DestinationMap destinations={places} search={query} />
+      <DestinationMap homes={stays.data} destinations={places} search={query} />
     </Dialog>}
   </main>;
 }
