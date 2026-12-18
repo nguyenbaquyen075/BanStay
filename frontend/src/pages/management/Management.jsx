@@ -5,12 +5,14 @@ import { AccountMenu, Avatar, Bell, roles, useAccount } from '../../components/A
 import useResource from '../../api/useResource';
 import { management as api, isStatic } from '../../lib/store';
 import { Workspace,I,Panel,useWorkspace } from './shared';
+import { Homes, HomeDetail, NewHome } from './Homes';
 import { Bookings } from './Bookings';
 import { Calendar, Activity, Overview } from './Overview';
 import { Profile, Security, Alerts, Favorites, Reports } from './Account';
 import Reviews from './Reviews';
 import Messages from '../Messages';
 import QuickSearch from './QuickSearch';
+import Customers from './Customers';
 import { RecentlyViewed } from '../StayLists';
 
 const overview=['tong-quan','grid','Tổng quan'],requests=['yeu-cau','document','Yêu cầu đặt chỗ'],messages=['tin-nhan','chat','Tin nhắn'],account=['tai-khoan','user','Tài khoản'],reviews=['danh-gia','star','Đánh giá'];
@@ -103,6 +105,15 @@ export default function Management(){
           <Route path="bao-mat" element={<Security/>}/>
           {guest&&<Route path="da-xem" element={<RecentlyViewed/>}/>}
           {guest&&<Route path="bao-cao" element={<Reports/>}/>}
+          {owner&&<>
+            <Route path="khach-hang" element={<Customers/>}/>
+            <Route path="homestay" element={<Homes/>}/>
+            <Route path="homestay/tao" element={<NewHome/>}/>
+            <Route path="homestay/:id" element={<HomeDetail/>}/>
+            <Route path="lich" element={<Navigate replace to="/quan-ly/lich-phong"/>}/>
+            <Route path="lich-phong" element={<Calendar/>}/>
+            <Route path="bao-cao" element={<Activity/>}/>
+          </>}
           <Route path="*" element={<Panel title="Không tìm thấy trang"><Link to={base}>Về tổng quan</Link></Panel>}/>
         </Routes>
       </main></div>
