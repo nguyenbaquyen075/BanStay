@@ -1,0 +1,366 @@
+/* Cùng gói phông chữ với frontend/src/main.jsx, dùng được khi mở file cục bộ. */
+@import url("../../../frontend/node_modules/@fontsource/be-vietnam-pro/400.css");
+@import url("../../../frontend/node_modules/@fontsource/be-vietnam-pro/500.css");
+@import url("../../../frontend/node_modules/@fontsource/be-vietnam-pro/600.css");
+@import url("../../../frontend/node_modules/@fontsource/be-vietnam-pro/700.css");
+@import url("../../../frontend/node_modules/@fontsource/be-vietnam-pro/800.css");
+@font-face {
+  font-family: Lora;
+  src: url("../../../frontend/public/fonts/lora-bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --green: #007451;
+  --ink: #003d26;
+  --dark: #08291e;
+  --muted: #52665d;
+  --page: #fdf7eb;
+  --sheet: #fffefa;
+  --white: #fff;
+  --edge: #e9e4d9;
+  --line: #dce5dc;
+  --sage: #edf5ee;
+  --gold: #ffbf00;
+  --sun: #ffd10a;
+  --top: linear-gradient(104deg, #006e53, #007a51 65%, #006c50);
+  --shadow: 0 2px 5px #45250909, 0 1px 2px #45250908;
+  --serif: Lora, Georgia, "Times New Roman", serif;
+  --radius: 16px;
+  --pill: 999px;
+  --gap: 20px;
+  color: var(--dark);
+  background: #edece6;
+  font: 400 14px/1.45 "Be Vietnam Pro", Arial, sans-serif;
+  letter-spacing: -.015em;
+  scroll-padding-top: 88px;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box }
+body, h1, h2, h3, p, ol { margin: 0 }
+body { margin-inline: auto; background: var(--page) }
+.desktop { width: 1440px; max-width: 100%; min-width: 1120px }
+.wrap { width: min(90%, 1280px); margin-inline: auto }
+a, button, input { font: inherit; color: inherit; letter-spacing: inherit; text-decoration: none }
+button, input { background: none; border: 0; padding: 0 }
+button { cursor: pointer }
+button, .icon, .brand, .lookup, .stats, .stats span, .top nav, .top .wrap,
+.heading, .source, .notice, .meta, .meta span, .amenities, .instant,
+.foot-row, .foot-row nav, .fine, .fine small { display: flex; align-items: center }
+button { justify-content: center; gap: 8px; font-weight: 600 }
+:is(a, button, input, [tabindex]):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+img, svg { display: block }
+.symbols { width: 0; height: 0; position: absolute }
+.icon {
+  width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+h1, h2 { font: 700 30px/1.25 var(--serif); letter-spacing: -.035em; color: var(--ink) }
+h3 { font-size: 16px; line-height: 1.4; letter-spacing: -.03em }
+.rail {
+  display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x proximity;
+  scrollbar-width: none; overscroll-behavior-inline: contain;
+}
+.rail::-webkit-scrollbar { display: none }
+.rail > * { flex: none; scroll-snap-align: start }
+
+/* Điều hướng chính */
+.top { position: sticky; top: 0; z-index: 5; background: var(--top); color: var(--white) }
+.top .wrap { height: 72px; gap: clamp(24px, 4vw, 64px); justify-content: space-between }
+.brand { gap: 10px; white-space: nowrap; font-size: 21px; font-weight: 800; letter-spacing: -.045em; line-height: 1.2 }
+.brand > svg { width: 54px; height: auto }
+.brand small { display: block; font-size: 11px; margin-top: 3px; letter-spacing: -.01em; font-weight: 500 }
+.lookup { flex: 1; max-width: 556px; height: 42px; padding: 0 18px; gap: 10px; border-radius: var(--pill); background: var(--white); color: var(--green) }
+.lookup input { flex: 1; min-width: 0; height: 100%; color: var(--dark) }
+.lookup input::placeholder { color: var(--muted); opacity: 1 }
+.lookup:focus-within { box-shadow: 0 0 0 3px var(--sun) }
+.lookup input:focus { outline: none }
+.top nav { gap: 28px }
+.top nav button { white-space: nowrap; min-height: 40px }
+.login { color: var(--ink); background: var(--sun); border-radius: var(--pill); padding: 0 18px; font-weight: 700 }
+.login .icon { width: 18px }
+.top nav button:not(.login):hover, footer a:hover { color: var(--sun) }
+.login:hover { background: #ffe566 }
+
+/* Ảnh toàn cảnh và khung tìm chỗ ở */
+.hero { position: relative; isolation: isolate; padding-top: 28px }
+.hero::before {
+  content: ""; position: absolute; inset: 0 0 44px; z-index: -1;
+  background: linear-gradient(90deg, #012d22ae, #053b2b70 36%, transparent 68%),
+    url("../../../frontend/public/images/panorama.webp") center 44% / cover no-repeat;
+}
+h1 { display: flex; align-items: center; gap: 18px; font-size: 48px; line-height: 1.2; color: var(--white); text-shadow: 0 2px 6px #032a2270 }
+h1 img { width: 228px; filter: brightness(0) saturate(100%) invert(83%) sepia(95%) saturate(1112%) hue-rotate(348deg) brightness(108%) contrast(102%) }
+.stats { gap: 16px; margin-top: 6px; font-size: 15px; font-weight: 500; color: var(--white); text-shadow: 0 1px 4px #002e23 }
+.stats span { gap: 7px }
+.stats .icon { width: 18px; height: 18px }
+.stats span + span::before { content: ""; width: 3px; height: 3px; margin-right: 9px; background: currentColor; border-radius: 50% }
+.finder {
+  margin-top: 28px; padding: 14px; background: var(--white);
+  display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr 1.1fr 1.12fr;
+  border-radius: var(--radius); box-shadow: 0 5px 20px #46300c12, 0 1px 4px #462d1012;
+}
+.field { min-width: 0; padding: 0 clamp(12px, 1.5vw, 24px); gap: 12px; text-align: left; justify-content: flex-start; position: relative }
+.field + .field::before { position: absolute; left: 0; height: 36px; width: 1px; background: var(--line); content: "" }
+.field > .icon { width: 22px; height: 22px; color: var(--green) }
+.field .down { width: 16px; margin-left: auto; color: var(--muted) }
+.field span { color: var(--muted); font-weight: 400; white-space: nowrap; font-size: 13px }
+.field strong { color: var(--dark); display: block; margin-bottom: 3px; font-size: 15px }
+.field:hover strong { color: var(--green) }
+.primary { background: var(--green); color: var(--white); min-height: 60px; border-radius: 12px; font-weight: 700; font-size: 16px }
+.primary:hover { background: var(--ink) }
+
+/* Bộ lọc nhanh */
+.quick { margin: 26px 0 32px; gap: 0 }
+.quick button { width: 12.5%; flex-direction: column; gap: 10px; font-size: 14px; letter-spacing: -.025em }
+.quick button > :first-child {
+  display: grid; place-items: center; width: 62px; height: 62px;
+  background: var(--sheet); border-radius: 50%; border: 1px solid #e5e0d0; color: var(--ink);
+}
+.quick svg { width: 36px; height: 36px; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.85 }
+.gold { fill: #ffcf44 }
+.tint { fill: #a5d9b8 }
+.quick button:hover { color: var(--green) }
+.quick button:hover > :first-child { background: var(--sage); border-color: var(--green) }
+.quick button:focus-visible { outline-offset: -3px }
+.content > section + section { margin-top: 44px }
+.heading { justify-content: space-between; gap: 12px; margin-bottom: 18px }
+.heading h2 span { position: relative }
+.heading h2 span::after {
+  content: ""; position: absolute; left: -3%; right: -6%; height: 9px; bottom: -5px;
+  background: url("../../../frontend/public/images/guide-stroke.svg") center / 100% 100% no-repeat;
+}
+.outline { background: var(--sheet); color: var(--ink); min-height: 40px; border-radius: var(--pill); padding: 0 18px; border: 1px solid #c8d8cc }
+.outline:hover { background: var(--sage); border-color: var(--green) }
+.outline .icon { width: 18px; height: 18px }
+.more { min-height: 44px; margin: 24px auto 0; padding: 0 28px; color: var(--green); border-color: var(--green) }
+
+/* Thẻ nơi ở */
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--gap) }
+.stay {
+  overflow: hidden; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+  display: flex; flex-direction: column; min-width: 0;
+}
+.photo { position: relative; background: var(--sage); aspect-ratio: 1.72; overflow: hidden; flex: none }
+.photo img { position: absolute; inset: 0 }
+.photo img, .guides img { width: 100%; height: 100%; object-fit: cover }
+.like, .instant { position: absolute; top: 12px; border-radius: var(--pill) }
+.like { width: 34px; height: 34px; background: #fffffff2; right: 12px; box-shadow: 0 1px 4px #09221b29 }
+.like .icon { width: 19px; height: 19px }
+.like:hover { color: var(--green) }
+.like:hover .icon { fill: var(--sage) }
+.instant { background: #005a3f; font-size: 12px; font-weight: 600; padding: 6px 10px 6px 8px; gap: 4px; color: var(--white) }
+.instant .icon { color: var(--sun); fill: currentColor; width: 15px; height: 15px }
+.copy { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--edge); border-top: 0; border-radius: 0 0 var(--radius) var(--radius) }
+.copy h3 { font-size: clamp(15px, 1.22vw, 17px) }
+.meta { justify-content: space-between; gap: 4px; color: var(--muted); font-size: 13px }
+.meta span { gap: 4px }
+.meta .icon, .source .icon, .notice .icon, .fine .icon { width: 16px; height: 16px }
+.meta .rating { color: var(--dark); font-weight: 700 }
+.meta .rating span { color: var(--muted); font-weight: 400 }
+.star { fill: var(--gold); stroke: #d48c00; stroke-width: 1 }
+.location .icon { color: var(--green) }
+.amenities { gap: 6px; margin: 2px 0 4px }
+.amenities span { font-size: 12px; background: var(--sage); color: #315c47; border-radius: 6px; padding: 4px 8px; white-space: nowrap; font-weight: 500 }
+.price { margin-top: auto; color: var(--muted); font-size: 13px; line-height: 1.25 }
+.price strong { color: var(--green); font-weight: 800; font-size: 20px; letter-spacing: -.04em; margin-right: 3px }
+
+/* Khu vực và danh sách xếp theo lượt yêu thích */
+.areas { gap: 12px }
+.areas article {
+  width: calc((100% - 60px) / 6); display: flex; align-items: center; gap: 12px;
+  background: var(--sheet); padding: 12px; border: 1px solid var(--edge); border-radius: var(--radius);
+}
+.areas img { width: 37%; aspect-ratio: 1; object-fit: cover; border-radius: 50% }
+.areas h3 { font-size: 15px }
+.areas p { font-size: 12px; color: var(--muted); margin: 2px 0 }
+.areas strong { color: var(--green); font-size: 13px; white-space: nowrap }
+.source, .notice, .fine small { color: var(--muted); font-size: 13px; gap: 6px }
+.popular .stay { width: calc((100% - 3 * var(--gap)) / 4) }
+.popular .photo { aspect-ratio: 2.12 }
+.popular .meta { margin-bottom: 4px }
+.likes .heart { color: var(--green); fill: var(--green); width: 14px; height: 14px }
+
+/* Sổ tay Hà Giang */
+.seasons {
+  display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden;
+  background: var(--sheet) url("../../../frontend/public/images/guide-contours.svg") left center / 44% auto;
+  border: 1px solid var(--edge); border-radius: var(--radius); padding: 24px 0;
+}
+.seasons article { display: flex; align-items: center; padding: 0 20px; gap: 14px }
+.seasons article + article { border-left: 1px solid var(--edge) }
+.seasons img { width: 72px; height: 88px; object-fit: cover; border-radius: 36px 36px 8px 8px }
+.seasons h3 { font: 700 22px/1.25 var(--serif); color: var(--ink) }
+.seasons p { margin: 4px 0 8px; font-size: 13px }
+.seasons a { display: flex; align-items: center; color: var(--green); font-size: 12px; font-weight: 600 }
+.seasons .icon { width: 14px; height: 14px }
+.seasons a:hover { text-decoration: underline }
+.guides article { position: relative; width: 21%; isolation: isolate; height: 158px; border-radius: var(--radius); overflow: hidden; color: var(--white); display: flex; align-items: flex-end; padding: 18px }
+.guides img, .guides article::after { position: absolute; inset: 0; z-index: -2 }
+.guides article::after { content: ""; background: linear-gradient(0deg, #021e16ed, #032a207d 54%, transparent); z-index: -1 }
+.guides span { font-size: 12px; color: #fff2bd; font-weight: 600 }
+.guides h3 { margin-top: 4px; font-size: 17px; text-wrap: balance }
+
+/* Yêu cầu đặt chỗ và chân trang */
+.process { margin-bottom: 52px }
+.notice { font-weight: 600; color: var(--green) }
+.process ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px }
+.process li { display: flex; gap: 14px; align-items: flex-start }
+.process li > span { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #dfeee0; color: var(--green) }
+.process .icon { width: 23px; height: 23px }
+.process p { margin-top: 4px; color: var(--muted); font-size: 13px }
+footer { background: #003d2e; color: var(--white) }
+.foot-row, .fine { justify-content: space-between; gap: 20px }
+.foot-row { padding: 32px 0 }
+.foot-row nav { gap: 28px; font-weight: 500 }
+.fine { border-top: 1px solid #ffffff30; padding: 18px 0 }
+.fine, .fine small { color: #d0e6dd; font-size: 12px }
+@media (max-width: 1250px) {
+  .desktop .wrap { width: 94% }
+  .desktop .field { gap: 8px; padding: 0 12px }
+  .desktop .areas article { padding: 8px; gap: 8px }
+  .desktop .areas h3 { font-size: 14px }
+  .desktop .copy { padding-inline: 12px }
+  .desktop .meta { font-size: 12px }
+  .desktop .seasons article { padding-inline: 12px; gap: 10px }
+}
+
+/* Bản điện thoại giữ khung 390 px khi xem trên máy tính. */
+html:has(.mobile) { scroll-padding-top: 116px }
+.mobile { width: min(390px, 100%); --gap: 12px; --radius: 12px; --inset: 14px; padding-bottom: calc(68px + env(safe-area-inset-bottom)) }
+.mobile .wrap { width: calc(100% - 2 * var(--inset)) }
+.mobile .top .brand { grid-area: brand }
+.mobile .top .wrap {
+  height: auto; display: grid; padding: 8px 0 10px; gap: 7px 0;
+  grid-template-columns: 1fr auto; grid-template-areas: "brand actions" "lookup lookup";
+}
+.mobile .brand { gap: 6px; font-size: 17px }
+.mobile .brand > svg { width: 38px }
+.mobile .brand small { margin-top: 1px; font-size: 9px }
+.mobile .lookup { grid-area: lookup; height: 37px; font-size: 13px; padding-inline: 14px }
+.mobile .lookup .icon { width: 18px }
+.mobile .top nav { grid-area: actions; gap: 0 }
+.mobile .top nav button { min-width: 36px; min-height: 38px }
+.mobile .top nav span, .mobile .login .icon { display: none }
+.mobile .top .login { min-height: 32px; font-size: 12px; padding: 0 12px; margin-left: 5px }
+.mobile .hero { padding-top: 14px }
+.mobile .hero::before {
+  bottom: auto; height: 156px;
+  background-position: center, 66% 50%;
+  background-image: linear-gradient(90deg, #012d22cb, #012f226b 77%, #05291c22), url("../../../frontend/public/images/panorama.webp");
+}
+.mobile h1 { font-size: 25px; gap: 10px }
+.mobile h1 img { width: 119px }
+.mobile .stats { font-size: 11px; gap: 8px; margin-top: 3px }
+.mobile .stats span { gap: 4px }
+.mobile .stats .icon { width: 14px; height: 14px }
+.mobile .stats span + span::before { margin-right: 4px; width: 2px; height: 2px }
+.mobile .finder {
+  margin-top: 16px; padding: 6px 12px 12px; grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 44px 52px 52px auto;
+}
+.mobile .field { gap: 8px; padding: 0 4px; border-top: 1px solid var(--edge) }
+.mobile .field:first-child { grid-column: 1 / -1; border: 0 }
+.mobile .field:first-child span { display: flex; width: 100%; justify-content: space-between }
+.mobile .field:first-child strong { margin: 0 }
+.mobile .field span { font-size: 12px }
+.mobile .field strong { font-size: 13px; margin-bottom: 1px }
+.mobile .field > .icon { width: 18px; height: 18px }
+.mobile .field .down { width: 14px }
+.mobile .field:nth-child(odd):not(:first-child) { padding-left: 14px }
+.mobile .field:nth-child(even)::before { display: none }
+.mobile .field + .field::before { height: 30px }
+.mobile .primary { grid-column: 1 / -1; margin-top: 5px; min-height: 42px; border-radius: 8px; font-size: 14px }
+.mobile .primary .icon { width: 18px }
+.mobile .rail {
+  margin-inline: calc(-1 * var(--inset)); padding-inline: var(--inset);
+  scroll-padding-inline: var(--inset);
+}
+.mobile .quick { margin-block: 20px 22px; gap: 6px }
+.mobile .quick button { width: 78px; font-size: 12px; gap: 6px; justify-content: flex-start; line-height: 1.35 }
+.mobile .quick button span:last-child { max-width: 100%; text-wrap: balance }
+.mobile .quick button > :first-child { width: 50px; height: 50px }
+.mobile .quick svg { width: 29px; height: 29px }
+.mobile .heading { margin-bottom: 12px; gap: 6px }
+.mobile h2 { font-size: 22px }
+.mobile .heading h2 span::after { height: 6px; bottom: -4px }
+.mobile .heading .outline { min-height: 34px; font-size: 12px; padding: 0 12px; gap: 5px }
+.mobile .outline .icon { width: 16px; height: 16px }
+.mobile .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px }
+.mobile .photo { aspect-ratio: 1.35 }
+.mobile .like { width: 29px; height: 29px; right: 7px; top: 7px }
+.mobile .like .icon { width: 16px; height: 16px }
+.mobile .instant { font-size: 10px; padding: 4px 7px 4px 5px; top: auto; left: 7px; bottom: 7px; gap: 2px }
+.mobile .instant .icon { width: 12px; height: 12px }
+.mobile .copy { padding: 10px 8px; gap: 6px }
+.mobile .copy h3 { font-size: 14px; line-height: 1.35; min-height: 2.7em; text-wrap: pretty }
+.mobile .meta { align-items: flex-start; flex-direction: column; gap: 3px; font-size: 11px }
+.mobile .meta .icon { width: 14px; height: 14px }
+.mobile .amenities { margin: 1px 0 3px; flex-wrap: wrap; gap: 4px; align-content: flex-start }
+.mobile .amenities span { font-size: 10px; padding: 3px 4px; border-radius: 5px }
+.mobile .price { font-size: 11px }
+.mobile .price span { font-size: 10px }
+.mobile .price strong { font-size: 16px; margin-right: 1px }
+.mobile .more { margin-top: 18px; min-height: 40px; font-size: 13px; padding: 0 20px }
+.mobile .content > section + section { margin-top: 32px }
+.mobile .areas article { width: 174px; padding: 10px; gap: 9px }
+.mobile .areas h3 { font-size: 14px }
+.mobile .areas p { font-size: 11px }
+.mobile .areas strong { font-size: 12px }
+.mobile :is(#quan-tam, .process) .heading { flex-direction: column; align-items: flex-start }
+.mobile .source, .mobile .notice { font-size: 11px }
+.mobile .source .icon, .mobile .notice .icon { width: 14px; height: 14px }
+.mobile .popular .stay { width: 216px }
+.mobile .popular .photo { aspect-ratio: 1.65 }
+.mobile .popular .copy h3 { min-height: 0 }
+.mobile .popular .meta { margin: 0 }
+.mobile .seasons { grid-template-columns: 1fr 1fr; padding: 0; background-size: cover }
+.mobile .seasons article { display: block; padding: 12px; border: 0 }
+.mobile .seasons article:nth-child(even) { border-left: 1px solid var(--edge) }
+.mobile .seasons article:nth-child(n+3) { border-top: 1px solid var(--edge) }
+.mobile .seasons img { width: 100%; height: 74px; border-radius: 8px; margin-bottom: 8px }
+.mobile .seasons h3 { font-size: 18px }
+.mobile .seasons p { font-size: 12px; margin: 3px 0 6px }
+.mobile .seasons a { font-size: 11px }
+.mobile .guides article { width: 195px; height: 132px; padding: 12px }
+.mobile .guides h3 { font-size: 15px }
+.mobile .guides span { font-size: 11px }
+.mobile .process { margin-bottom: 28px }
+.mobile .process ol { grid-template-columns: 1fr; margin-top: 18px; gap: 16px }
+.mobile .process li { gap: 10px }
+.mobile .process li > span { width: 38px; height: 38px }
+.mobile .process .icon { width: 19px; height: 19px }
+.mobile .process h3 { font-size: 14px }
+.mobile .process p { font-size: 12px; margin-top: 2px }
+.mobile .foot-row, .mobile .fine { flex-direction: column; align-items: flex-start; gap: 16px }
+.mobile .foot-row { padding: 24px 0 18px }
+.mobile .foot-row nav { display: grid; grid-template-columns: auto auto; gap: 10px 24px; font-size: 12px }
+.mobile .fine { gap: 8px }
+.mobile .fine, .mobile .fine small { font-size: 11px }
+.bottom {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 5;
+  width: min(390px, 100%); height: calc(68px + env(safe-area-inset-bottom)); padding: 0 4px env(safe-area-inset-bottom);
+  background: var(--white); border-top: 1px solid var(--edge); box-shadow: 0 -3px 10px #07271a09;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+}
+.bottom > * {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  font-size: 11px; font-weight: 500; color: var(--muted);
+}
+.bottom .icon { width: 22px; height: 22px }
+.bottom [aria-current], .bottom > :hover { color: var(--green); font-weight: 700 }
+.bottom [aria-current] .icon { fill: var(--green) }
+@media (max-width: 359px) {
+  .mobile { --inset: 10px }
+  .mobile .top .brand svg { width: 28px }
+  .mobile .top .brand { font-size: 15px }
+  .mobile .top nav button { min-width: 30px }
+  .mobile .top .login { padding-inline: 8px }
+  .mobile h1 { font-size: 22px }
+  .mobile h1 img { width: 104px }
+  .mobile .stats .icon { display: none }
+  .mobile .copy { padding: 8px }
+  .mobile .price strong { font-size: 14px }
+}

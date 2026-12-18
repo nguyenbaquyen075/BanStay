@@ -1,17 +1,16 @@
-import HomestayList from './HomestayList';
-import { destinationApi, experienceApi, homestayApi } from '../api/client';
+import { StayCatalog } from './HomestayList';
+import { loadDestinations, experienceApi, homestayApi } from '../api/client';
 import useResource from '../api/useResource';
 import {
   Section, AreaGrid, DestinationMosaic, PlaceTicker, SeasonCalendar, ExperienceRail, BookingBanner, useStoredList,
 } from '../components/HomeHighlights';
 
-const destinations = signal => destinationApi.list({ sort: 'featured', limit: 20 }, signal);
 const experiences = signal => experienceApi.list({ limit: 20 }, signal);
 const homes = signal => homestayApi.list({ limit: 50 }, signal);
 const areaList = signal => homestayApi.areas(signal);
 
 export default function Home({ saved, toggle }) {
-  const places = useResource(destinations);
+  const places = useResource(loadDestinations);
   const activities = useResource(experiences);
   const stays = useResource(homes);
   const areas = useResource(areaList);
@@ -19,7 +18,7 @@ export default function Home({ saved, toggle }) {
   const areaState = areas.loading || stays.loading ? { loading: true } :
     areas.error || stays.error ? { error: true, retry: () => { areas.retry(); stays.retry(); } } : { data: areas.data };
   return <>
-    <HomestayList saved={saved} toggle={toggle} isHome />
+    <StayCatalog places={places} saved={saved} toggle={toggle} isHome />
     <div className="home-highlights">
       <Section title={<>Khám phá theo <mark>khu vực</mark></>} label="Khám phá theo khu vực" description="Chọn vùng bạn sẽ dừng chân và xem các homestay ở đó." to="/homestay"
         more="Xem tất cả homestay" resource={areaState}>

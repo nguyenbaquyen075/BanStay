@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HaGiang Stay · Sàn homestay · 390 px</title>
+  <link rel="stylesheet" href="landing-san.css">
+</head>
+<body class="mobile">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M20.5 20.5 16 16 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.6 5.8a5.5 5.5 0 0 0-7.8 0l-.8.9-.8-.9a5.5 5.5 0 0 0-7.8 7.8L12 21l8.6-7.4a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21.5 11.4a9.3 8.8 0 0 1-9.5 8.8 11 11 0 0 1-4.2-.8L2.5 21l1.4-5A8.4 8.4 0 0 1 2.5 11.4a9.5 8.8 0 1 1 19 0ZM8 11.5h.1m3.9 0h.1m3.9 0h.1"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M16 7.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-1a8.3 6 0 0 1 16 0v1"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4M17 3v4M3 10h18M8 14h.1M12 14h.1M16 14h.1M8 17.5h.1M12 17.5h.1"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M13 8a3.8 3.8 0 1 1-7.6 0A3.8 3.8 0 1 1 13 8ZM2 20c0-7.4 14-7.4 14 0m.5-15.5a3.8 3.8 0 0 1 0 7.1M18 15q4 .9 4 5"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h15V8M21 12h-5a2 2 0 0 0 0 4h5Z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14.5 2 4 13h7l-1 9 10-12h-7Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5m0-9v.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8 12l3 3 5-6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0c0 4 2 7 2 7H3s2-3 2-7ZM10 20q2 3 4 0"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM9 9a3 2.8 0 1 1 4.4 2.5Q12 12.2 12 14m0 3h.01"/></symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24"><path d="m3 9 2-6h14l2 6M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v9h14v-9M10 21v-6h4v6"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2q4 3 9 3v6q0 7-9 11-9-4-9-11V5q5 0 9-3ZM8 11l3 3 5-5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 7-2 6 2 7-2v16l-7 2-6-2-7 2ZM9 3v16m6-14v16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q5-2 10 1 5-3 10-1V5q-6-2-10 1Zm0 0v15"/></symbol>
+    <symbol id="i-mountains" viewBox="0 0 24 24"><path d="m2 19 8-14 5 9 3-5 5 10ZM7 11l3 1 2-2"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24"><path d="M12 6c-5-7-10 0-6 4-8 2-2 11 3 7 0 7 10 6 8-2 7 3 8-7 1-7 3-6-5-8-6-2ZM14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></symbol>
+    <g id="bloom">
+      <path fill="currentColor" d="M0-2C-8-12 7-13 3-3 11-10 13 3 4 1 14 6 2 13 1 4-2 14-12 6-4 1-15 2-9-10 0-2Z"/>
+      <circle r="1.8" fill="#ffcf52"/>
+    </g>
+    <g id="sprig">
+      <path d="M102 130Q80 84 64 36M90 102Q67 62 24 71M82 82Q92 47 117 32" fill="none" stroke="#afd076" stroke-width="2.1"/>
+      <path d="M96 121Q79 86 39 95q10 27 57 26M85 100Q99 61 136 69q-14 23-51 31M76 69Q48 67 44 50q21-2 32 19" fill="#73ab69"/>
+      <g color="#f998b2">
+        <use href="#bloom" transform="translate(78 44) scale(.7)"/><use href="#bloom" transform="translate(67 29) scale(.95)"/>
+        <use href="#bloom" transform="translate(57 44) scale(.9)"/><use href="#bloom" transform="translate(110 42) scale(.9)"/>
+        <use href="#bloom" transform="translate(29 74) scale(.9)"/><use href="#bloom" transform="translate(15 66) scale(.6)"/>
+      </g>
+      <g color="#ffe5ec">
+        <use href="#bloom" transform="translate(52 34) scale(.75)"/><use href="#bloom" transform="translate(55 20) scale(.53)"/>
+        <use href="#bloom" transform="translate(71 50) scale(.68)"/><use href="#bloom" transform="translate(26 62) scale(.75)"/>
+        <use href="#bloom" transform="translate(96 44) scale(.6)"/><use href="#bloom" transform="translate(116 29) scale(.8)"/>
+        <use href="#bloom" transform="translate(43 70) scale(.6)"/>
+      </g>
+      <g color="#fff">
+        <use href="#bloom" transform="translate(67 39) scale(.77)"/><use href="#bloom" transform="translate(103 54) scale(.77)"/>
+        <use href="#bloom" transform="translate(17 76) scale(.66)"/><use href="#bloom" transform="translate(51 29) scale(.6)"/>
+      </g>
+    </g>
+  </svg>
+  <header id="dau-trang">
+
+    <div class="wrap mast">
+
+      <form role="search">
+        <input type="search" placeholder="Tìm homestay, khu vực, tiện nghi…" aria-label="Tìm homestay, khu vực, tiện nghi">
+        <button type="submit" aria-label="Tìm kiếm"><svg class="ico search" aria-hidden="true"><use href="#i-search"/></svg></button>
+      </form>
+      <nav class="actions" aria-label="Cá nhân">
+        <a href="khach-05-yeu-thich.html" aria-label="Yêu thích, 3 homestay"><svg class="ico heart" aria-hidden="true"><use href="#i-heart"/></svg><b>3</b><span>Yêu thích</span></a>
+        <a href="khach-03-tin-nhan.html" aria-label="Tin nhắn"><svg class="ico chat" aria-hidden="true"><use href="#i-chat"/></svg><span>Tin nhắn</span></a>
+      </nav>
+      <nav class="keywords rail" aria-label="Từ khóa gợi ý"><button type="button" data-filter="Đồng Văn">Đồng Văn</button><button type="button" data-filter="Lũng Cú">Lũng Cú</button><button type="button" data-filter="Du Già">Du Già</button><button type="button" data-filter="Có bữa sáng">Có bữa sáng</button><button type="button" data-filter="Phòng gia đình">Phòng gia đình</button><button type="button" data-filter="Dưới 200k">Dưới 200k</button></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1 class="visually-hidden">Tìm homestay Hà Giang</h1>
+    <section class="box feature" aria-label="Khám phá Hà Giang">
+      <div class="banners">
+        <div class="carousel" role="group" aria-label="Ảnh nổi bật">
+        <button type="button" class="poster scene-0 slide" data-filter="Gần đèo">
+          <img src="../../../frontend/public/images/places/anh-deo-ma-pi-leng.webp" alt="">
+          <span class="poster-copy"><span class="eyebrow"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Mèo Vạc, Hà Giang</span>
+            <strong>Đèo Mã Pí Lèng</strong><span class="cta">Tìm chỗ ở gần đèo <svg class="ico arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span></span>
+        </button>
+        <button type="button" class="poster scene-1 slide" data-open="mua-hoa" hidden>
+          <img src="../../../frontend/public/images/places/lang-van-hoa-lung-cam.webp" alt="">
+          <svg class="flowers" aria-hidden="true" viewBox="0 0 130 120"><use href="#sprig"/></svg>
+          <span class="poster-copy"><span class="eyebrow"><svg class="ico flower" aria-hidden="true"><use href="#i-flower"/></svg>T10–12</span>
+            <strong>Mùa hoa tam giác mạch</strong><span class="cta">Khám phá Sủng Là <svg class="ico arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span></span>
+        </button>
+        <button type="button" class="poster scene-2 slide" data-filter="Xác nhận tức thì" hidden>
+          <img src="../../../frontend/public/images/homes/du-gia-waterfall-hostel-2.webp" alt="">
+          <span class="poster-copy"><span class="eyebrow"><svg class="ico bolt" aria-hidden="true"><use href="#i-bolt"/></svg>Từ 70.000đ/đêm</span>
+            <strong>Homestay xác nhận tức thì</strong><span class="cta">Xem homestay <svg class="ico arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span></span>
+        </button>
+          <button type="button" data-step="-1" aria-label="Ảnh trước"><svg class="ico left" aria-hidden="true"><use href="#i-left"/></svg></button><button type="button" data-step="1" aria-label="Ảnh tiếp theo"><svg class="ico right" aria-hidden="true"><use href="#i-right"/></svg></button>
+          <div class="dots"><button type="button" data-slide="0" aria-label="Đèo Mã Pí Lèng" aria-pressed="true"></button><button type="button" data-slide="1" aria-label="Mùa hoa tam giác mạch" aria-pressed="false"></button><button type="button" data-slide="2" aria-label="Homestay xác nhận tức thì" aria-pressed="false"></button></div>
+        </div>
+
+      </div>
+
+    </section>
+    <section class="box" id="danh-muc">
+      <div class="heading"><h2>Danh mục</h2></div>
+      <div class="categories rail">
+        <button type="button" data-filter="Đồng Văn"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><circle class="sun" cx="34" cy="13" r="5"/><path class="hill" d="M1 37 14 12l9 14 5-7 18 19"/><path d="m10 20 4 2 4-3"/><path class="paper" d="M11 28h26v12H11z"/><path class="roof" d="m6 29 8-9h19l9 9z"/><path d="m13 29 5-9m3 9 2-9m6 9-1-9m8 9-4-9M20 40v-7h7v7m-12-7v3m17-3v3M5 40h38"/></svg><span>Đồng Văn</span></button>
+        <button type="button" data-filter="Mèo Vạc"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><circle cx="31" cy="12" r="5" class="sun"/><path class="hill" d="M-3 36 10 10l7 14 6-7 15 23"/><path class="pine" d="m14 41 12-15 4 3 9-14 13 25"/><path class="paper" d="M30 26C9 32 47 31 24 43h-9c29-11-14-10 15-17Z"/><path d="m6 18 5 3 3-3M19 9h4"/></svg><span>Mèo Vạc</span></button>
+        <button type="button" data-filter="Lũng Cú"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><path class="hill" d="M-4 38 8 22l6 9 9-11 9 12 6-8 13 13v13H-4Z"/><path class="paper" d="m18 36 3-17h7l3 17ZM16 36h17v4H16z"/><path class="sun" d="M19 16h11v4H19z"/><path d="M24 16V3m0 21v5"/><path class="flag" d="M24 4c6-4 8 4 15 0v8c-7 3-9-4-15 0Z"/><path d="M4 41q18-4 41 0"/></svg><span>Lũng Cú</span></button>
+        <button type="button" data-filter="Du Già"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><circle class="sun" cx="31" cy="11" r="5"/><path class="hill" d="M0 39 10 13l8 11 5-8 9 10 6-9 13 22"/><path class="water" d="M16 21h15c-4 6 2 11 5 16H10c6-6 9-12 6-16Z"/><path d="m21 24-2 8m6-9 2 11M6 37q3-5 8-1 2-6 8-1 3-4 7 0 5-4 10 1m-31 4h12m4 0h15"/></svg><span>Du Già</span></button>
+        <button type="button" data-filter="Yên Minh"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><circle class="sun" cx="32" cy="13" r="6"/><path class="hill" d="m-3 36 9-14 7 7 7-9 6 10 6-6 17 14"/><path class="pine" d="m23 35 7-9h-4l7-10 6 10h-3l7 9ZM4 34l8-11H8l9-14 9 14h-4l8 11Z"/><path d="M17 39V23m16 16v-9M3 40q19-3 43 0"/></svg><span>Yên Minh</span></button>
+        <button type="button" data-filter="TP Hà Giang"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><circle class="sun" cx="33" cy="12" r="5"/><path class="hill" d="m-4 31 12-17 10 15 7-9 6 6 9-10 11 16"/><path class="paper" d="M6 33V22h10v11m-1 0V13h11v21m0 0V23h9v11m0-8h7v8"/><path d="M19 17h3m-3 5h3m-3 5h3m8 0h1m-20 0h1M4 34h40"/><path class="water" d="M3 36q6-3 12 0t12 0 12 0l9 1v12H0Z"/><path d="M11 40h7m6 1h9"/></svg><span>TP Hà Giang</span></button>
+        <button type="button" data-filter="Xác nhận tức thì"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><g transform="translate(4 4)"><path class="sun" d="M23 3 7 22h12l-2 15 16-20H21Z"/><path d="M4 11h7M5 16h2m22 10h7m-10 5h6"/></g></svg><span>Xác nhận tức thì</span></button>
+        <button type="button" data-filter="Dưới 200k"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><g transform="translate(4 4)"><path class="hill" d="M4 24 22 6h12v13L16 36Z"/><circle class="sun" cx="28" cy="12" r="2.4"/><text x="17" y="28" stroke="none" fill="currentColor" font-size="17" font-weight="700" transform="rotate(-45 17 28)">đ</text></g></svg><span>Dưới 200k</span></button>
+        <button type="button" data-filter="Phòng gia đình"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><g transform="translate(4 4)"><path class="hill" d="M5 22V11q0-3 3-3h24q3 0 3 3v11Z"/><path fill="white" d="M9 21v-5q0-2 2-2h5q2 0 2 2v5m4 0v-5q0-2 2-2h5q2 0 2 2v5"/><rect class="sun" x="3" y="20" width="34" height="9" rx="3"/><path d="M6 29v4m28-4v4"/></g></svg><span>Phòng gia đình</span></button>
+        <button type="button" data-filter="Bữa sáng"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><g transform="translate(4 4)"><path class="sun" d="M8 18a11 9 0 0 1 22 0"/><path class="hill" d="M4 18h32q-2 13-16 13T4 18Z"/><path d="M8 23h24m-19 9h14M16 5l-1-2m6 2 1-2m4 15 9-13m-4 13 6-9"/></g></svg><span>Bữa sáng</span></button>
+        <button type="button" data-filter="Thuê xe máy"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><g transform="translate(4 4)"><circle cx="9" cy="29" r="5"/><circle cx="31" cy="29" r="5"/><path class="hill" d="M3 25q2-10 14-8l3 7h4l3-11h3l3 8q-5-1-8 7H15q-2-7-12-3Z"/><path d="M28 13 26 7h-5m9 3 4-2v6l-4-1M7 17v-3h10v3M9 29h5m17 0-3-6"/><path class="sun" d="M4 16v-5h6v5Z"/></g></svg><span>Thuê xe máy</span></button>
+        <button type="button" data-filter="Nhà cổ"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><g transform="translate(4 4)"><path class="hill" d="M7 18h26v15H7Z"/><path class="sun" d="m3 19 6-10h22l6 10Z"/><path d="m8 19 5-10m2 10 2-10m5 10-1-10m8 10-4-10m-9 24V23h8v10m-13-9v4m18-4v4M4 33h32"/></g></svg><span>Nhà cổ</span></button>
+        <button type="button" data-filter="Gần đèo"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><g transform="translate(4 4)"><circle class="sun" cx="28" cy="10" r="5"/><path class="hill" d="m2 31 13-23 8 13 4-5 11 15Z"/><path d="m10 17 5-1 3 3 2-3m-3 16q12-4 4-6t2-5m-9 14h14"/></g></svg><span>Gần đèo</span></button>
+        <button type="button" data-filter="Tiệc nướng BBQ"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><path d="M15 17c5-4-4-5 1-10m7 10c5-4-4-5 1-10m7 10c5-4-4-5 1-10M21 31l-6 10m12-10 6 10M18 37h12"/><path class="roof" d="M9 21h30a15 12 0 0 1-30 0Z"/><path d="M7 21h34m-26 5 2 1m4-1 2 1"/></svg><span>Tiệc nướng BBQ</span></button>
+        <button type="button" data-filter="Wifi"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><path class="hill" d="M5 17a28 28 0 0 1 38 0l-5 5a21 21 0 0 0-28 0ZM15 27a13 13 0 0 1 18 0l-5 5a6 6 0 0 0-8 0Z"/><circle class="sun" cx="24" cy="37" r="3"/></svg><span>Wifi</span></button>
+        <button type="button" data-filter="Phòng riêng"><svg aria-hidden="true" class="drawing" viewBox="0 0 48 48"><path class="paper" d="M10 39V10h24v29Z"/><path class="hill" d="M13 39V10l15-4v36Z"/><path d="M6 39h8m14 0h12M23 24h-2"/><path class="sun" d="M32 25h10v10H32Z"/><path d="M34 25v-3a3 3 0 0 1 6 0v3m-3 4v2"/></svg><span>Phòng riêng</span></button>
+      </div>
+    </section>
+    <section class="box" id="tuc-thi">
+      <div class="heading"><h2><svg class="ico bolt" aria-hidden="true"><use href="#i-bolt"/></svg>Xác nhận tức thì</h2><button type="button" data-filter="Xác nhận tức thì">Xem tất cả<svg class="ico right" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+      <div class="picks rail">
+        <button class="pick" type="button" data-home="du-gia-waterfall-hostel">
+          <span class="thumb"><img src="../../../frontend/public/images/homes/du-gia-waterfall-hostel-1.webp" alt=""><b class="quick-mark"><svg class="ico bolt" aria-hidden="true"><use href="#i-bolt"/></svg></b></span>
+          <span class="info"><strong>Du Già Waterfall Hostel</strong><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Du Già</span><span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 3,0 <span>(1 đánh giá)</span></span><span class="price"><b>70.000đ</b><small>/đêm</small></span></span>
+        </button>
+        <button class="pick" type="button" data-home="vivi-homestay-meo-vac">
+          <span class="thumb"><img src="../../../frontend/public/images/homes/vivi-homestay-meo-vac-1.webp" alt=""><b class="quick-mark"><svg class="ico bolt" aria-hidden="true"><use href="#i-bolt"/></svg></b></span>
+          <span class="info"><strong>Vivi Homestay Mèo Vạc</strong><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Mèo Vạc</span><span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 4,0 <span>(1 đánh giá)</span></span><span class="price"><b>300.000đ</b><small>/đêm</small></span></span>
+        </button>
+        <button class="pick" type="button" data-home="long-co-tran">
+          <span class="thumb"><img src="../../../frontend/public/images/homes/long-co-tran-1.webp" alt=""><b class="quick-mark"><svg class="ico bolt" aria-hidden="true"><use href="#i-bolt"/></svg></b></span>
+          <span class="info"><strong>Long Cổ Trấn Homestay &amp; Tea</strong><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Lũng Cú</span><span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 3,0 <span>(1 đánh giá)</span></span><span class="price"><b>800.000đ</b><small>/đêm</small></span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SQLite, đếm favorites theo homestay_id. Chỉ ba homestay có lượt yêu thích. -->
+    <section class="box" id="yeu-thich">
+      <div class="heading"><h2><svg class="ico heart" aria-hidden="true"><use href="#i-heart"/></svg>Được yêu thích nhất</h2><a href="khach-05-yeu-thich.html">Xem yêu thích<svg class="ico right" aria-hidden="true"><use href="#i-right"/></svg></a></div>
+      <div class="picks rail">
+        <button class="pick" type="button" data-home="nha-co-chu-than">
+          <span class="thumb"><img src="../../../frontend/public/images/homes/nha-co-chu-than-1.webp" alt=""><b class="ribbon">TOP</b></span>
+          <span class="info"><strong>Nhà cổ Homestay Chú Thân</strong><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Đồng Văn</span><span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 5,0 <span>(1 đánh giá)</span></span><span class="likes"><svg class="ico heart" aria-hidden="true"><use href="#i-heart"/></svg>5 lượt yêu thích</span></span>
+        </button>
+        <button class="pick" type="button" data-home="bui-homestay-dong-van">
+          <span class="thumb"><img src="../../../frontend/public/images/homes/bui-homestay-dong-van-1.webp" alt=""><b class="ribbon">TOP</b></span>
+          <span class="info"><strong>Bụi Homestay Đồng Văn</strong><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Đồng Văn</span><span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 4,0 <span>(1 đánh giá)</span></span><span class="likes"><svg class="ico heart" aria-hidden="true"><use href="#i-heart"/></svg>5 lượt yêu thích</span></span>
+        </button>
+        <button class="pick" type="button" data-home="cuc-bac-homestay">
+          <span class="thumb"><img src="../../../frontend/public/images/homes/cuc-bac-homestay-1.webp" alt=""><b class="ribbon">TOP</b></span>
+          <span class="info"><strong>Cực Bắc Homestay</strong><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Lũng Cú</span><span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 5,0 <span>(1 đánh giá)</span></span><span class="likes"><svg class="ico heart" aria-hidden="true"><use href="#i-heart"/></svg>5 lượt yêu thích</span></span>
+        </button>
+      </div>
+    </section>
+    <section id="goi-y">
+      <div class="box toolbar">
+        <h2>Gợi ý hôm nay</h2>
+        <div class="tabs rail" role="group" aria-label="Lọc gợi ý"><button type="button" data-filter="Tất cả" aria-pressed="true">Tất cả</button><button type="button" data-filter="Xác nhận tức thì" aria-pressed="false">Xác nhận tức thì</button><button type="button" data-filter="Giá tốt" aria-pressed="false">Giá tốt</button><button type="button" data-filter="Đánh giá cao" aria-pressed="false">Đánh giá cao</button></div>
+      </div>
+      <div class="summary" hidden><span role="status"></span><button type="button" data-filter="Tất cả">Bỏ lọc <svg class="ico close" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <!-- Gần đèo lọc theo khu vực Mèo Vạc của đèo Mã Pí Lèng. Giá tốt dưới 200.000đ, đánh giá cao là 5 sao. -->
+      <!-- Giá và đơn vị lấy từ homestays.json. Điểm theo 10 lượt đánh giá đầu trong db/seed.js. -->
+      <div class="listings">
+        <article class="stay" data-slug="vivi-homestay-meo-vac" data-tags="Phòng gia đình · Phòng đôi · Xác nhận tức thì · Gần đèo · Mã Pí Lèng" data-amenities="Wifi miễn phí" data-description="Nhà gỗ trang trí xinh xắn, sân vườn rộng trồng hoa dọc hàng rào, nhìn ra núi Mèo Vạc.">
+          <button type="button" data-home="vivi-homestay-meo-vac">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/vivi-homestay-meo-vac-1.webp" alt=""><span class="instant"><svg class="ico bolt" aria-hidden="true"><use href="#i-bolt"/></svg>Xác nhận tức thì</span></span>
+            <span class="info"><strong>Vivi Homestay Mèo Vạc</strong>
+              <span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 4,0 <span>(1 đánh giá)</span></span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Mèo Vạc</span><span class="price"><b>300.000đ</b><small>/đêm</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="nha-co-chu-than" data-tags="Phòng gia đình · Phòng đôi · Nhà cổ · Dưới 200k · Giá tốt · Đánh giá cao" data-amenities="Bãi đỗ xe · Nước nóng · Tiệc nướng BBQ" data-description="Nhà gỗ thông đỏ, mái âm dương của một gia đình quý tộc người Mông xưa, nằm ngay trong phố cổ Đồng Văn.">
+          <button type="button" data-home="nha-co-chu-than">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/nha-co-chu-than-1.webp" alt=""></span>
+            <span class="info"><strong>Nhà cổ Homestay Chú Thân</strong>
+              <span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 5,0 <span>(1 đánh giá)</span></span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Đồng Văn</span><span class="price"><b>100.000đ</b><small>/đêm</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="du-gia-waterfall-hostel" data-tags="Phòng gia đình · Phòng đôi · Xác nhận tức thì · Nhà cổ · Dưới 200k · Giá tốt" data-amenities="Thuê xe máy · Wifi miễn phí · Tiệc nướng BBQ · Phòng tập thể" data-description="Bốn nhà sàn cổ khoảng 50 năm tuổi, có hai phòng nổi giữa ao cá, gần suối và thác Du Già.">
+          <button type="button" data-home="du-gia-waterfall-hostel">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/du-gia-waterfall-hostel-1.webp" alt=""><span class="instant"><svg class="ico bolt" aria-hidden="true"><use href="#i-bolt"/></svg>Xác nhận tức thì</span></span>
+            <span class="info"><strong>Du Già Waterfall Hostel</strong>
+              <span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 3,0 <span>(1 đánh giá)</span></span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Du Già</span><span class="price"><b>70.000đ</b><small>/đêm</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="bong-bang-homestay" data-tags="Phòng gia đình · Phòng đôi · Đánh giá cao · Có bữa sáng" data-amenities="Bữa sáng · Bếp lửa · Tiệc nướng BBQ · Phòng tập thể" data-description="Nhà đá và gỗ mộc mạc, cổng ngói, tường rào đá phơi ngô; mùa tam giác mạch hoa nở quanh nhà.">
+          <button type="button" data-home="bong-bang-homestay">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/bong-bang-homestay-1.webp" alt=""></span>
+            <span class="info"><strong>Bống Bang Homestay</strong>
+              <span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 5,0 <span>(1 đánh giá)</span></span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Yên Minh</span><span class="price"><b>300.000đ</b><small>/đêm</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="cuc-bac-homestay" data-tags="Phòng gia đình · Phòng đôi · Đánh giá cao" data-amenities="Thuê xe máy · Nước nóng · Tiệc nướng BBQ · Phòng tập thể" data-description="Nhà nhỏ giữa làng Lô Lô Chải, ban công nhìn thẳng ra cột cờ Lũng Cú; có phòng đôi và phòng tập thể 10 giường.">
+          <button type="button" data-home="cuc-bac-homestay">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/cuc-bac-homestay-1.webp" alt=""></span>
+            <span class="info"><strong>Cực Bắc Homestay</strong>
+              <span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 5,0 <span>(1 đánh giá)</span></span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Lũng Cú</span><span class="price"><b>200.000đ</b><small>/đêm</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="du-gia-stream-lodge" data-tags="Phòng gia đình · Phòng đôi" data-amenities="Phòng tập thể" data-description="Nơi nghỉ bên suối giữa đồng lúa và núi, quanh năm có sương; có tour thăm làng nghề người Tày.">
+          <button type="button" data-home="du-gia-stream-lodge">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/du-gia-stream-lodge-1.webp" alt=""></span>
+            <span class="info"><strong>Du Già Stream Lodge</strong>
+              <span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 4,0 <span>(1 đánh giá)</span></span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Du Già</span><span class="price"><b>300.000đ</b><small>/đêm</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="long-co-tran" data-tags="Phòng gia đình · Phòng đôi · Xác nhận tức thì · Có bữa sáng" data-amenities="Bữa sáng · Phòng tắm riêng · Phòng tập thể" data-description="Nhà trình tường của người Lô Lô, mái ngói âm dương; có phòng đôi, bungalow, dorm và không gian trà đạo vùng cao.">
+          <button type="button" data-home="long-co-tran">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/long-co-tran-1.webp" alt=""><span class="instant"><svg class="ico bolt" aria-hidden="true"><use href="#i-bolt"/></svg>Xác nhận tức thì</span></span>
+            <span class="info"><strong>Long Cổ Trấn Homestay &amp; Tea</strong>
+              <span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 3,0 <span>(1 đánh giá)</span></span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Lũng Cú</span><span class="price"><b>800.000đ</b><small>/đêm</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="bui-homestay-dong-van" data-tags="Phòng gia đình · Phòng đôi · Phòng riêng · Dưới 200k · Giá tốt · Có bữa sáng" data-amenities="Bữa sáng · Wifi miễn phí · Phòng tập thể" data-description="Nhà sàn gỗ, tre, mây giữa rừng già; có lều, phòng đôi riêng và phòng tập thể, phục vụ bữa sáng.">
+          <button type="button" data-home="bui-homestay-dong-van">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/bui-homestay-dong-van-1.webp" alt=""></span>
+            <span class="info"><strong>Bụi Homestay Đồng Văn</strong>
+              <span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 4,0 <span>(1 đánh giá)</span></span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Đồng Văn</span><span class="price"><b>100.000đ</b><small>/người</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="auberge-de-meo-vac" data-tags="Phòng gia đình · Phòng đôi · Nhà cổ · Gần đèo · Mã Pí Lèng · Đánh giá cao" data-amenities="Thuê xe máy · Tiệc nướng BBQ · Phòng tập thể" data-description="Nhà H’Mông xưa giữ nguyên kiến trúc, có massage, tắm lá thuốc và cho thuê xe máy.">
+          <button type="button" data-home="auberge-de-meo-vac">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/auberge-de-meo-vac-1.webp" alt=""></span>
+            <span class="info"><strong>Auberge de Mèo Vạc</strong>
+              <span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 5,0 <span>(1 đánh giá)</span></span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Mèo Vạc</span><span class="price"><b>380.000đ</b><small>/người</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="lang-tay-homestay" data-tags="Phòng gia đình · Phòng đôi" data-amenities="Bếp lửa · Tiệc nướng BBQ" data-description="Nhà sàn chuẩn truyền thống người Tày trong bản yên tĩnh, phòng có ban công, sân rộng để nướng tiệc.">
+          <button type="button" data-home="lang-tay-homestay">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/lang-tay-homestay-1.webp" alt=""></span>
+            <span class="info"><strong>Làng Tày Homestay</strong>
+              <span class="rating unrated">Chưa có đánh giá</span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>TP Hà Giang</span><span class="price"><b>250.000đ</b><small>/đêm</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="mr-hung-homestay" data-tags="Phòng gia đình · Phòng đôi · Dưới 200k · Giá tốt · Có bữa sáng" data-amenities="Bữa sáng · Thuê xe máy · Wifi miễn phí · Bãi đỗ xe" data-description="Homestay giữa núi rừng ven thành phố, có nhà hàng và quán café, cho thuê xe máy.">
+          <button type="button" data-home="mr-hung-homestay">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/mr-hung-homestay-1.webp" alt=""></span>
+            <span class="info"><strong>Mr Hùng Homestay</strong>
+              <span class="rating unrated">Chưa có đánh giá</span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>TP Hà Giang</span><span class="price"><b>100.000đ</b><small>/đêm</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="lo-lo-homestay-cafe" data-tags="Phòng gia đình · Phòng đôi · Dưới 200k · Giá tốt" data-amenities="Wifi miễn phí · Tiệc nướng BBQ · Phòng tập thể" data-description="Nhà trình tường kiêm nơi giao lưu văn hóa của người Lô Lô, sân vườn hoa trước nhà, ngủ phòng tập thể.">
+          <button type="button" data-home="lo-lo-homestay-cafe">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/lo-lo-homestay-cafe-1.webp" alt=""></span>
+            <span class="info"><strong>Lô Lô Homestay &amp; Cafe</strong>
+              <span class="rating"><svg class="ico star" aria-hidden="true"><use href="#i-star"/></svg> 4,0 <span>(1 đánh giá)</span></span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>Lũng Cú</span><span class="price"><b>100.000đ</b><small>/người</small></span>
+            </span>
+          </button>
+        </article>
+        <article class="stay" data-slug="kikis-house" data-tags="Phòng gia đình · Phòng đôi · Dưới 200k · Giá tốt" data-amenities="Thuê xe máy · Wifi miễn phí · Nước nóng · Phòng tập thể" data-description="Nhà nhiều màu sắc ở trung tâm thành phố, giá rẻ, có phòng tập thể và cho thuê xe máy đi cung đường." hidden>
+          <button type="button" data-home="kikis-house">
+            <span class="thumb"><img src="../../../frontend/public/images/homes/kikis-house-1.webp" alt=""></span>
+            <span class="info"><strong>Kiki’s House</strong>
+              <span class="rating unrated">Chưa có đánh giá</span><span class="location"><svg class="ico pin" aria-hidden="true"><use href="#i-pin"/></svg>TP Hà Giang</span><span class="price"><b>150.000đ</b><small>/người</small></span>
+            </span>
+          </button>
+        </article>
+      </div>
+      <button type="button" class="more" aria-expanded="false">Xem thêm <svg class="ico down" aria-hidden="true"><use href="#i-down"/></svg></button>
+    </section>
+    <section class="box" id="cam-nang">
+      <div class="heading"><h2><svg class="ico book" aria-hidden="true"><use href="#i-book"/></svg>Cẩm nang Hà Giang</h2></div>
+      <div class="guides rail">
+        <button type="button" data-open="lang" data-text="Trong những ngõ nhỏ của Lô Lô Chải, tường đất và mái ngói tạo nên dáng nhà đặc trưng. Từ một số khoảng sân có thể nhìn lên cột cờ trên núi. Đi bộ chậm qua làng là cách để thấy cả những chi tiết nhỏ như hàng rào đá và các khoảng vườn sát nhà.">
+          <img src="../../../frontend/public/images/places/anh-lang-lo-lo-chai.webp" alt=""><span><small>Điểm đến</small><strong>Làng Lô Lô Chải</strong></span><svg class="ico right" aria-hidden="true"><use href="#i-right"/></svg>
+        </button>
+        <button type="button" data-open="cho-phien" data-text="Buổi chợ là dịp người dân quanh Đồng Văn mang nông sản và đồ dùng xuống thị trấn. Đi chậm qua khu rau và hàng ăn để quan sát nhịp mua bán. Có thể kết hợp một vòng phố cổ sau buổi chợ.">
+          <img src="../../../frontend/public/images/places/anh-cho-phien-dong-van.webp" alt=""><span><small>Trải nghiệm</small><strong>Khám phá chợ phiên Đồng Văn</strong></span><svg class="ico right" aria-hidden="true"><use href="#i-right"/></svg>
+        </button>
+        <button type="button" data-open="mua-hoa" data-text="Khi hoa tam giác mạch nở, những khoảnh đất canh tác ở thung lũng Sủng Là có thêm những dải hoa hồng nhạt. Kết hợp thăm làng Lũng Cẩm với một vòng đi bộ ven vườn. Diện tích trồng và thời điểm nở thay đổi theo từng vụ.">
+          <img src="../../../frontend/public/images/places/lang-van-hoa-lung-cam.webp" alt=""><span><small>Theo mùa</small><strong>Ngắm hoa tam giác mạch ở Sủng Là</strong></span><svg class="ico right" aria-hidden="true"><use href="#i-right"/></svg>
+        </button>
+      </div>
+    </section>
+  </main>
+  <footer>
+
+    <div class="wrap note"><a href="index.html">HaGiang Stay</a><span>Bản demo – dữ liệu giả lập, không thu tiền</span><button type="button" data-open="nguon">Nguồn ảnh</button></div>
+  </footer>
+  <nav class="bottom" aria-label="Điều hướng chính"><a href="#dau-trang"><svg class="ico home" aria-hidden="true"><use href="#i-home"/></svg>Trang chủ</a><a href="#danh-muc"><svg class="ico grid" aria-hidden="true"><use href="#i-grid"/></svg>Danh mục</a><a href="khach-05-yeu-thich.html"><svg class="ico heart" aria-hidden="true"><use href="#i-heart"/></svg>Yêu thích</a><a href="khach-03-tin-nhan.html"><svg class="ico chat" aria-hidden="true"><use href="#i-chat"/></svg>Tin nhắn</a><a href="khach-01-tong-quan.html"><svg class="ico user" aria-hidden="true"><use href="#i-user"/></svg>Tài khoản</a></nav>
+  <dialog aria-labelledby="dialog-title">
+    <form method="dialog"><button aria-label="Đóng"><svg class="ico close" aria-hidden="true"><use href="#i-close"/></svg></button></form>
+    <img hidden alt=""><h2 id="dialog-title"></h2><div class="details"></div>
+  </dialog>
+  <template id="nguon">
+    <h2>Nguồn dữ liệu và hình ảnh</h2>
+    <p>Giá, tiện nghi và ảnh lấy từ bộ dữ liệu HaGiang Stay. Điểm đánh giá là dữ liệu giả lập. Lượt yêu thích được đếm trong cơ sở dữ liệu của bản demo.</p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg">Làng văn hóa Lũng Cẩm</a> · NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons</p>
+    <p>Ảnh homestay</p><div class="credits"><a href="https://mia.vn/cam-nang-du-lich/nha-co-homestay-dong-van-homestay-chu-than-ha-giang-mang-dam-chat-dan-toc-mong-10162">Nhà cổ Homestay Chú Thân</a><a href="https://mia.vn/cam-nang-du-lich/bui-homestay-ha-giang-diem-den-binh-yen-noi-cao-nguyen-xanh-9937">Bụi Homestay Đồng Văn</a><a href="https://mia.vn/cam-nang-du-lich/cuc-bac-homestay-ha-giang-diem-den-binh-di-tai-ngoi-lang-dan-toc-10254">Cực Bắc Homestay</a><a href="https://mia.vn/cam-nang-du-lich/long-co-tran-homestay-review-21062">Long Cổ Trấn Homestay &amp; Tea</a><a href="https://mia.vn/cam-nang-du-lich/lo-lo-homestay-cafe-meo-vac-thien-duong-nghi-duong-giua-nui-rung-tay-bac-9946">Lô Lô Homestay &amp; Cafe</a><a href="https://mia.vn/cam-nang-du-lich/auberge-de-meovac-homestay-mang-den-dich-vu-dang-cap-noi-nui-rung-9767">Auberge de Mèo Vạc</a><a href="https://mia.vn/cam-nang-du-lich/vivi-homestay-meo-vac-diem-nghi-duong-hoai-co-noi-nui-rung-dong-bac-10249">Vivi Homestay Mèo Vạc</a><a href="https://mia.vn/cam-nang-du-lich/bong-bang-homestay-ha-giang-diem-den-cao-cap-tren-cao-nguyen-da-10200">Bống Bang Homestay</a><a href="https://mia.vn/cam-nang-du-lich/du-gia-waterfall-hostel-homestay-diem-dung-chan-dam-chat-dan-toc-dat-ha-giang-9975">Du Già Waterfall Hostel</a><a href="https://mia.vn/cam-nang-du-lich/du-gia-stream-lodge-thien-duong-nghi-duong-ben-suoi-10503">Du Già Stream Lodge</a><a href="https://mia.vn/cam-nang-du-lich/lang-tay-homestay-ha-giang-diem-den-dang-tien-noi-cao-nguyen-9958">Làng Tày Homestay</a><a href="https://mia.vn/cam-nang-du-lich/mr-hung-homestay-ha-giang-diem-den-mang-hoi-tho-cua-nui-rung-10224">Mr Hùng Homestay</a><a href="https://mia.vn/cam-nang-du-lich/kiki-s-house-ha-giang-diem-den-tien-nghi-noi-cao-nguyen-da-9877">Kiki’s House</a></div>
+  </template>
+  <template id="ho-tro">
+    <h2>Hướng dẫn đặt chỗ</h2>
+    <p>Chọn homestay, ngày ở và số khách rồi gửi yêu cầu. Với chỗ ở xác nhận tức thì, bạn không cần chờ chủ nhà duyệt.</p>
+    <p>Bạn có thể nhắn tin cho chủ nhà để hỏi về đường đi hoặc giờ nhận phòng. Bản demo không thu tiền.</p>
+    <a href="khach-02-yeu-cau.html">Xem yêu cầu đặt chỗ <svg class="ico arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </template>
+  <script>
+    // Chỉ minh họa tương tác trong trang. Không gửi yêu cầu hoặc lưu thay đổi.
+    const find = selector => document.querySelector(selector);
+    const all = selector => [...document.querySelectorAll(selector)];
+    const slides = all('.slide');
+    const dots = all('[data-slide]');
+    let current = 0;
+    function showSlide(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.hidden = i !== current;
+        dots[i].setAttribute('aria-pressed', i === current);
+      });
+    }
+    dots.forEach((dot, i) => dot.onclick = () => showSlide(i));
+    all('[data-step]').forEach(btn => btn.onclick = () => showSlide(current + Number(btn.dataset.step)));
+    const gallery = find('.carousel');
+    let startX, startY;
+    gallery.ontouchstart = e => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    };
+    gallery.ontouchend = e => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > Math.max(40, Math.abs(e.changedTouches[0].clientY - startY))) {
+        showSlide(current + (dx > 0 ? -1 : 1));
+      }
+    };
+
+    const cards = all('.stay');
+    const more = find('.more');
+    const search = find('input[type=search]');
+    const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('đ', 'd');
+    function filter(query, freeText = false) {
+      const value = query.trim() || 'Tất cả';
+      const reset = value === 'Tất cả';
+      const term = normalize(value);
+      let count = 0;
+      for (const card of cards) {
+        const {tags, amenities, description} = card.dataset;
+        const terms = [card.querySelector('.location').textContent, ...tags.split(' · '), ...amenities.split(' · ')];
+        const haystack = normalize([card.querySelector('strong').textContent, description, ...terms].join(' '));
+        const match = reset || (freeText ? haystack.includes(term) : terms.some(t => normalize(t).startsWith(term)));
+        if (match) count++;
+        card.hidden = !match || (reset && count > 12);
+      }
+      const summary = find('.summary');
+      summary.hidden = reset;
+      summary.querySelector('span').textContent = count ? value + ' · ' + count + ' homestay' : 'Không tìm thấy “' + value + '”';
+      all('.tabs button').forEach(tab => tab.setAttribute('aria-pressed', tab.dataset.filter === value));
+      more.hidden = !reset;
+      more.setAttribute('aria-expanded', 'false');
+      more.firstChild.textContent = 'Xem thêm ';
+      search.value = freeText && !reset ? value : '';
+      find('#goi-y').scrollIntoView();
+    }
+    all('[data-filter]').forEach(btn => btn.onclick = () => filter(btn.dataset.filter));
+    search.form.onsubmit = e => { e.preventDefault(); filter(search.value, true); };
+    more.onclick = () => {
+      const expanded = more.getAttribute('aria-expanded') === 'true';
+      cards[12].hidden = expanded;
+      more.setAttribute('aria-expanded', !expanded);
+      more.firstChild.textContent = expanded ? 'Xem thêm ' : 'Thu gọn ';
+    };
+
+    const modal = find('dialog');
+    const body = find('.details');
+    const title = find('#dialog-title');
+    const cover = modal.querySelector('img');
+    function openPanel(heading, image, ...lines) {
+      title.textContent = heading;
+      cover.hidden = !image;
+      if (image) cover.src = image.src;
+      body.replaceChildren(...lines.map(line => {
+        const p = document.createElement('p');
+        p.textContent = line;
+        return p;
+      }));
+      modal.showModal();
+    }
+    all('[data-home]').forEach(btn => btn.onclick = () => {
+      const item = cards.find(card => card.dataset.slug === btn.dataset.home);
+      openPanel(item.querySelector('strong').textContent, item.querySelector('img'),
+        item.querySelector('.location').textContent + ' · ' + item.querySelector('.price').textContent,
+        item.dataset.description, item.dataset.amenities);
+      const chat = find('.actions a:last-child').cloneNode(true);
+      chat.textContent = 'Nhắn tin cho chủ nhà';
+      body.append(chat);
+    });
+    all('[data-open]').forEach(btn => btn.onclick = () => {
+      const key = btn.dataset.open;
+      const guide = find('.guides [data-open="' + key + '"]');
+      if (guide) return openPanel(guide.querySelector('strong').textContent, guide.querySelector('img'), guide.dataset.text);
+      const template = document.getElementById(key);
+      if (template) {
+        const content = template.content.cloneNode(true);
+        openPanel(content.querySelector('h2').textContent);
+        content.querySelector('h2').remove();
+        body.append(content);
+        return;
+      }
+    });
+    modal.onclick = e => {
+      const {left, right, top, bottom} = modal.getBoundingClientRect();
+      if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) modal.close();
+    };
+  </script>
+</body>
+</html>
