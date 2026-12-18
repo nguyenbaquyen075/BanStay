@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
 import Icon from './Icon';
+import { isDate, searchError, shiftDate, todayVN } from '../lib/booking';
 import PhotoCredit from './PhotoCredit';
+import { slides } from './heroSlides';
+import { PostcardBanner } from './ScenicBanner';
+import { SeasonLink } from './HomeHighlights';
+import { priceLabel } from './StayCard';
 
-const commons = 'https://commons.wikimedia.org/wiki/File:';
-const slides = [
-  { name: 'Dốc Thẩm Mã', image: '/images/places/doc-tham-ma.webp', credit: 'NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons', creditUrl: commons + 'D%E1%BB%91c_Th%E1%BA%A9m_M%C3%A3_2022_-_NKS.jpg' },
-  { name: 'Đèo Mã Pí Lèng', image: '/images/places/deo-ma-pi-leng.webp', credit: 'Hoach Le Dinh · CC0 · Wikimedia Commons', creditUrl: commons + 'M%C3%A3_P%C3%AD_L%C3%A8ng,_Vietnam.jpg' },
-  { name: 'Sông Nho Quế', image: '/images/places/song-nho-que-va-hem-tu-san.webp', credit: 'NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons', creditUrl: commons + 'S%C3%B4ng_Nho_Qu%E1%BA%BF_2022_-_NKS.jpg' },
-  { name: 'Ruộng bậc thang mùa nước đổ', image: '/images/places/ruong-nuoc-do-ha-giang.webp', credit: 'Quangpraha · CC0 · Wikimedia Commons', creditUrl: commons + 'Terraced_paddy_fields,_Ha_Giang,_Vietnam.jpg' },
-  { name: 'Ruộng bậc thang Hoàng Su Phì', image: '/images/places/ruong-bac-thang-hoang-su-phi.webp', credit: 'NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons', creditUrl: commons + 'Ru%E1%BB%99ng_b%E1%BA%ADc_thang_B%E1%BA%A3n_Ph%C3%B9ng_1_-_NKS.jpg' },
-  { name: 'Cao nguyên đá Đồng Văn', image: '/images/places/cao-nguyen-da-dong-van.webp', credit: 'NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons', creditUrl: commons + 'Cao_nguy%C3%AAn_%C4%91%C3%A1_%C4%90%E1%BB%93ng_V%C4%83n_-_NKS.jpg' },
-];
+const bedroom = { image: '/images/demo/phong-ngu.webp' };
+
 const SLIDE_MS = 6500;
 
 function useSlideshow(count) {
@@ -26,17 +24,109 @@ function useSlideshow(count) {
   return { ...state, paused, go, setPaused };
 }
 
-function validDate(value) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) ? value : '';
-}
-
-export default function Hero({ areas, onSearch, initial = {}, stats = [] }) {
-  const [dates, setDates] = useState({ checkIn: validDate(initial.checkIn), checkOut: validDate(initial.checkOut) });
+function StaySearch({ areas, onSearch, initial }) {
+  const [dates, setDates] = useState({ checkIn: isDate(initial.checkIn) ? initial.checkIn : '', checkOut: isDate(initial.checkOut) ? initial.checkOut : '' });
+  const [error, setError] = useState(searchError(initial));
   function submit(e) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    onSearch(Object.fromEntries(form));
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    const message = Array.from(e.currentTarget.elements).some(field => field.validity?.badInput)
+      ? 'Kiểm tra lại ngày lưu trú và khoảng giá đã nhập.' : searchError(fields);
+    setError(message);
+    if (!message) onSearch(fields);
   }
+  return (
+    <form className="search" onSubmit={submit} noValidate onChange={() => setError('')}>
+      <label>
+        <Icon name="pin" />
+        <span>
+          Khu vực
+          <select aria-label="Khu vực" name="destination" key={areas.length} defaultValue={initial.area || ''}>
+            <option value="">Hà Giang</option>
+            {initial.area?.includes(',') && <option value={initial.area}>{initial.area.split(',').length} khu vực</option>}
+            {areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select>
+        </span>
+      </label>
+      {Object.entries(dates).map(([key, value]) => (
+        <label key={key}>
+          <Icon name="calendar" />
+          <span>
+            {key === 'checkIn' ? 'Nhận phòng' : 'Trả phòng'}
+            <span className="date-field">
+              {value ? value.split('-').reverse().join('/') : 'Chọn ngày'}
+              <input
+                type="date"
+                name={key}
+                aria-label={key === 'checkIn' ? 'Nhận phòng' : 'Trả phòng'}
+                value={value}
+                onClick={(e) => e.target.showPicker?.()}
+                min={key === 'checkOut' ? shiftDate(dates.checkIn || todayVN(), 1) : todayVN()}
+                onChange={(e) =>
+                  setDates({ ...dates, [key]: e.target.value })
+                }
+              />
+            </span>
+          </span>
+        </label>
+      ))}
+      <label>
+        <Icon name="users" />
+        <span>
+          Số khách
+          <select name="guests" aria-label="Số khách" defaultValue={initial.guests || '2'}>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+              <option key={n} value={n}>
+                {n} khách
+              </option>
+            ))}
+          </select>
+        </span>
+      </label>
+      <div className="search-budget">
+        <Icon name="coins" />
+        <div>Khoảng giá / đêm (đ)
+          <div>
+            <input aria-label="Giá thấp nhất" name="minPrice" type="number" inputMode="numeric" min="0" placeholder="Từ" defaultValue={initial.minPrice} />
+            <span>–</span>
+            <input aria-label="Giá cao nhất" name="maxPrice" type="number" inputMode="numeric" min="0" placeholder="Đến" defaultValue={initial.maxPrice} />
+          </div>
+        </div>
+      </div>
+      <button className="green">
+        <Icon name="search" />
+        Tìm homestay
+      </button>
+      {error && <p role="alert" className="bk-error">{error}</p>}
+    </form>
+  );
+}
+
+export default function Hero({ isHome, areas, cheapest, initial = {}, onSearch }) {
+  const first = cheapest?.data[0];
+  const total = cheapest?.pagination.total;
+  const search = <StaySearch key={[initial.area, initial.guests, initial.checkIn, initial.checkOut, initial.minPrice, initial.maxPrice].join('|')}
+    areas={areas} initial={initial} onSearch={onSearch} />;
+  if (isHome) return <div className="stay-hero">
+    <PostcardBanner label="HaGiang Stay" title="Tìm homestay tại" postcard={bedroom} photos={slides} badge={<SeasonLink />}>
+      <div className="stay-stats">
+        {total != null && <span><Icon name="home" />{total} homestay</span>}
+        {areas.length > 0 && <span><Icon name="pin" />{areas.length} khu vực</span>}
+        {first && <span><Icon name="coins" />Từ {priceLabel(first)}{first.priceUnit === 'người' && '/người'}/đêm</span>}
+      </div>
+    </PostcardBanner>
+    {search}
+  </div>;
+
+  const stats = [
+    ['home', total, 'Homestay mẫu'],
+    ['pin', areas.length || undefined, 'Khu vực'],
+    ['users', first && priceLabel(first), 'Giá tham khảo'],
+  ].filter(([, value]) => value !== undefined);
+  return <CatalogHero stats={stats}>{search}</CatalogHero>;
+}
+
+function CatalogHero({ stats, children }) {
   const show = useSlideshow(slides.length);
   const slide = slides[show.active];
   return (
@@ -44,19 +134,19 @@ export default function Hero({ areas, onSearch, initial = {}, stats = [] }) {
       <div className="hero-slides" aria-hidden="true">
         {slides.map((item, index) => (
           <img key={item.image} src={item.image} alt="" loading={index ? 'lazy' : 'eager'}
-            srcSet={`${item.image} 1200w, ${item.image.replace('.webp', '-2560.webp')} 2560w`} sizes="min(1280px, 94vw)"
+            srcSet={item.srcSet} sizes="min(1280px, 94vw)"
             className={['kb-' + (index % 4), index === show.active && 'is-active', index === show.prev && 'is-prev'].filter(Boolean).join(' ')} />
         ))}
       </div>
       <div className="hero-copy">
         <span className="eyebrow">
-          <Icon name="leaf" size={17} /> Hệ thống đặt homestay toàn Hà Giang
+          <Icon name="leaf" size={17} /> Bản demo – dữ liệu giả lập
         </span>
         <h1>
           Tìm homestay tại <span>Hà Giang</span>
         </h1>
         <p>
-          Homestay thật dọc cung đường ・ Ảnh thực tế ・ Liên hệ trực tiếp chủ nhà
+          Xem giá tham khảo, nhắn tin và gửi yêu cầu đến chủ nhà.
         </p>
         <div className="stats">
           {stats.map(([icon, value, label]) => (
@@ -70,64 +160,7 @@ export default function Hero({ areas, onSearch, initial = {}, stats = [] }) {
           ))}
         </div>
       </div>
-      <form className="search" onSubmit={submit}>
-        <label>
-          <Icon name="pin" />
-          <select aria-label="Điểm đến" name="destination" key={areas.length} defaultValue={initial.area || ''}>
-            <option value="">Hà Giang</option>
-            {areas.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {Object.entries(dates).map(([key, value]) => (
-          <label key={key}>
-            <Icon name="calendar" />
-            <span>
-              {key === 'checkIn' ? 'Nhận phòng' : 'Trả phòng'}
-              <span className="date-field">
-                {value ? value.split('-').reverse().join('/') : 'Chọn ngày'}
-                <input
-                  type="date"
-                  name={key}
-                  aria-label={key === 'checkIn' ? 'Nhận phòng' : 'Trả phòng'}
-                  value={value}
-                  onClick={(e) => e.target.showPicker?.()}
-                  min={
-                    key === 'checkOut' && dates.checkIn
-                      ? new Date(Date.parse(dates.checkIn) + 86400000)
-                          .toISOString()
-                          .slice(0, 10)
-                      : undefined
-                  }
-                  onChange={(e) =>
-                    setDates({ ...dates, [key]: e.target.value })
-                  }
-                />
-              </span>
-            </span>
-          </label>
-        ))}
-        <label>
-          <Icon name="users" />
-          <span>
-            Số khách
-            <select name="guests" aria-label="Số khách" defaultValue={initial.guests || '2'}>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                <option key={n} value={n}>
-                  {n} khách
-                </option>
-              ))}
-            </select>
-          </span>
-        </label>
-        <button className="green">
-          <Icon name="search" />
-          Tìm homestay
-        </button>
-      </form>
+      {children}
       <div className={'hero-meta' + (show.paused ? ' is-paused' : '')} onMouseEnter={() => show.setPaused(true)} onMouseLeave={() => show.setPaused(false)}
         onFocus={() => show.setPaused(true)} onBlur={() => show.setPaused(false)}>
         <span className="hero-place" aria-live="polite">
