@@ -66,6 +66,12 @@ test('Khoảng giá và sức chứa phải khớp cùng một loại phòng', a
   assert.equal(result.roomId, family.id);
   assert.equal(result.price, family.price);
   assert.equal(matchRooms(homes, rooms, { guests: 11 }).length, 0);
+  const group = { guests: 6, rooms: 'auto', minPrice: double.price * 3, maxPrice: double.price * 3 };
+  const [choice] = matchRooms(homes, rooms, group);
+  assert.equal(choice.roomId, double.id);
+  assert.equal(choice.roomCount, 3);
+  assert.equal(choice.price, double.price * 3);
+  assert.deepEqual(matchRooms(homes, [{ ...double, available: 2 }], group), []);
   assert.ok(searchError({ minPrice: '500', maxPrice: '400' }));
   assert.ok(searchError({ maxPrice: '-10' }));
   assert.ok(searchError({ guests: 0 }));

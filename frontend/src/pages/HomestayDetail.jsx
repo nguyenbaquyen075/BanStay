@@ -22,6 +22,7 @@ import { checkoutUrl, soldOut } from '../lib/booking';
 
 function StayBooking({ home, booking }) {
   const navigate = useNavigate();
+  const count = booking.selection.rooms;
   const proceed = () => navigate(checkoutUrl(home.slug, booking.selection));
   return <aside id="gui-yeu-cau" className="bk-card bk-stack bk-sticky bk-reserve journal-ticket" aria-label="Gửi yêu cầu đặt chỗ">
     <div><h2>Gửi yêu cầu đặt chỗ</h2>
@@ -32,8 +33,8 @@ function StayBooking({ home, booking }) {
     <button className="green" disabled={home.paused || booking.checking || !!booking.cost.error} onClick={proceed}><Icon name="calendar" />Gửi yêu cầu đặt chỗ</button>
     <Link className="bk-secondary" to={'/tin-nhan?homestay=' + home.slug}><Icon name="chat" />Nhắn tin cho chủ nhà</Link>
     <div className="od-mobile-book">
-      <span>{booking.room?.name || 'Loại phòng'}<br />
-        {booking.room && <strong>{formatPrice(booking.room.price)} / đêm</strong>}</span>
+      <span>{booking.room?.name || 'Loại phòng'}{count > 1 && ' × ' + count}<br />
+        {booking.room && !booking.cost.error && <strong>{formatPrice(booking.room.price * count)} / đêm</strong>}</span>
       <button className="green" onClick={() => document.getElementById('gui-yeu-cau').scrollIntoView()}>Chọn ngày</button>
     </div>
   </aside>;

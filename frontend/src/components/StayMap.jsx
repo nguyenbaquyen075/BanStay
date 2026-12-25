@@ -33,7 +33,8 @@ function MapCard({ homes, point, destination, search, close }) {
         : (point.priceTo ? 'Từ ' : '') + priceLabel(point) + ' / ' + priceUnit(point)}</small>
       {destination && <NearbyLink place={point} homes={homes} />}
       {point.coordsApprox && <small>Vị trí gần đúng</small>}
-      <Link to={(destination ? '/diem-den/' : '/homestays/') + point.slug}
+      <Link to={destination ? '/diem-den/' + point.slug : '/homestays/' + point.slug +
+        (point.selection ? '?' + new URLSearchParams(point.selection) : '')}
         state={destination ? { search } : undefined}>Xem chi tiết <Icon name="arrow" size={14} /></Link>
     </div>
     <button type="button" aria-label="Đóng thông tin" onClick={close}><Icon name="x" size={16} /></button>

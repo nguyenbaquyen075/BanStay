@@ -285,8 +285,7 @@ export function StayCatalog({ saved, toggle, places, stays, areas, isHome = fals
                 key={h.slug}
                 home={h} place={place}
                 km={ranked?.[start + index].km}
-                selection={{ roomId: h.roomId, guests: filters.get('guests'),
-                  ...(params.get('checkIn') && { checkIn: params.get('checkIn'), checkOut: params.get('checkOut') }) }}
+                selection={h.selection}
                 selected={selectedSlug === h.slug}
                 onHighlight={setHovered}
                 saved={Boolean(saved[h.slug])}

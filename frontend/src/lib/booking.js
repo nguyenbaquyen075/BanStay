@@ -49,9 +49,17 @@ export function matchRooms(homes, rooms, filters) {
   const ceiling = maxPrice == null || maxPrice === '' ? Infinity : +maxPrice;
   const result = [];
   for (const home of homes) {
-    const matches = rooms.filter(r => r.slug === home.slug && !soldOut(r, filters) && r.maxGuests >= +guests &&
-      r.price >= +(minPrice || 0) && r.price <= ceiling).sort((a, b) => a.price - b.price);
-    if (matches.length) result.push({ ...home, roomId: matches[0].id, price: matches[0].price,
+    const matches = [];
+    for (const room of rooms) {
+      if (room.slug !== home.slug || soldOut(room, filters)) continue;
+      const auto = filters.rooms === 'auto';
+      const count = auto ? Math.ceil(guests / room.maxGuests) : Number(filters.rooms ?? 1);
+      const price = auto ? room.price * count : room.price;
+      if (count > (room.available ?? room.quantity) || room.maxGuests * count < guests) continue;
+      if (price >= +(minPrice || 0) && price <= ceiling) matches.push({ id: room.id, count, price });
+    }
+    matches.sort((a, b) => a.price - b.price);
+    if (matches.length) result.push({ ...home, roomId: matches[0].id, roomCount: matches[0].count, price: matches[0].price,
       priceTo: matches.at(-1).price, priceText: '', priceUnit: 'đêm' });
   }
   if (sort === 'price_asc') result.sort((a, b) => a.price - b.price);

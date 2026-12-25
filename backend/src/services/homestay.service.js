@@ -44,7 +44,7 @@ export function findAll(db, user, query = {}) {
   const filters = {
     areas: split(area),
     guests: number(guests, 1),
-    rooms: number(rooms, 1),
+    rooms: rooms === 'auto' ? 'auto' : number(rooms, 1),
     min: number(minPrice, 0, 0),
     max: number(maxPrice, Number.MAX_SAFE_INTEGER, 0),
     checkIn,
@@ -118,7 +118,7 @@ export function listings(db, user, { filters, slug, ownerId, id, status, manage 
     AND price BETWEEN ? AND ? ORDER BY price,id`,
     ...(filters?.checkIn ? [filters.checkOut, filters.checkIn] : []),
     keys,
-    filters?.min ?? 0,
+    filters?.rooms === 'auto' ? 0 : filters?.min ?? 0,
     filters?.max ?? 1e9,
   );
   const amenities = byHome(
@@ -132,7 +132,14 @@ export function listings(db, user, { filters, slug, ownerId, id, status, manage 
   );
   const result = [];
   for (const h of homes) {
-    const roomTypes = (rooms.get(h.id) || []).filter(
+    const types = rooms.get(h.id) || [];
+    const auto = filters?.rooms === 'auto';
+    const roomTypes = auto ? types.map(room => {
+      const count = Math.ceil(filters.guests / room.capacity);
+      return { ...room, count, nightlyTotal: count * room.price };
+    }).filter(room => room.available >= room.count &&
+      room.nightlyTotal >= filters.min && room.nightlyTotal <= filters.max)
+      .sort((a, b) => a.nightlyTotal - b.nightlyTotal) : types.filter(
       (r) => !filters || (r.capacity * filters.rooms >= filters.guests && r.available >= filters.rooms),
     );
     if (filters && !roomTypes.length) continue;
@@ -163,8 +170,9 @@ export function listings(db, user, { filters, slug, ownerId, id, status, manage 
       description: h.description,
       rating: h.rating,
       reviewCount: h.review_count,
-      price: roomTypes[0]?.price ?? null,
-      priceTo: roomTypes.at(-1)?.price ?? null,
+      ...(auto && { roomCount: roomTypes[0].count }),
+      price: roomTypes[0]?.nightlyTotal ?? roomTypes[0]?.price ?? null,
+      priceTo: roomTypes.at(-1)?.nightlyTotal ?? roomTypes.at(-1)?.price ?? null,
       priceUnit: 'đêm',
       maxGuests: Math.max(0, ...roomTypes.map((r) => r.capacity)),
       roomTypes,

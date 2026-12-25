@@ -378,7 +378,15 @@ test('TC21 – Nhiều phòng và điều chỉnh số lượng khi đã có kh�
   await call('/owner/room-types/1', 'PATCH', 'owner1', { quantity: 1 }, 409);
   const query = '/homestays?rooms=2&guests=4&checkIn=2033-01-02&checkOut=2033-01-04';
   assert.ok((await get(query)).every((h) => h.id !== 1));
+  const auto = query.replace('rooms=2', 'rooms=auto');
+  assert.ok((await get(auto)).every(h => !h.roomTypes.some(r => r.id === 1)));
   await status(b.id, 'cancelled', 'guest2');
+  const price = db.prepare('SELECT price FROM room_types WHERE id=1').get().price * 2;
+  const matches = await get(auto + '&minPrice=' + price + '&maxPrice=' + price);
+  const choice = matches.find(h => h.id === 1);
+  assert.equal(choice.price, price);
+  assert.equal(choice.roomCount, 2);
+  assert.equal(choice.roomTypes[0].id, 1);
   assert.ok((await get(query)).some((h) => h.id === 1 && h.roomTypes[0].available === 2));
 });
 test('TC22 – Không giả mạo chủ, người gửi, khách hoặc trạng thái ban đầu', async () => {

@@ -55,7 +55,7 @@ Các đường dẫn dưới đây dùng `GET`, không yêu cầu phiên. Chỉ 
 |---|---|
 | `area` | Một hoặc nhiều mã từ `/areas` cách nhau bằng dấu phẩy. Khớp một trong các mã. |
 | `minPrice,maxPrice` | Giá tham khảo theo đồng cho một phòng mỗi đêm. Số nguyên không âm, tính cả biên dưới và trên. |
-| `guests,rooms` | Số nguyên dương, mặc định mỗi giá trị là 1. Loại phòng phải có đủ số phòng và `capacity × rooms ≥ guests`. |
+| `guests,rooms` | Số nguyên dương, mặc định mỗi giá trị là 1. Loại phòng phải có đủ số phòng và `capacity × rooms ≥ guests`. Với `rooms=auto`, hệ thống chọn số phòng cùng loại tối thiểu cho cả nhóm. Bộ lọc giá, sắp xếp và giá hiển thị tính theo tổng mỗi đêm. `roomCount` là số phòng của phương án rẻ nhất. |
 | `checkIn,checkOut` | Gửi đủ hai ngày lịch hợp lệ, ngày trả sau ngày nhận. Ngày trả không chiếm phòng. |
 | `amenities` | Tên tiện nghi cách nhau bằng dấu phẩy. Phải có đủ tất cả, không phân biệt hoa thường. |
 | `instantBook` | `true` chỉ lấy nhà bật xác nhận tức thì và đang nhận yêu cầu. Bỏ qua hoặc gửi `false` để xem cả hai chế độ. Lọc trước khi phân trang. |
