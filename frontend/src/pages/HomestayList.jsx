@@ -6,7 +6,9 @@ import { displayDate, searchError } from '../lib/booking';
 import useResource from '../api/useResource';
 import Hero from '../components/Hero';
 import Filters from '../components/Filters';
-import StayCard from '../components/StayCard';
+import StayCard, { priceLabel } from '../components/StayCard';
+import { CatalogBanner } from '../components/ScenicBanner';
+import { slides } from '../components/heroSlides';
 import StayMap from '../components/StayMap';
 import Icon from '../components/Icon';
 import Dialog from '../components/Dialog';
@@ -56,6 +58,41 @@ export default function HomestayList(props) {
   const stays = useResource(loadHomes);
   const areas = useResource(homestayApi.areas);
   return <StayCatalog {...props} places={places} stays={stays} areas={areas} />;
+}
+
+const catalogSlides = [slides[0], {
+  name: 'Làng văn hóa Lũng Cẩm',
+  image: '/images/places/lang-van-hoa-lung-cam.webp',
+  credit: 'NKSTTSSHNVN · CC BY-SA 4.0 · Wikimedia Commons',
+  creditUrl: 'https://commons.wikimedia.org/wiki/File:Nh%C3%A0_tr%C3%ACnh_t%C6%B0%E1%BB%9Dng_%E1%BB%9F_L%C5%A9ng_C%E1%BA%A9m_-_NKS.jpg',
+}, slides[2]];
+const roomPhoto = { image: '/images/demo/phong-ngu.webp' };
+
+function HomestayBanner({ areas, selected, total, homes }) {
+  const region = selected.length === 1 && areas.find(area => area.id === selected[0])?.name;
+  const cheapest = total > 0 && homes.reduce((best, home) => home.price < best.price ? home : best);
+  return (
+    <CatalogBanner label="Homestay" title="Homestay ở" region={region} photos={catalogSlides} postcard={roomPhoto}>
+      {total !== undefined && <>{total} homestay · </>}
+      {cheapest && <><span>giá tham khảo </span>từ {priceLabel(cheapest)}{cheapest.priceUnit === 'người' && '/người'}/đêm · </>}
+      {total === undefined ? 'Dữ liệu giả lập' : 'dữ liệu giả lập'}
+    </CatalogBanner>
+  );
+}
+
+function CatalogAreas({ areas, selected, onSelect }) {
+  if (!areas.length) return null;
+  const all = { id: '', name: 'Tất cả', count: areas.reduce((sum, area) => sum + area.count, 0) };
+  return (
+    <div className="catalog-areas" role="group" aria-label="Chọn nhanh khu vực">
+      {[all, ...areas].map(({ id, name, count }) => (
+        <button key={id} type="button" className="btn" aria-pressed={id ? selected.includes(id) : !selected.length}
+          onClick={() => onSelect(id)}>
+          {name} <span>{count}</span>
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export function StayCatalog({ saved, toggle, places, stays, areas, isHome = false }) {
@@ -131,7 +168,7 @@ export function StayCatalog({ saved, toggle, places, stays, areas, isHome = fals
     const target = Math.floor(homes.indexOf(home) / pageSize) + 1;
     if (target !== page) change({ page: target === 1 ? null : target });
   }
-  const heading = useReveal('h2');
+  const results = useReveal('.result-head h2, .home-card, .results-more', homes, page);
   function change(values) {
     const next = new URLSearchParams(params);
     for (const [key, value] of Object.entries(values)) {
@@ -190,17 +227,21 @@ export function StayCatalog({ saved, toggle, places, stays, areas, isHome = fals
   }
   if (guests !== '2') addChip('guests', guests + ' khách', { guests: null });
   if (place) chips.push({ key: 'near', label: `Trong ${RADIUS_KM} km quanh ${place.name}`, remove: () => selectPlace(null) });
+  const resultTitle = total === undefined ? 'Homestay' : total + ' homestay';
   return (
-    <div className={isHome ? 'stay-catalog stay-home' : 'stay-catalog'}>
-      <Hero isHome={isHome} homes={stays.data} initial={Object.fromEntries(params)}
+    <div className={isHome ? 'stay-catalog stay-home' : 'stay-catalog stay-results'}>
+      {!isHome && <HomestayBanner areas={areas.data || []} selected={selected.areas} total={total} homes={homes} />}
+      <Hero isHome={isHome} mobile={panel.compact} homes={stays.data} initial={Object.fromEntries(params)}
         areas={areas.data || []} onSearch={submit} />
+      {!isHome && <CatalogAreas areas={areas.data || []} selected={selected.areas}
+        onSelect={area => change({ area, page: null })} />}
       <main className={'workspace' + (!panel.compact && !panel.open ? ' filters-hidden' : '')} id="ket-qua">
         {!panel.compact && <aside id="stay-filters" className="sidebar" hidden={!panel.open}>{filterBox}</aside>}
-        <section className="results">
-          <header className="result-head" ref={isHome ? heading : null}>
-            <h2 aria-live="polite">
-              {total === undefined ? 'Homestay' : total + ' homestay'} tại <mark>Hà Giang</mark>
-            </h2>
+        <section className="results" ref={results}>
+          <header className="result-head">
+            {isHome
+              ? <h2 aria-live="polite">{resultTitle} tại <mark>Hà Giang</mark></h2>
+              : <h2 aria-live="polite">{resultTitle}</h2>}
             <button ref={filterTrigger} className="filter-trigger" aria-expanded={panel.open} aria-controls="stay-filters"
               onClick={() => panel.setOpen(!panel.open)}>
               <Icon name="sliders" size={16} />

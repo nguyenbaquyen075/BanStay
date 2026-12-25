@@ -86,7 +86,7 @@ export default function HomestayDetail({ saved, toggle }) {
 
 function StayDetail({ h, params, saved, toggle }) {
   const { slug } = h;
-  const reveal = useReveal('.bk-info > section:first-child, .place-nearby', h);
+  const reveal = useReveal('.bk-info > section, .place-nearby', h);
   const [photo, setPhoto] = useState(null);
   const booking = useBooking(h, params);
   const {hash}=useLocation();

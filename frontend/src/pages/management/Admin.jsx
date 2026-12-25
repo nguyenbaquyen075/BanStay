@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { roles } from '../../components/AccountState';
 import { management as api } from '../../lib/store';
@@ -40,10 +40,24 @@ function UserDetail({id,reload:reloadList}){
   }}</Data>;
 }
 const loadUsers=signal=>Promise.all([api.users(signal),api.homes(true,signal),api.bookings(true,signal)]);
+function useDetailSelection(initialId) {
+  const [selected, setSelected] = useState(initialId);
+  const panel = useRef(null);
+  function choose(row) {
+    setSelected(row.id);
+    if (window.matchMedia?.('(max-width: 1230px)').matches) {
+      panel.current?.focus({ preventScroll: true });
+      panel.current?.scrollIntoView({ block: 'start' });
+    }
+  }
+  return { selected, setSelected, choose, panel };
+}
+
 export function Users(){
   const {user}=useWorkspace();
   const {id}=useParams();
-  const [selected,setSelected]=useState(id),[page,setPage]=useState(1),[q,setQ]=useState(''),[role,setRole]=useState(''),[state,setState]=useState(''),[sort,setSort]=useState('');
+  const {selected,setSelected,choose,panel}=useDetailSelection(id);
+  const [page,setPage]=useState(1),[q,setQ]=useState(''),[role,setRole]=useState(''),[state,setState]=useState(''),[sort,setSort]=useState('');
   const update=set=>v=>{set(v);setPage(1);setSelected(null);};
   return <><Title>Người dùng</Title><Data load={loadUsers}>{([users,homes,requests],reload)=>{
     const filtered=users.filter(u=>(!role||role===u.role)&&(!state||String(Number(u.locked))===state)&&normalize([u.name,u.email]).includes(normalize(q)));
@@ -60,12 +74,14 @@ export function Users(){
       <Select label="Trạng thái" choices={{0:'Hoạt động',1:'Đã khoá'}} value={state} onChange={update(setState)}/>
       <Select label="Sắp xếp" choices={{'':'Theo mã',name:'Tên A–Z',recent:'Mới nhất'}} all={false} value={sort} onChange={update(setSort)}/></div>
     </section>
-    <div className="grid details"><section className="card"><Table rows={shown} selected={chosen?.id} choose={u=>setSelected(u.id)} className="users compact"
-      columns={[[ 'Tên và email',u=><button className="user-link" onClick={()=>setSelected(u.id)}><Person name={u.name} sub={u.email}/>{user.id===u.id&&<small>Tài khoản của bạn</small>}</button>],
+    <div className="grid details"><section className="card"><Table rows={shown} selected={chosen?.id} choose={choose} className="users compact"
+      columns={[[ 'Tên và email',u=><button className="user-link" onClick={()=>choose(u)}><Person name={u.name} sub={u.email}/>{user.id===u.id&&<small>Tài khoản của bạn</small>}</button>],
         ['Vai trò',u=>roles[u.role]],['Homestay / Yêu cầu',u=>u.role==='owner'?homes.filter(h=>h.ownerId===u.id).length+' homestay':u.role==='guest'?requests.filter(r=>r.guestId===u.id).length+' yêu cầu':'—'],
         ['Ngày tạo',u=>date(u.createdAt),'num'],['Trạng thái',u=><LockState account={u}/>]]}/>
       <Pages count={filtered.length} page={active} setPage={n=>{setPage(n);setSelected(null);}}/></section>
-      {chosen&&<UserDetail key={chosen.id} id={chosen.id} reload={reload}/>}</div></>;
+      <div ref={panel} tabIndex={-1} className="detail-target">
+        {chosen&&<UserDetail key={chosen.id} id={chosen.id} reload={reload}/>}
+      </div></div></>;
   }}</Data></>;
 }
 const actions={'announcement.create':'Gửi thông báo hệ thống','auth.login':'Đăng nhập','auth.login_failed':'Đăng nhập thất bại','auth.password':'Đổi mật khẩu','auth.reset':'Đặt lại mật khẩu',
@@ -166,17 +182,18 @@ function Violation({id,reload}){
   }}</Data>;
 }
 export function Violations(){
-  const [tab,setTab]=useState(''),[type,setType]=useState(''),[reason,setReason]=useState(''),[selected,setSelected]=useState(null);
+  const [tab,setTab]=useState(''),[type,setType]=useState(''),[reason,setReason]=useState('');
+  const {selected,setSelected,choose,panel}=useDetailSelection(null);
   return <><Title>Báo cáo vi phạm</Title><Data load={api.violations}>{(rows,reload)=>{
     const shown=rows.filter(r=>(!tab||r.status===tab)&&(!type||r.targetType===type)&&(!reason||r.reason===reason));
     const chosen=shown.find(r=>r.id===selected)||shown[0];
     return <div className="grid details"><section className="card">
       <Tabs values={{'':'Tất cả',...reportStates}} counts={{'':rows.length,...countBy(rows,'status')}} active={tab} onChange={v=>{setTab(v);setSelected(null);}}/>
       <div className="filter"><Select label="Loại" choices={targetNames} value={type} onChange={setType}/><Select label="Lý do" choices={reasons} value={reason} onChange={setReason}/></div>
-      <Table rows={shown} selected={chosen?.id} choose={r=>setSelected(r.id)} empty="Không có báo cáo nào." columns={[[ 'Loại',r=>targetNames[r.targetType],'num'],
-        ['Nội dung',r=><span className="clamp">{r.target?.title||'#'+r.targetId}<small>{r.target?.content?.slice(0,60)}</small></span>],['Người báo cáo',r=>r.reporterName],
+      <Table rows={shown} selected={chosen?.id} choose={choose} empty="Không có báo cáo nào." columns={[[ 'Loại',r=>targetNames[r.targetType],'num'],
+        ['Nội dung',r=><button type="button" className="user-link" onClick={()=>choose(r)} aria-label={'Xem báo cáo #'+r.id}><strong>{r.target?.title||'#'+r.targetId}</strong><small className="clamp">{r.target?.content?.slice(0,60)}</small></button>],['Người báo cáo',r=>r.reporterName],
         ['Lý do',r=>reasons[r.reason]],['Ngày',r=>date(r.createdAt),'num'],['Trạng thái',r=><Badge status={reportTone[r.status]}>{reportStates[r.status]}</Badge>]]}/></section>
-      {chosen?<Violation key={chosen.id} id={chosen.id} reload={reload}/>:<Panel title="Chi tiết báo cáo"><Empty>Chọn một báo cáo để xem.</Empty></Panel>}</div>;
+      <div ref={panel} tabIndex={-1} className="detail-target">{chosen?<Violation key={chosen.id} id={chosen.id} reload={reload}/>:<Panel title="Chi tiết báo cáo"><Empty>Chọn một báo cáo để xem.</Empty></Panel>}</div></div>;
   }}</Data></>;
 }
 const size=n=>n<1024*1024?(n/1024).toLocaleString('vi-VN',{maximumFractionDigits:1})+' KB':(n/1048576).toLocaleString('vi-VN',{maximumFractionDigits:1})+' MB';

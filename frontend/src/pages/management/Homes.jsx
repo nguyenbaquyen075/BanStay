@@ -128,7 +128,7 @@ function HomeForm({ home, areas, cancel, done }) {
           </Field>
         </div>)}
       </div>
-      <div className="row end"><button type={home?'reset':'button'} className="btn" onClick={home?()=>setErrors({}):cancel}>Huỷ</button>
+      <div className="row end"><button type={home?'reset':'button'} className="btn danger" onClick={home?()=>setErrors({}):cancel}>Huỷ</button>
         <button className="btn primary">{label}</button></div>
     </form>
     {values && <Action title={label + '?'} label="Xác nhận" close={() => setValues(null)}
@@ -199,7 +199,7 @@ function Photos({ home, reload }) {
       <button onClick={() => setPhoto(img)}><img src={img.path} alt={'Xem ảnh ' + (i + 1)} /></button>
       <div className="between wrap"><small>{i === 0 ? 'Ảnh bìa' : 'Ảnh ' + (i + 1)}</small>
         {!admin&&<label className="link">Thay ảnh<input hidden disabled={busy} type="file" accept=".jpg,.jpeg,.png,.webp" onChange={e=>upload(e,img.id)}/></label>}
-        {!admin && <button disabled={busy} className="red" onClick={() => setRemove(img)}>Xoá ảnh</button>}</div>
+        {!admin && <button disabled={busy} className="btn mini danger" onClick={() => setRemove(img)}>Xoá ảnh</button>}</div>
     </div>)}</div>
     {photo && <Dialog className="mg-view" title={home.name} close={() => setPhoto(null)}><img src={photo.path} alt={home.name} /></Dialog>}
     {pendingUpload && <Action title={pendingUpload.replace?'Thay ảnh?':'Thêm ảnh?'} label="Xác nhận" close={()=>setPendingUpload(null)}
@@ -236,7 +236,7 @@ function Rooms({ home, reload }) {
       columns={[[ 'Tên phòng', r => <strong>{r.name}</strong> ], ['Sức chứa', r => r.capacity + ' khách'],
         ['Tham khảo/đêm', r => formatPrice(r.price)], ['Số lượng', r => r.quantity],
         ...(!admin ? [['Thao tác', r => <div className="row wrap"><button className="link" onClick={() => setEdit(r)}>Sửa</button>
-          <button className="red" onClick={() => setRemove(r)}>Xoá</button></div>]] : [])]} />
+          <button className="btn mini danger" onClick={() => setRemove(r)}>Xoá</button></div>]] : [])]} />
     {edit && <Action title={edit.id ? 'Sửa loại phòng' : 'Thêm loại phòng'} label="Lưu và gửi duyệt" close={() => setEdit(null)}
       description="Thay đổi loại phòng sẽ đưa homestay về chờ duyệt." validate={validate} done={reload} success="Đã lưu loại phòng và gửi duyệt lại."
       run={v => api.saveRoom(home.id, edit.id, { name: v.name.trim(), price: +v.price, capacity: +v.capacity, quantity: +v.quantity })}>

@@ -42,7 +42,7 @@ function ManageReplies({rows,close,done}){
         <label className="mg-field">Tiêu đề<input name="title" maxLength={100} defaultValue={edit?.title}/></label>
         <label className="mg-field">Nội dung<textarea name="body" rows={3} maxLength={1000} defaultValue={edit?.body}/></label>
         {error&&<p role="alert" className="notice err">{error}</p>}
-        <div className="row end">{edit&&<button type="button" className="btn" onClick={()=>setEdit(null)}>Huỷ sửa</button>}<button className="btn primary" disabled={busy}>{edit?'Lưu mẫu':'Thêm mẫu'}</button></div>
+        <div className="row end">{edit&&<button type="button" className="btn danger" onClick={()=>setEdit(null)}>Huỷ sửa</button>}<button className="btn primary" disabled={busy}>{edit?'Lưu mẫu':'Thêm mẫu'}</button></div>
       </form></div>
   </Dialog>;
 }
