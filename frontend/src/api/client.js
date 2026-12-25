@@ -8,13 +8,19 @@ export const homestayApi = {
 
 // Toàn bộ các trang cho bản đồ và gợi ý, cùng số khách mặc định với trang tìm kiếm.
 export async function loadHomes(signal, filters = {}) {
-  const params = { guests: 2, ...filters, limit: 50 };
+  const params = { guests: 2, rooms: 'auto', ...filters, limit: 50 };
   const { data, pagination } = await homestayApi.list(params, signal);
   for (let page = 2; page <= Math.ceil(pagination.total / pagination.limit); page++) {
     const next = await homestayApi.list({ ...params, limit: pagination.limit, page }, signal);
     data.push(...next.data);
   }
-  return data;
+  return data.map(home => ({
+    ...home,
+    selection: {
+      roomId: home.roomId, guests: params.guests, rooms: home.roomCount ?? 1,
+      ...(params.checkIn && { checkIn: params.checkIn, checkOut: params.checkOut }),
+    },
+  }));
 }
 
 export const formatNumber = (number) =>
