@@ -87,11 +87,20 @@ export function checkoutUrl(slug, selection) {
 
 export const validEmail = email => /^[^\s@.]+(?:\.[^\s@.]+)*@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(email);
 
+export function normalizePhone(phone) {
+  return phone?.replace(/[\s.-]/g, '').replace(/^\+84/, '0');
+}
+
+export function phoneError(phone) {
+  if (!/^0\d{9}$/.test(normalizePhone(phone)))
+    return 'Nhập số điện thoại Việt Nam hợp lệ, bắt đầu bằng 0 hoặc +84.';
+}
+
 export function guestErrors({ name = '', phone = '', email = '' } = {}) {
   const errors = {};
   if (!name.trim()) errors.name = 'Vui lòng nhập họ tên.';
-  if (!/^(?:0|\+84)\d{9}$/.test(phone.replace(/[\s.-]/g, '')))
-    errors.phone = 'Nhập số điện thoại Việt Nam hợp lệ, bắt đầu bằng 0 hoặc +84.';
+  const error = phoneError(phone);
+  if (error) errors.phone = error;
   if (email.trim() && !validEmail(email.trim())) errors.email = 'Email không đúng định dạng.';
   return errors;
 }

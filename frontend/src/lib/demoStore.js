@@ -1,7 +1,7 @@
 // Bản demo – dữ liệu giả lập. Các hàm async là ranh giới để thay bằng API.
 // localStorage chỉ mô phỏng phân quyền, không bảo mật trước người có quyền truy cập trình duyệt.
 import { accounts, demoPassword, properties, seedRooms } from './demoFixture.js';
-import { canCancel, statuses, dateError, guestErrors, quote, shiftDate, todayVN, validEmail } from './booking.js';
+import { canCancel, statuses, dateError, guestErrors, normalizePhone, phoneError, quote, shiftDate, todayVN, validEmail } from './booking.js';
 
 import catalogHomes from '../../../backend/src/data/homestays.json' with { type: 'json' };
 import areas from '../../../backend/src/data/areas.json' with { type: 'json' };
@@ -179,7 +179,7 @@ export async function createRequest({ slug, roomId, checkIn, checkOut, guests, r
     fail(cost.error);
   }
   ensureNotDuplicate(db,user.id,roomId,checkIn,checkOut);
-  guest = {name:user.name,email:user.email,phone:phone?.replace(/[\s.-]/g,'').replace(/^\+84/,'0'),note};
+  guest = {name:user.name,email:user.email,phone:normalizePhone(phone),note};
   const error = Object.values(guestErrors(guest))[0];
   if (error) fail(error);
   const request = { id: 'BS-' + id().slice(0, 10).toUpperCase(), guestId: user.id, ownerId: home.ownerId,
@@ -766,7 +766,8 @@ function strong(password) {
 }
 const matches = async (u,p) => u.hash ? await passwordHash(p,u.salt)===u.hash : p===demoPassword;
 function checkPhone(phone) {
-  if(phone && !/^0\d{9}$/.test(phone)) fail('Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0.');
+  const error = phone && phoneError(phone);
+  if(error) fail(error);
 }
 export async function updateProfile({name,phone}) {
   const db=read(),user=actor(db);
@@ -774,7 +775,7 @@ export async function updateProfile({name,phone}) {
     if(!name.trim()||name.length>100) fail('Họ tên cần từ 1 đến 100 ký tự.');
     user.name=name.trim();
   }
-  if(phone!==undefined){checkPhone(phone);user.phone=phone;}
+  if(phone!==undefined){checkPhone(phone);user.phone=normalizePhone(phone);}
   save(db);
   return publicUser(user);
 }
@@ -866,7 +867,7 @@ export async function editRequest(key,fields){
   ensureNotDuplicate(db,u.id,roomTypeId,checkIn,checkOut,key);
   const nights=(Date.parse(checkOut)-Date.parse(checkIn))/86400000;
   Object.assign(r,{roomId:room.id,roomName:room.name,checkIn,checkOut,guests,rooms,nights,price:room.price,total:room.price*nights*rooms});
-  Object.assign(r.guest,{phone,note});
+  Object.assign(r.guest,{phone:normalizePhone(phone),note});
   r.history.push({status:'pending',at:now(),reason:'Khách sửa yêu cầu'});
   notify(db,r.ownerId,'booking','Khách đã sửa yêu cầu #'+key,'/quan-ly/yeu-cau/'+key);
   save(db);return requestInfo(db,r);

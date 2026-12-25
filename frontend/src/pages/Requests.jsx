@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { canCancel, cancelRequest, editRequest, getHomestay } from '../lib/store';
-import { dateError, todayVN } from '../lib/booking';
+import { dateError, phoneError, todayVN } from '../lib/booking';
 import { Action, Data, Field, dates, options } from './management/shared';
 import { ReviewButton } from './management/Reviews';
 
@@ -10,7 +10,8 @@ function Edit({item,close,done}){
   function validate(v){
     const errors={};
     if(dateError(v))errors.checkIn=dateError(v);
-    if(!/^0\d{9}$/.test(v.phone))errors.phone='Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0.';
+    const error = phoneError(v.phone);
+    if(error)errors.phone=error;
     for(const key of ['guests','rooms'])if(!Number.isInteger(+v[key])||+v[key]<1)errors[key]='Nhập số nguyên dương.';
     return errors;
   }
