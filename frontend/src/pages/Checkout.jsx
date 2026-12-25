@@ -5,6 +5,7 @@ import useResource from '../api/useResource';
 import BookingFields, { useBooking } from '../components/BookingFields';
 import { ConfirmationNote, Cost, DemoWarning, Product, StayDates, Steps } from '../components/BookingSummary';
 import { useSession } from '../components/Session';
+import { phoneError } from '../lib/booking';
 import { createRequest } from '../lib/store';
 
 const fields = [
@@ -23,7 +24,7 @@ function CheckoutForm({ home, params }) {
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
-  const errors = /^0\d{9}$/.test(guest.phone) ? {} : {phone:'Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0.'};
+  const invalidPhone = phoneError(guest.phone);
   function changeStep(value) {
     setReview(value);
     setFailure('');
@@ -33,8 +34,7 @@ function CheckoutForm({ home, params }) {
     event.preventDefault();
     if (busy) return;
     setSubmitted(true);
-    const firstError = Object.keys(errors)[0];
-    if (firstError) return event.currentTarget.elements.namedItem(firstError)?.focus();
+    if (invalidPhone) return event.currentTarget.elements.namedItem('phone')?.focus();
     if (booking.checking || cost.error) return changeStep(false);
     if (!review) return changeStep(true);
     setBusy(true);
@@ -67,7 +67,7 @@ function CheckoutForm({ home, params }) {
         </> : <>
           <small>Họ tên và email lấy từ tài khoản. Số điện thoại và ghi chú sẽ được gửi cho chủ nhà.</small>
           {fields.map(([key, label, inputType, autocomplete]) => {
-            const invalid = submitted && errors[key];
+            const invalid = submitted && key === 'phone' && invalidPhone;
             return <label className="bk-field" key={key}>{label}{key === 'phone' ? ' *' : ''}
               <input name={key} autoComplete={autocomplete} type={inputType} required={key==='phone'} readOnly={key!=='phone'} value={guest[key]}
                 aria-invalid={!!invalid} aria-describedby={invalid ? key + '-error' : undefined}
