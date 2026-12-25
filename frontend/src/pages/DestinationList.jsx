@@ -4,7 +4,7 @@ import { proximitySummary } from '../lib/proximity';
 import { NearbyLink, NearbyStrip } from '../components/NearbyHomes';
 import { loadDestinations, loadHomes } from '../api/client';
 import useResource from '../api/useResource';
-import { GuideBanner } from '../components/ScenicBanner';
+import { CatalogBanner } from '../components/ScenicBanner';
 import DestinationMedia, { categories, placeTypes } from '../components/DestinationMedia';
 import { useStoredList } from '../components/HomeHighlights';
 import PhotoCredit from '../components/PhotoCredit';
@@ -121,7 +121,7 @@ export default function DestinationList() {
   if (sort === 'featured') places.sort((a, b) => (a.guideOrder ?? firstCount + 1) - (b.guideOrder ?? firstCount + 1));
   const shown = params.get('page') > 1 ? places : places.slice(0, firstCount);
   const remaining = (meta?.total || 0) - shown.length;
-  const content = useReveal('h2', result.data);
+  const content = useReveal('h2, .dd-card, .dd-progress', result.data, shown.length);
   function update(key, value) {
     const next = new URLSearchParams(params);
     next.delete('page');
@@ -138,14 +138,18 @@ export default function DestinationList() {
   }
 
   return <main className="dd-guide">
-    <GuideBanner places={catalog.data?.data || []}>
+    <CatalogBanner label="Điểm đến" title="Khám phá" flight
+      postcard={catalog.data?.data.find(place => place.slug === 'lang-lo-lo-chai')}>
+      Đèo cao, sông xanh và những bản làng vùng đá.
+    </CatalogBanner>
+    <div className="guide-search">
       <form role="search" onSubmit={event => { event.preventDefault(); update('q', draft.trim()); }}>
         <Icon name="search" />
         <input type="search" name="q" value={draft} onChange={event => setDraft(event.target.value)}
           aria-label="Tìm kiếm điểm đến" placeholder="Bạn muốn đi đâu?" />
         <button className="dd-button">Tìm kiếm</button>
       </form>
-    </GuideBanner>
+    </div>
     <div className="dd-content" ref={content}>
       <section aria-labelledby="dd-featured">
         <header className="dd-toolbar">

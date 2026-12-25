@@ -56,7 +56,7 @@ function GuestOverview({rows,unread}){
         {trip.area&&<span className="row sm"><I name="pin"/>{trip.area}, Hà Giang</span>}
         <div className="row sm"><I name="calendar"/>{dates(trip)} · {nights(trip)} đêm</div><div className="row sm"><I name="bed"/>{trip.roomName} · {trip.guests} khách</div><hr/>
         <Person name="Chủ homestay" sub={trip.hotline||trip.ownerEmail}/><div className="row wrap">
-          <Link className="btn primary" to={base+'/tin-nhan?homestay='+trip.slug}><I name="chat"/>Nhắn tin</Link>
+          <Link className="btn" to={base+'/tin-nhan?homestay='+trip.slug}><I name="chat"/>Nhắn tin</Link>
           <Link className="btn" to={'/homestays/'+trip.slug+'#vi-tri'}><I name="map"/>Xem bản đồ</Link></div>
       </div></div>:<Empty icon="calendar">Chưa có chuyến sắp tới.</Empty>}
     </section><Panel title="Homestay yêu thích" className="saved" action={<Link className="link" to={base+'/yeu-thich'}>Xem tất cả</Link>}>
@@ -97,7 +97,7 @@ function OwnerOverview({homes,rows,unread,reviews}){
   const guests=next.filter(r=>r.checkIn<shiftDate(todayVN(),7)).reduce((n,r)=>n+r.guests,0);
   const arrivals=key=>rows.filter(r=>r.status==='accepted'&&r[key]===todayVN()).reduce((n,r)=>n+r.guests,0);
   return <><Title action={<><input type="month" aria-label="Tháng trên lịch phòng" className="choice" value={day.slice(0,7)} onChange={e=>{if(e.target.value)setDay(e.target.value+'-01');}}/><Link className="btn primary" to="/quan-ly/homestay/tao"><I name="plus"/>Thêm homestay</Link></>}>Tổng quan</Title>
-    <Metrics items={[[ 'home','Homestay của tôi',homes.length,'/quan-ly/homestay'],['clock','Yêu cầu chờ xử lý',pending.length,'/quan-ly/yeu-cau?status=pending'],['users','Khách sắp đến (7 ngày)',guests,'/quan-ly/yeu-cau?status=accepted&arrival=next'],['chat','Tin nhắn chưa đọc',unread,'/quan-ly/tin-nhan']]}/>
+    <Metrics items={[[ 'home','Homestay của tôi',homes.length,'/quan-ly/homestay'],['clock','Yêu cầu chờ xử lý',pending.length,'/quan-ly/yeu-cau?status=pending'],['users','Khách sắp đến (7 ngày)',guests,'/quan-ly/yeu-cau?status=accepted&arrival=next&to='+shiftDate(todayVN(),6)],['chat','Tin nhắn chưa đọc',unread,'/quan-ly/tin-nhan']]}/>
     <div className="grid split"><Week {...{day,setDay,homes,rows}}/><Tasks items={[[ 'clock','Yêu cầu chờ xử lý',pending.length,'/quan-ly/yeu-cau?status=pending'],['calendar','Khách nhận phòng hôm nay',arrivals('checkIn'),'/quan-ly/lich-phong'],['arrow','Khách trả phòng hôm nay',arrivals('checkOut'),'/quan-ly/lich-phong'],['star','Đánh giá chưa phản hồi',reviews.filter(r=>!r.reply).length,'/quan-ly/danh-gia'],['chat','Tin nhắn chưa đọc',unread,'/quan-ly/tin-nhan']]}>
       {pending.length>0&&<Link className="notice" to={'/quan-ly/yeu-cau/'+pending[0].id}><I name="clock"/>Yêu cầu #{pending[0].id} chờ từ {time(pending[0].createdAt)}</Link>}
       {rejected.map(h=><Link key={h.id} className="notice err" to={'/quan-ly/homestay/'+h.id}>{h.name} · {h.reason||'Bị từ chối, cần sửa'}</Link>)}
@@ -155,11 +155,12 @@ function Month({day,setDay,room,home,rows,week}){
     // Số phòng đã dùng gồm cả phòng bị chặn (máy chủ đã cộng vào khả dụng).
     const used=d=>stock.spans.find(s=>s.start<=d&&d<s.end)?.occupied||0;
     const blockedOn=d=>blocks.filter(b=>b.startDate<=d&&d<b.endDate);
+    const booked = d => used(d) - blockedOn(d).reduce((total, block) => total + block.rooms, 0);
     return <div className="grid split start"><Panel title={week?dates({checkIn:start,checkOut:shiftDate(start,6)}):'Tháng '+day.slice(5,7)+'/'+day.slice(0,4)} action={<Arrows onMove={n=>setDay(week?shiftDate(day,n*7):monthOffset(day,n))}><button className="btn mini" onClick={()=>setDay(todayVN())}>Hôm nay</button></Arrows>}>
-      <div className="month">{weekdays.map(w=><div key={w} className="weekday">{w}</div>)}{days(start,(Date.parse(end)-Date.parse(start))/86400000).map(d=><button key={d} className={'date '+(!week&&first(d)!==first(day)?'other':used(d)===stock.quantity?'full':used(d)?'occupied':'')+(blockedOn(d).length?' blocked':'')+(d===day?' chosen':'')} onClick={()=>setDay(d)} aria-label={displayDate(d)+', '+used(d)+'/'+stock.quantity+' phòng'}><b>{+d.slice(-2)}</b><small>{used(d)}/{stock.quantity}<span> phòng</span></small></button>)}</div>
+      <div className="month">{weekdays.map(w=><div key={w} className="weekday">{w}</div>)}{days(start,(Date.parse(end)-Date.parse(start))/86400000).map(d=><button key={d} className={'date '+(!week&&first(d)!==first(day)?'other':used(d)===stock.quantity?'full':booked(d)?'occupied':'')+(blockedOn(d).length?' blocked':'')+(d===day?' chosen':'')} onClick={()=>setDay(d)} aria-label={displayDate(d)+', đã nhận '+booked(d)+'/'+stock.quantity+' phòng, còn '+(stock.quantity-used(d))}><b>{+d.slice(-2)}</b><small>{booked(d)}/{stock.quantity}<span> phòng</span></small></button>)}</div>
       <div className="legend wrap">Đã nhận / tổng số phòng <span className="row tight"><i className="swatch empty"/>Trống</span><span className="row tight"><i className="swatch occupied"/>Có khách</span><span className="row tight"><i className="swatch full"/>Kín phòng</span><span className="row tight"><i className="swatch blocked"/>Bị chặn</span></div>
     </Panel><Panel title={displayDate(day)} action={<Badge status={used(day)===stock.quantity?'rejected':'accepted'}>{used(day)===stock.quantity?'Kín phòng':'Còn phòng'}</Badge>}>
-      <div className="soft"><b>{home.name}</b><p>{room.name} · {used(day)}/{stock.quantity} phòng</p></div>
+      <div className="soft"><b>{home.name}</b><p>{room.name} · Đã nhận {booked(day)}/{stock.quantity} phòng · Còn {stock.quantity-used(day)} phòng</p></div>
       <hr/><div className="between wrap"><h3>Ngày bị chặn</h3><button className="btn mini" onClick={()=>setBlocking(true)}>Chặn ngày</button></div>
       {blockedOn(day).length?blockedOn(day).map(b=><div key={b.id} className="between sm"><span>{dates({checkIn:b.startDate,checkOut:b.endDate})} · {b.rooms} phòng · {blockReasons[b.reason]}{b.note?' · '+b.note:''}</span><button className="btn mini" onClick={()=>setUnblock(b)}>Bỏ chặn</button></div>):<small>Không chặn phòng trong ngày.</small>}
       {blocking&&<Action title={'Chặn ngày · '+room.name} label="Chặn ngày" close={()=>setBlocking(false)} done={reload} success="Đã chặn ngày."

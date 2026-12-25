@@ -501,7 +501,7 @@ test('Xác nhận tức thì – Bật trong Chính sách, lọc, xem chi tiết
   el('#stay-' + slug + ' .home-card__book').click();
   await waitFor(() => el('.bk-lead .instant-badge'));
   assert.match(el('#gui-yeu-cau').textContent, /Yêu cầu sẽ được xác nhận ngay nếu còn phòng/);
-  (await waitFor(() => el('#gui-yeu-cau .green:enabled'))).click();
+  (await waitFor(() => el('#gui-yeu-cau > button.green:enabled'))).click();
   await waitFor(() => button('Xem lại yêu cầu')?.disabled === false);
   button('Xem lại yêu cầu').click();
   (await waitFor(() => button('Gửi yêu cầu đặt chỗ'))).click();
@@ -509,6 +509,81 @@ test('Xác nhận tức thì – Bật trong Chính sách, lọc, xem chi tiết
   assert.match(el('main .notice.ok').textContent, /đã được xác nhận/);
   assert.match(el('.side-panel').textContent, /chu1@banstay.example/);
   assert.equal(button('Sửa yêu cầu'), undefined);
+});
+
+test('Banner homestay tính giá trên toàn bộ kết quả và đổi theo khu vực', async () => {
+  await show('/homestay?sort=price_desc', '.home-card');
+  const banner = el('.catalog-banner');
+  assert.ok(el('.catalog-banner + .catalog-search + .catalog-areas'));
+  assert.equal(banner.querySelector('h1').textContent, 'Homestay ở Hà Giang');
+  assert.equal(banner.querySelector('p').textContent, '13 homestay · giá tham khảo từ 70.000đ/đêm · dữ liệu giả lập');
+  assert.equal(banner.querySelector('img').alt, '');
+  assert.ok(banner.querySelector('.photo-credit button'));
+  button('Đồng Văn 2').click();
+  await waitFor(() => el('.result-head h2')?.textContent === '2 homestay');
+  assert.equal(banner.querySelector('h1').textContent, 'Homestay ở Đồng Văn');
+  assert.equal(banner.querySelector('p').textContent, '2 homestay · giá tham khảo từ 100.000đ/đêm · dữ liệu giả lập');
+});
+
+test('Trang kết quả có banner riêng và dùng chung bộ lọc khu vực với thanh tìm và bản đồ', async () => {
+  await show('/', '.stay-hero .stay-stats');
+  assert.equal(el('.stay-hero .search .green').textContent.trim(), 'Tìm homestay');
+  assert.equal(el('.catalog-banner, .catalog-areas'), null);
+
+  await show('/homestay?gan=pho-co-dong-van&sort=price_desc&page=2', '.nearby-notice');
+  assert.equal(el('.hero, .stay-hero, .stay-stats, .result-head mark'), null);
+  assert.equal(el('.catalog-search .green').textContent.trim(), 'Tìm');
+  assert.equal(el('.catalog-banner nav a').pathname, '/');
+  assert.equal(el('.result-head h2').textContent, '2 homestay');
+  const chips = [...document.querySelectorAll('.catalog-areas button')];
+  assert.deepEqual(chips.map(chip => chip.textContent), [
+    'Tất cả 13', 'TP Hà Giang 3', 'Yên Minh 1', 'Du Già 2', 'Đồng Văn 2', 'Lũng Cú 3', 'Mèo Vạc 2',
+  ]);
+  chips.at(-1).click();
+  await waitFor(() => el('.nearby-notice')?.textContent.includes('Chưa có homestay'));
+  assert.equal(el('.catalog-banner h1').textContent, 'Homestay ở Mèo Vạc');
+  assert.equal(el('.catalog-banner p').textContent, '0 homestay · dữ liệu giả lập');
+  assert.equal(el('#location').textContent, '/homestay?gan=pho-co-dong-van&sort=price_desc&area=meo-vac');
+  assert.equal(chips.at(-1).getAttribute('aria-pressed'), 'true');
+  assert.equal(el('.search select[name=destination]').value, 'meo-vac');
+  assert.match(el('.filters input:checked').closest('label').textContent, /Mèo Vạc/);
+  chips[0].click();
+  await waitFor(() => chips[0].getAttribute('aria-pressed') === 'true');
+  assert.equal(el('#location').textContent, '/homestay?gan=pho-co-dong-van&sort=price_desc');
+  assert.equal(el('.filters input:checked'), null);
+});
+
+test('Tìm trên màn hình nhỏ giữ form khi giá sai, cập nhật tóm tắt và URL khi hợp lệ', async t => {
+  const old = window.matchMedia;
+  t.after(() => { window.matchMedia = old; });
+  window.matchMedia = query => ({ ...old(query), matches: query === '(max-width: 1000px)' });
+  await show('/homestay?area=dong-van&checkIn=2035-06-01&checkOut=2035-06-03', '.catalog-areas');
+  const summary = el('.search-summary');
+  assert.equal(summary.textContent, 'Đồng Văn · 2 khách · 01/06 – 03/06');
+  assert.equal(el('.catalog-search form'), null);
+  el('#ket-qua').scrollIntoView = () => {};
+  summary.click();
+  const form = await waitFor(() => el('.search-dialog[open] form'));
+  form.elements.destination.value = 'du-gia';
+  form.elements.guests.value = '3';
+  form.elements.minPrice.value = '200000';
+  form.elements.maxPrice.value = '100000';
+  form.requestSubmit();
+  await waitFor(() => el('.search-dialog[open] [role=alert]'));
+  assert.match(el('.search-dialog [role=alert]').textContent, /Khoảng giá không hợp lệ/);
+  form.elements.maxPrice.value = '500000';
+  form.requestSubmit();
+  await waitFor(() => !el('.search-dialog[open]'));
+  assert.equal(summary.textContent, 'Du Già · 3 khách · 01/06 – 03/06');
+  assert.equal(el('#location').textContent,
+    '/homestay?area=du-gia&checkIn=2035-06-01&checkOut=2035-06-03&guests=3&minPrice=200000&maxPrice=500000');
+  summary.click();
+  const dialog = await waitFor(() => el('.search-dialog[open]'));
+  assert.equal(dialog.querySelector('[name=maxPrice]').value, '500000');
+  dialog.querySelector('[name=guests]').value = '4';
+  dialog.dispatchEvent(new Event('cancel'));
+  await waitFor(() => !dialog.open);
+  assert.equal(summary.textContent, 'Du Già · 3 khách · 01/06 – 03/06');
 });
 
 test('Bộ lọc homestay mở mặc định, nhớ lựa chọn trên trang chủ và khôi phục khi mở lại', async () => {

@@ -78,7 +78,7 @@ export function Profile(){
           <Field label="Email · Chỉ xem" name="email" defaultValue={user.email} disabled/>
           <Field label="Số điện thoại" name="phone" type="tel" defaultValue={user.phone||''} required={false}/>
           <div className="grid"><Field name="role" label="Vai trò" disabled defaultValue={roles[user.role]}/><Field name="created" label="Ngày tạo" disabled defaultValue={time(user.createdAt)}/></div>
-          <div className="row end"><button type="reset" className="btn" onClick={()=>setError('')}>Huỷ</button><button disabled={busy} className="btn primary">Lưu thay đổi</button></div>
+          <div className="row end"><button type="reset" className="btn danger" onClick={()=>setError('')}>Huỷ</button><button disabled={busy} className="btn primary">Lưu thay đổi</button></div>
         </form>
       </section>
     </div></>;
