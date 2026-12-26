@@ -7,7 +7,7 @@ Chủ dự án đã DUYỆT bản thiết kế tĩnh ở `docs/thiet-ke/mockups/
 ## Đọc trước
 - `docs/thiet-ke/mockups/` (tất cả html + style.css), `docs/dac-ta/chuc-nang-giao-dien.md`, `docs/api/api.md`.
 - Backend routes: `backend/src/routes/*.js` (có sẵn: auth `/auth/me` PATCH, `/auth/me/avatar` PUT, `/auth/me/logins`, `/auth/password` PUT, `/auth/forgot`, `/auth/reset`; bookings POST/PATCH `/:id`/status/`/:id/review`; `/reviews/homestay/:id`, `/reviews/mine`, `/reviews/:id` PATCH, `/reviews/:id/reply` PUT; `/me/favorites` (GET, PUT/DELETE `/:homestayId`, POST `/merge`), `/me/notifications` (+`/:id/read`, `/read-all`), `/me/reports` GET/POST; admin `/admin/reviews` GET/PATCH, `/admin/stats`, `/admin/users`, lock, moderation...). Đọc code route để biết chính xác body/response.
-- Frontend: `src/App.jsx`, `src/lib/store.js` (chọn apiStore hoặc demoStore khi VITE_STATIC_API=1), `src/lib/apiStore.js`, `src/lib/demoStore.js`, `src/pages/management/*`, `src/pages/Requests.jsx`, `Messages.jsx`, `Auth.jsx`, `Checkout.jsx`, `src/components/Header.jsx`, `src/styles/management.css`.
+- Frontend: `src/App.jsx`, `src/lib/store.js` (chọn apiStore hoặc demoStore khi VITE_STATIC_API=1), `src/lib/apiStore.js`, `src/lib/demoStore.js`, `src/pages/management/*`, `src/pages/Requests.jsx`, `Messages.jsx`, `Auth.jsx`, `Checkout.jsx`, `src/components/Header.jsx`, `src/styles/dashboard.css`.
 
 ## Việc cần làm
 1. Khung dashboard dùng chung (header xanh 70px có ô tìm, chuông, avatar menu; sidebar 260px có badge và minh hoạ núi SVG dưới đáy; vùng nội dung #F6F8F7) theo mockup. Tạo CSS riêng (vd `src/styles/dashboard.css`), chuyển token màu từ mockup style.css. Responsive: <900px sidebar thành ngăn kéo/tab ngang.
