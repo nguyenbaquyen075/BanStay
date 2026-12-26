@@ -1,11 +1,14 @@
+import { stayLimitError, todayVN } from '../../../backend/src/stay.js';
+
+export { MAX_ADVANCE_DAYS, MAX_NIGHTS, stayLimitError, todayVN } from '../../../backend/src/stay.js';
 export const statuses = {
   pending: 'Chờ xử lý', accepted: 'Đã chấp nhận', rejected: 'Bị từ chối', cancelled: 'Đã huỷ',
 };
-export const canCancel = status => status === 'pending' || status === 'accepted';
+// Yêu cầu đã nhận chỉ huỷ được trước ngày nhận phòng.
+export const canCancel = (status, checkIn, today = todayVN()) =>
+  status === 'pending' || (status === 'accepted' && !(checkIn <= today));
 
 const day = 86400000;
-const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
-export const todayVN = () => calendar.format(new Date());
 export const displayDate = iso => iso.split('-').reverse().join('/');
 export const displayTime = iso => new Date(iso).toLocaleString('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short',
@@ -70,7 +73,7 @@ export function matchRooms(homes, rooms, filters) {
 export function quote(room, selection) {
   if (!room || room.quantity < 1) return { error: 'Hãy chọn loại phòng hợp lệ.' };
   const { checkIn, checkOut, guests, rooms = 1 } = selection;
-  const error = dateError(selection);
+  const error = dateError(selection) || stayLimitError(checkIn, checkOut);
   if (error) return { error };
   if (soldOut(room, selection)) return { error: 'Loại phòng này đã hết trong khoảng ngày đã chọn. Hãy đổi phòng hoặc ngày lưu trú.' };
   if (!Number.isInteger(rooms) || rooms < 1 || rooms > (room.available ?? room.quantity))

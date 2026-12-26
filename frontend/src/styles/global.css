@@ -1157,6 +1157,10 @@ dialog header button {
   cursor: grab; touch-action: none; user-select: none;
 }
 .tile-map:active { cursor: grabbing; }
+.tile-map[data-hint]::after {
+  content: 'Giữ Ctrl/⌘ để phóng to'; position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 5;
+  padding: 8px 12px; border-radius: 12px; background: #10231bd9; color: white; font-size: 12px; white-space: nowrap; pointer-events: none;
+}
 .tile-map__tile { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; }
 .tile-map__pin {
   position: relative; display: grid; place-items: start center; padding: 0; width: 40px; height: 40px;
@@ -2324,6 +2328,9 @@ html { --header-h: 56px; scroll-padding-top: calc(var(--header-h) + 12px); }
 .dd-controls > button svg { width: 1.5em; height: 1.5em; transform: rotate(-90deg); }
 .dd-controls > button:first-of-type svg { transform: rotate(90deg); }
 .dd-controls .photo-credit { position: relative; right: auto; bottom: auto; text-shadow: none; }
+.dd-controls > .dd-pause { color: white; flex: none; }
+/* Giảm chuyển động thì ảnh không tự chạy nên không cần nút dừng. */
+@media (prefers-reduced-motion: reduce) { .dd-controls > .dd-pause { display: none; } }
 .dd-guide .photo-credit button { width: 22px; height: 22px; font-size: 14px; background: #10241fc9; }
 .dd-guide .photo-credit button:hover { background: #10241feb; color: white; }
 .dd-polaroid .photo-credit { left: 7%; bottom: 13%; right: auto; }
