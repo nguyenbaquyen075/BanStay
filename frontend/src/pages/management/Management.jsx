@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useSession } from '../../components/Session';
-import { AccountMenu, Avatar, Bell, roles, useAccount } from '../../components/AccountState';
+import { AccountMenu, Bell, useAccount } from '../../components/AccountState';
 import useResource from '../../api/useResource';
 import { management as api, isStatic } from '../../lib/store';
 import { Workspace,I,Panel,useWorkspace } from './shared';
@@ -39,15 +39,13 @@ const navigation={
 };
 const collapseKey='banstay.sidebar.collapsed';
 function Sidebar({badges,collapsed,toggle}){
-  const {user,guest,base}=useWorkspace();
+  const {user,base}=useWorkspace();
   const label=collapsed?'Mở rộng thanh menu':'Thu gọn thanh menu';
-  const profile=user.name+' · '+roles[user.role];
   return <aside><div className="side">
     <button type="button" className="side-toggle row" aria-label={label} title={label} aria-expanded={!collapsed} onClick={toggle}>
       <I name={collapsed?'right':'left'}/><span className="side-text">Thu gọn</span>
     </button>
     <nav aria-label="Khu tài khoản">
-      {guest&&<Link className="btn primary" to="/homestay" aria-label="Tìm homestay" title="Tìm homestay"><I name="search"/><span className="side-text">Tìm homestay</span></Link>}
       {navigation[user.role].map(([group,...links])=><Fragment key={group}>
         <span className="side-group">{group}</span>
         {links.map(([path,icon,name])=><NavLink key={path} end={path==='tong-quan'} to={path==='tong-quan'?base:base+'/'+path} title={name}
@@ -56,9 +54,6 @@ function Sidebar({badges,collapsed,toggle}){
         </NavLink>)}
       </Fragment>)}
     </nav>
-    <Link className="side-user row" to={base+(guest?'/ho-so':'/tai-khoan')} title={profile} aria-label={profile}>
-      <Avatar name={user.name} src={user.avatar}/><span className="side-text"><b>{user.name}</b><small>{roles[user.role]}</small></span>
-    </Link>
   </div></aside>;
 }
 function Header(){
