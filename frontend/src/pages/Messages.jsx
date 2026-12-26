@@ -5,13 +5,15 @@ import { Avatar } from '../components/AccountState';
 import { listConversations, listMessages, management as api, markRead, openConversation, sendMessage } from '../lib/store';
 import { Badge, Empty, I, Search, Select, Title, dates, normalize, useWorkspace } from './management/shared';
 import Dialog from '../components/Dialog';
+import { displayTime } from '../lib/booking';
 import { ReportButton } from './management/Account';
 import { Inventory } from './management/Bookings';
 
 const messageTime = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
-const clockTime = new Intl.DateTimeFormat('vi-VN', {timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'});
+// Tin trong ngày hiện giờ, tin cũ hiện ngày để không nhầm với hôm nay.
+const lastAt = at => { const day=displayTime(at).split(' '); return day[1]===displayTime(new Date()).split(' ')[1] ? day[0] : day[1].slice(0,5); };
 
 // Mẫu trả lời nhanh của chủ homestay: bấm để chèn vào ô soạn tin.
 function QuickReplies({onPick}){
@@ -42,7 +44,7 @@ function ManageReplies({rows,close,done}){
         <label className="mg-field">Tiêu đề<input name="title" maxLength={100} defaultValue={edit?.title}/></label>
         <label className="mg-field">Nội dung<textarea name="body" rows={3} maxLength={1000} defaultValue={edit?.body}/></label>
         {error&&<p role="alert" className="notice err">{error}</p>}
-        <div className="row end">{edit&&<button type="button" className="btn danger" onClick={()=>setEdit(null)}>Huỷ sửa</button>}<button className="btn primary" disabled={busy}>{edit?'Lưu mẫu':'Thêm mẫu'}</button></div>
+        <div className="row end">{edit&&<button type="button" className="btn" onClick={()=>setEdit(null)}>Huỷ sửa</button>}<button className="btn primary" disabled={busy}>{edit?'Lưu mẫu':'Thêm mẫu'}</button></div>
       </form></div>
   </Dialog>;
 }
@@ -148,12 +150,12 @@ export default function Messages(){
       {(!narrow||!selected)&&<section className="inbox"><div className="rail"><Search value={q} onChange={setQ} placeholder="Tìm hội thoại…"/>
         {owner&&<Select label="Homestay" value={home} onChange={setHome} choices={Object.fromEntries(threads.map(t=>[t.homestayId,t.name]))}/>}</div>
         <nav aria-label="Danh sách hội thoại">{!filtered.length&&<Empty/>}{filtered.map(t=><Link key={t.id} className={'convo '+(thread.id===t.id?'active':'')} to={base+'/tin-nhan?c='+t.id}>
-          <Avatar name={t.other}/><div className="grow"><div className="between"><b>{t.other}</b>{t.messages.length>0&&<small>{clockTime.format(new Date(t.messages.at(-1).at))}</small>}</div>
+          <Avatar name={t.other}/><div className="grow"><div className="between"><b>{t.other}</b>{t.messages.length>0&&<small>{lastAt(t.messages.at(-1).at)}</small>}</div>
           <small>{t.name}</small><div className="between"><span className="preview">{t.messages.at(-1)?.text||'Chưa có tin nhắn'}</span>
             {t.unread>0&&read[t.id]!==t.messages.at(-1)?.id&&<span className="counter">{t.unread}</span>}</div></div></Link>)}</nav>
       </section>}
       {showChat&&<><Chat key={thread.id} thread={thread} refresh={retry} onRead={onRead}/>
-        <section className="chatinfo stack">{thread.image&&<img src={thread.image} className="photo" alt=""/>}
+        <section className="chatinfo stack">{thread.image&&<div className="chat-photo"><img src={thread.image} className="photo" alt=""/>{thread.areaPhoto&&<small className="area-photo">Ảnh khu vực</small>}</div>}
           <h2>{thread.slug?<Link to={'/homestays/'+thread.slug}>{thread.name}</Link>:thread.name}</h2><hr/>
           <h3>Yêu cầu liên quan</h3>{related?<><div className="between"><Link className="link" to={base+'/yeu-cau/'+related.id}>#{related.id}</Link><Badge status={related.status}/></div>
             <div className="kv">Lưu trú<b>{dates(related)}</b>Loại phòng<b>{related.roomName}</b>Số phòng<b>{related.rooms}</b>Số khách<b>{related.guests}</b></div>

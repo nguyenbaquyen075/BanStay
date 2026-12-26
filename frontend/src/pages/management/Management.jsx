@@ -17,7 +17,7 @@ import Customers from './Customers';
 import Announcements from './Announcements';
 import { RecentlyViewed } from '../StayLists';
 
-const overview=['tong-quan','grid','Tổng quan'],requests=['yeu-cau','document','Yêu cầu đặt chỗ'],messages=['tin-nhan','chat','Tin nhắn'],account=['tai-khoan','user','Tài khoản'],reviews=['danh-gia','star','Đánh giá'];
+const overview=['tong-quan','grid','Tổng quan'],requests=['yeu-cau','document','Yêu cầu đặt chỗ'],messages=['tin-nhan','chat','Tin nhắn'],account=['tai-khoan','user','Hồ sơ'],reviews=['danh-gia','star','Đánh giá'];
 const navigation={
   owner:[
     ['Vận hành',overview,requests,['lich-phong','calendar','Lịch phòng'],['homestay','home','Homestay của tôi']],

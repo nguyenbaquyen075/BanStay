@@ -3984,7 +3984,7 @@ main.journal.requests-page { max-width: 820px; }
 }
 
 /* Nhãn khi nhà chưa có ảnh riêng. */
-.home-card__cover .area-photo, .journal-print .area-photo {
+.home-card__cover .area-photo, .dash :is(.favorite, .chat-photo) .area-photo, .journal-print .area-photo {
   position: absolute;
   left: 10px;
   top: 10px;

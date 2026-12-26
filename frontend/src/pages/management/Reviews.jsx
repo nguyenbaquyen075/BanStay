@@ -10,6 +10,7 @@ export function PublicReviews({home}){
   const load=useCallback(signal=>homeReviews(home.id,signal),[home.id]);
   return <section className="bk-card bk-stack"><h2>Đánh giá</h2>
     <Data load={load}>{({data,summary})=>data.length?<><b>{summary.average}/5 · {summary.count} đánh giá</b>
+      {data.some(r=>r.isDemo)&&<small className="muted">Đánh giá giả lập để chạy thử, không phải ý kiến của khách thật về cơ sở này.</small>}
       {data.map(r=><article className="bk-stack public-review" key={r.id}>
         <div className="bk-row"><b>{r.guestName} · {date(r.createdAt)}</b><Stars rating={r.rating}/></div>
         <p>{r.comment}</p>{r.reply&&<blockquote><b>Chủ nhà phản hồi</b><p>{r.reply}</p></blockquote>}
@@ -50,14 +51,16 @@ function Reply({review,done}){
     </Action>}</>;
 }
 function OwnerList({rows,retry}){
+  const [page,setPage]=useState(1);
   const replied=rows.filter(r=>r.reply).sort((a,b)=>b.repliedAt.localeCompare(a.repliedAt));
   return <div className="grid split start"><div className="stack">{!rows.length&&<Empty>Không có đánh giá phù hợp.</Empty>}
-    {rows.map(r=><article key={r.id} className="card pad stack review">
+    {rows.slice((page-1)*8,page*8).map(r=><article key={r.id} className="card pad stack review">
       <div className="between wrap"><Person name={r.guestName} sub={r.homestayName+' · '+date(r.createdAt)}/><Stars rating={r.rating}/></div>
       <p>{r.comment}</p>{!!r.hidden&&<div className="notice err">Đã ẩn · {r.hiddenReason}</div>}
       {r.reply&&<div className="quote">{r.reply}</div>}
       <div className="between">{!r.hidden&&<ReportButton type="review" id={r.id}/>}<Reply review={r} done={retry}/></div>
-    </article>)}</div>
+    </article>)}
+    {rows.length>8&&<div className="card"><Pages count={rows.length} page={page} setPage={setPage}/></div>}</div>
     <div className="stack"><Panel title="Phân bố đánh giá"><div className="rail dist">{[5,4,3,2,1].map(n=>{
       const count=rows.filter(r=>r.rating===n).length;
       return <div key={n} className="row"><b>{n}</b><Stars rating={n}/><div className="track grow"><span style={{width:(count/(rows.length||1)*100)+'%'}}/></div><b>{count}</b></div>;
@@ -90,10 +93,10 @@ function OwnerReviews(){
   return <Data load={ownerReviews}>{(rows,retry)=>{
     const filtered=rows.filter(r=>(!home||String(r.homestayId)===home)&&(!rating||r.rating===+rating)&&normalize([r.homestayName,r.guestName,r.comment]).includes(normalize(q))&&(!view||!r.reply));
     const average=rows.length?(rows.reduce((n,r)=>n+r.rating,0)/rows.length).toFixed(1):'—';
-    return <><Metrics items={[[ 'star','Điểm trung bình',average],['document','Đánh giá',rows.length],['chat','Chưa phản hồi',rows.filter(r=>!r.reply).length]]}/>
+    return <><Metrics items={[[ 'star','Điểm trung bình',average,,'Trên thang 5 điểm'],['document','Đánh giá',rows.length,,'Từ khách đã lưu trú'],['chat','Chưa phản hồi',rows.filter(r=>!r.reply).length,,'Đã phản hồi '+rows.filter(r=>r.reply).length]]}/>
       <section className="card"><div className="filter"><Search value={q} onChange={setQ} placeholder="Tìm khách, nội dung…"/><Select label="Homestay" value={home} choices={Object.fromEntries(rows.map(r=>[r.homestayId,r.homestayName]))} onChange={setHome}/>
           <Select label="Số sao" choices={stars} value={rating} onChange={setRating}/>
           <label className="row sm"><input type="checkbox" checked={!!view} onChange={e=>setView(e.target.checked?'pending':'')}/>Chưa phản hồi</label>
-        </div></section><OwnerList rows={filtered} retry={retry}/></>;
+        </div></section><OwnerList key={[home,rating,q,view].join('|')} rows={filtered} retry={retry}/></>;
   }}</Data>;
 }

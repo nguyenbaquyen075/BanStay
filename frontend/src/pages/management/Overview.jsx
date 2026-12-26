@@ -5,7 +5,7 @@ import { useAccount } from '../../components/AccountState';
 import { management as api, listMyRequests, ownerReviews } from '../../lib/store';
 import { displayDate, shiftDate, statuses, todayVN } from '../../lib/booking';
 import { countBy, exportBookings, occupancy, percent } from '../../lib/dashboard';
-import { Action, Badge, Data, Field, Empty, I, Metrics, Panel, Person, Select, State, Table, Title, dates, money, nights, options, time, utc, useWorkspace } from './shared';
+import { Action, Badge, Data, Field, Empty, I, Metrics, Panel, Person, Select, State, Table, Title, date, dates, money, nights, options, time, utc, useWorkspace } from './shared';
 
 const colors={pending:'#efb730',accepted:'#208755',rejected:'#df6b61',cancelled:'#b6c4cc'};
 const weekdays=['T2','T3','T4','T5','T6','T7','CN'];
@@ -39,28 +39,43 @@ function Recent({rows}){
   return <section className="card"><div className="cardhead between"><h2>Yêu cầu gần đây</h2><Link className="link" to={base+'/yeu-cau'}>Xem tất cả <I name="right"/></Link></div>
     <Table rows={rows.slice(0,6)} emptyIcon={guest?'document':undefined} empty="Chưa có yêu cầu đặt chỗ." columns={[
       ['Mã',r=><Link className="code" to={base+'/yeu-cau/'+r.id}>#{r.id}</Link>],
-      ...(guest?[['Homestay',r=><Person src={r.image} name={r.homestayName} sub={r.area}/>],['Loại phòng',r=>r.roomName]]:[['Khách',r=><Person name={r.guestName}/>,'guest-name'],['Homestay / loại phòng',r=><><b>{r.homestayName}</b><small>{r.roomName}</small></>]]),
+      ...(guest?[['Homestay',r=><Person src={r.image} name={r.homestayName} sub={r.area}/>],['Loại phòng',r=>r.roomName],['Tổng tham khảo',r=>money(r.total),'num']]:[['Khách',r=><Person name={r.guestName}/>,'guest-name'],['Homestay / loại phòng',r=><><b>{r.homestayName}</b><small>{r.roomName}</small></>]]),
       ['Ngày lưu trú',dates,'num'],['Số khách',r=>r.guests],['Trạng thái',r=><Badge status={r.status}/>],
       ['',r=><Link className="link" aria-label={'Xem yêu cầu '+r.id} to={base+'/yeu-cau/'+r.id}><I name="right"/></Link>]
     ]}/>
   </section>;
 }
+const weekday=day=>new Date(day).toLocaleDateString('vi-VN',{weekday:'long',timeZone:'UTC'});
+function countdown(day){
+  const left=(Date.parse(day)-Date.parse(todayVN()))/86400000;
+  return left===0?'Nhận phòng hôm nay':left===1?'Nhận phòng ngày mai':'Còn '+left+' ngày';
+}
+// Hành trình của một chuyến đã được chấp nhận, lấy mốc thật từ lịch sử trạng thái.
+function Journey({trip}){
+  const at=status=>trip.history?.findLast(h=>h.status===status)?.at;
+  const steps=[['Gửi yêu cầu',at('pending')],['Chủ nhà chấp nhận',at('accepted')],['Nhận phòng',null,displayDate(trip.checkIn)],['Đánh giá',null,'Sau khi trả phòng']];
+  return <ol className="journey">{steps.map(([label,done,note],i)=><li key={label} className={i<2?'done':i===2?'next':''} aria-current={i===2?'step':undefined}>
+    <span className="journey-dot">{i<2?<I name="check"/>:i+1}</span><b>{label}</b><small>{note||(done?date(done):'')}</small></li>)}</ol>;
+}
 function GuestOverview({rows,unread}){
   const {base,savedList}=useAccount();
   const trips=upcoming(rows),trip=trips[0];
-  return <><Title action={<Link className="btn primary" to={base+'/yeu-cau'}><I name="document"/>Xem yêu cầu</Link>}>Tổng quan</Title>
-    <Metrics items={[[ 'clock','Yêu cầu chờ xử lý',rows.filter(r=>r.status==='pending').length,base+'/yeu-cau?status=pending'],['calendar','Chuyến sắp tới',trips.length,base+'/yeu-cau?status=accepted&arrival=next'],['chat','Tin nhắn chưa đọc',unread,base+'/tin-nhan'],['star','Chờ đánh giá',rows.filter(r=>r.canReview).length,base+'/danh-gia']]}/>
-    <div className="grid split"><section className="card"><div className="cardhead between wrap"><h2>Chuyến sắp tới</h2>{trip&&<Badge status="accepted"/>}</div>
+  const waiting=rows.filter(r=>r.status==='pending'),toReview=rows.filter(r=>r.canReview);
+  const more=list=>list.length?list[0].homestayName+(list.length>1?' và '+(list.length-1)+' nơi khác':''):null;
+  return <><Title action={<Link className="btn" to={base+'/yeu-cau'}><I name="document"/>Xem yêu cầu</Link>}>Tổng quan</Title>
+    <Metrics items={[[ 'clock','Yêu cầu chờ xử lý',waiting.length,base+'/yeu-cau?status=pending',more(waiting)||'Không có yêu cầu nào đang chờ'],['calendar','Chuyến sắp tới',trips.length,base+'/yeu-cau?status=accepted&arrival=next',trip?countdown(trip.checkIn)+' · '+trip.homestayName:'Chưa có chuyến nào'],['chat','Tin nhắn chưa đọc',unread,base+'/tin-nhan',unread>0?'Từ chủ homestay':'Bạn đã đọc hết'],['star','Chờ đánh giá',toReview.length,base+'/danh-gia',more(toReview)||'Không có chuyến nào chờ']]}/>
+    <div className="grid split"><section className="card"><div className="cardhead between wrap"><h2>Chuyến sắp tới</h2>{trip&&<div className="row tight"><b className="countdown">{countdown(trip.checkIn)}</b><Badge status="accepted"/></div>}</div>
       {trip?<div className="grid trip"><img className="photo" src={trip.image||'/images/guide-landscape.svg'} alt=""/><div className="rail">
         <Link to={base+'/yeu-cau/'+trip.id}><h2>{trip.homestayName}</h2></Link>
-        {trip.area&&<span className="row sm"><I name="pin"/>{trip.area}, Hà Giang</span>}
-        <div className="row sm"><I name="calendar"/>{dates(trip)} · {nights(trip)} đêm</div><div className="row sm"><I name="bed"/>{trip.roomName} · {trip.guests} khách</div><hr/>
-        <Person name="Chủ homestay" sub={trip.hotline||trip.ownerEmail}/><div className="row wrap">
-          <Link className="btn" to={base+'/tin-nhan?homestay='+trip.slug}><I name="chat"/>Nhắn tin</Link>
-          <Link className="btn" to={'/homestays/'+trip.slug+'#vi-tri'}><I name="map"/>Xem bản đồ</Link></div>
-      </div></div>:<Empty icon="calendar">Chưa có chuyến sắp tới.</Empty>}
-    </section><Panel title="Homestay yêu thích" className="saved" action={<Link className="link" to={base+'/yeu-thich'}>Xem tất cả</Link>}>
-      <State resource={savedList}>{homes=>homes.length?homes.slice(0,3).map(h=>h.unavailable?<small key={h.id}>Không còn hoạt động</small>:<Link key={h.id} className="between" to={'/homestays/'+h.slug}><Person name={h.name} sub={h.area} src={h.image}/>{h.rating!=null&&<span className="num">★ {h.rating}</span>}</Link>):<Empty icon="heart">Chưa lưu homestay nào.</Empty>}</State>
+        <div className="between sm">{trip.area&&<span className="row tight"><I name="pin"/>{trip.area}, Hà Giang</span>}<Link className="link" to={'/homestays/'+trip.slug+'#vi-tri'}>Xem bản đồ</Link></div>
+        <div className="stay-dates">{[['Nhận phòng',trip.checkIn],['Trả phòng',trip.checkOut]].map(([label,day])=><div key={label}><small>{label}</small><b>{displayDate(day)}</b><small>{weekday(day)}</small></div>)}</div>
+        <div className="kv"><span>Loại phòng</span><b>{trip.roomName}</b><span>Lưu trú</span><b>{nights(trip)} đêm · {trip.guests} khách</b><span>Tổng tham khảo</span><b>{money(trip.total)}</b></div><hr/>
+        <Person name={trip.ownerName||'Chủ homestay'} sub={['Chủ homestay',trip.hotline||trip.ownerEmail].filter(Boolean).join(' · ')}/><div className="row wrap">
+          <Link className="btn primary" to={base+'/yeu-cau/'+trip.id}>Xem chi tiết</Link>
+          <Link className="btn" to={base+'/tin-nhan?homestay='+trip.slug}><I name="chat"/>Nhắn tin</Link></div>
+      </div><Journey trip={trip}/></div>:<Empty icon="calendar">Chưa có chuyến sắp tới.</Empty>}
+    </section><Panel title="Homestay yêu thích" className="saved" action={<Link className="link" to={base+'/yeu-thich'}>Xem tất cả <I name="right"/></Link>}>
+      <State resource={savedList}>{homes=>homes.length?homes.slice(0,7).map(h=>h.unavailable?<small key={h.id}>Không còn hoạt động</small>:<Link key={h.id} className="between" to={'/homestays/'+h.slug}><Person name={h.name} sub={h.area} src={h.image}/><span className="saved-price"><b>{money(h.price)}</b>{h.rating!=null&&<small>★ {h.rating}</small>}</span></Link>):<Empty icon="heart">Chưa lưu homestay nào.</Empty>}</State>
     </Panel></div><RecentlyViewed compact/><Recent rows={rows}/></>;
 }
 function Arrows({onMove,children}){
@@ -69,6 +84,7 @@ function Arrows({onMove,children}){
 function Week({homes,rows,day,setDay}){
   const start=monday(day),week=days(start,7),today=todayVN();
   const types=homes.flatMap(h=>h.roomTypes.map(r=>({...r,home:h.name})));
+  // Phòng có khách xếp trước để tuần vắng không bị lấp bởi các dòng trống.
   const lanes=types.flatMap(type=>{
     const bookings=rows.filter(r=>r.roomTypeId===type.id&&['accepted','pending'].includes(r.status)&&r.checkIn<=week[6]&&r.checkOut>start);
     const groups=[[]];
@@ -77,17 +93,18 @@ function Week({homes,rows,day,setDay}){
       if(lane)lane.push(b);else groups.push([b]);
     }
     return groups.map(items=>({type,items}));
-  });
+  }).sort((a,b)=>b.items.length-a.items.length);
+  const shown=lanes.slice(0,Math.max(9,lanes.filter(l=>l.items.length).length)),empty=lanes.length-shown.length;
   return <section className="card pad weekcard">
     <div className="between wrap"><h2>Lịch phòng</h2><Arrows onMove={n=>setDay(shiftDate(day,n*7))}><b>{dates({checkIn:start,checkOut:week[6]})}</b></Arrows></div>
-    {lanes.length?<div className="week-scroll"><div className="week" style={{gridTemplateRows:'42px repeat('+lanes.length+', 48px)'}}>
+    {lanes.length?<div className="week-scroll"><div className="week" style={{gridTemplateRows:'42px repeat('+shown.length+', 48px)'}}>
       <div className="day room">Loại phòng</div>{week.map((d,i)=><div key={d} className={'day '+(d===today?'today':'')}>{weekdays[i]} <b>{+d.slice(-2)}</b></div>)}
-      {lanes.map(({type,items},i)=><Fragment key={i}><div className="room"><span>{type.name}<small>{type.home}</small></span></div>
+      {shown.map(({type,items},i)=><Fragment key={i}><div className="room"><span>{type.name}<small>{type.home}</small></span></div>
         {week.map(d=><div key={d} className={d===today?'now':''}/>)}
-        {items.map(b=><Link key={b.id} to={'/quan-ly/yeu-cau/'+b.id} className={'bar '+(b.status==='accepted'?'reserved':'pending')} title={b.guestName+' · '+dates(b)} style={{gridRow:i+2,gridColumn:(Math.max(0,week.indexOf(b.checkIn))+2)+' / '+(b.checkOut>week[6]?9:week.indexOf(b.checkOut)+2)}}>{b.guestName}</Link>)}
+        {items.map(b=><Link key={b.id} to={'/quan-ly/yeu-cau/'+b.id} className={'bar '+(b.status==='accepted'?'reserved':'pending')} title={b.guestName+' · '+dates(b)} style={{gridRow:(i+2)+' / '+(i+3),gridColumn:(Math.max(0,week.indexOf(b.checkIn))+2)+' / '+(b.checkOut>week[6]?9:week.indexOf(b.checkOut)+2)}}>{b.guestName}</Link>)}
       </Fragment>)}
     </div></div>:<Empty>Thêm loại phòng để xem lịch.</Empty>}
-    <div className="between wrap"><div className="legend wrap"><span className="row tight"><i className="swatch reserved"/>Đã chấp nhận</span><span className="row tight"><i className="swatch pending"/>Chờ xử lý</span></div><Link className="link" to="/quan-ly/lich-phong">Xem lịch phòng <I name="right"/></Link></div>
+    <div className="between wrap"><div className="legend wrap"><span className="row tight"><i className="swatch reserved"/>Đã chấp nhận</span><span className="row tight"><i className="swatch pending"/>Chờ xử lý</span>{empty>0&&<span>{empty} loại phòng khác chưa có khách</span>}</div><Link className="link" to="/quan-ly/lich-phong">Xem lịch phòng <I name="right"/></Link></div>
   </section>;
 }
 function OwnerOverview({homes,rows,unread,reviews}){
@@ -97,15 +114,15 @@ function OwnerOverview({homes,rows,unread,reviews}){
   const guests=next.filter(r=>r.checkIn<shiftDate(todayVN(),7)).reduce((n,r)=>n+r.guests,0);
   const arrivals=key=>rows.filter(r=>r.status==='accepted'&&r[key]===todayVN()).reduce((n,r)=>n+r.guests,0);
   return <><Title action={<><input type="month" aria-label="Tháng trên lịch phòng" className="choice" value={day.slice(0,7)} onChange={e=>{if(e.target.value)setDay(e.target.value+'-01');}}/><Link className="btn primary" to="/quan-ly/homestay/tao"><I name="plus"/>Thêm homestay</Link></>}>Tổng quan</Title>
-    <Metrics items={[[ 'home','Homestay của tôi',homes.length,'/quan-ly/homestay'],['clock','Yêu cầu chờ xử lý',pending.length,'/quan-ly/yeu-cau?status=pending'],['users','Khách sắp đến (7 ngày)',guests,'/quan-ly/yeu-cau?status=accepted&arrival=next&to='+shiftDate(todayVN(),6)],['chat','Tin nhắn chưa đọc',unread,'/quan-ly/tin-nhan']]}/>
-    <div className="grid split"><Week {...{day,setDay,homes,rows}}/><Tasks items={[[ 'clock','Yêu cầu chờ xử lý',pending.length,'/quan-ly/yeu-cau?status=pending'],['calendar','Khách nhận phòng hôm nay',arrivals('checkIn'),'/quan-ly/lich-phong'],['arrow','Khách trả phòng hôm nay',arrivals('checkOut'),'/quan-ly/lich-phong'],['star','Đánh giá chưa phản hồi',reviews.filter(r=>!r.reply).length,'/quan-ly/danh-gia'],['chat','Tin nhắn chưa đọc',unread,'/quan-ly/tin-nhan']]}>
-      {pending.length>0&&<Link className="notice" to={'/quan-ly/yeu-cau/'+pending[0].id}><I name="clock"/>Yêu cầu #{pending[0].id} chờ từ {time(pending[0].createdAt)}</Link>}
+    <Metrics items={[[ 'home','Homestay của tôi',homes.length,'/quan-ly/homestay',homes.reduce((n,h)=>n+h.roomTypes.reduce((m,r)=>m+r.quantity,0),0)+' phòng'],['clock','Yêu cầu chờ xử lý',pending.length,'/quan-ly/yeu-cau?status=pending',pending.length?'Chờ lâu nhất từ '+time(pending[0].createdAt):'Đã xử lý hết'],['users','Khách sắp đến',guests,'/quan-ly/yeu-cau?status=accepted&arrival=next&to='+shiftDate(todayVN(),6),next.length?'Trong 7 ngày · gần nhất '+displayDate(next[0].checkIn).slice(0,5):'Trong 7 ngày tới'],['chat','Tin nhắn chưa đọc',unread,'/quan-ly/tin-nhan',unread>0?'Khách đang chờ trả lời':'Đã trả lời hết']]}/>
+    <div className="grid split"><Week {...{day,setDay,homes,rows}}/><div className="stack"><Tasks items={[[ 'clock','Yêu cầu chờ xử lý',pending.length,'/quan-ly/yeu-cau?status=pending'],['calendar','Khách nhận phòng hôm nay',arrivals('checkIn'),'/quan-ly/lich-phong'],['arrow','Khách trả phòng hôm nay',arrivals('checkOut'),'/quan-ly/lich-phong'],['star','Đánh giá chưa phản hồi',reviews.filter(r=>!r.reply).length,'/quan-ly/danh-gia'],['chat','Tin nhắn chưa đọc',unread,'/quan-ly/tin-nhan']]}>
       {rejected.map(h=><Link key={h.id} className="notice err" to={'/quan-ly/homestay/'+h.id}>{h.name} · {h.reason||'Bị từ chối, cần sửa'}</Link>)}
-    </Tasks></div><Recent rows={rows}/>
-    <Panel title="Khách sắp đến">{next.length?next.slice(0,5).map(r=><Link className="between wrap" key={r.id} to={'/quan-ly/yeu-cau/'+r.id}><Person name={r.guestName} sub={r.homestayName+' · '+r.roomName}/>{dates(r)}</Link>):<Empty>Chưa có khách sắp đến.</Empty>}</Panel>
+    </Tasks>
+    <Panel title="Khách sắp đến" className="arrivals">{next.length?next.slice(0,3).map(r=><Link className="between" key={r.id} to={'/quan-ly/yeu-cau/'+r.id}><Person name={r.guestName} sub={r.homestayName}/><span className="arrival-date"><b>{displayDate(r.checkIn).slice(0,5)}</b><small>{nights(r)} đêm · {r.guests} khách</small></span></Link>):<Empty>Chưa có khách sắp đến.</Empty>}</Panel>
+    </div></div><Recent rows={rows}/>
   </>;
 }
-function AdminOverview({homes,stats,users,areas}){
+function AdminOverview({homes,stats,users,areas,latest}){
   const {notify}=useAccount();
   const pending=homes.filter(h=>h.status==='pending');
   const counts=countBy(homes,'areaId');
@@ -114,22 +131,22 @@ function AdminOverview({homes,stats,users,areas}){
     try{exportBookings(await api.bookings(true));}catch(e){notify(e.message,true);}
   }
   return <><Title action={<button className="btn" disabled={!requests} onClick={download}><I name="download"/>Xuất CSV</button>}>Tổng quan</Title>
-    <Metrics items={[[ 'users','Người dùng',users.total,'/quan-tri/nguoi-dung',(stats.users.guest||0)+' khách · '+(stats.users.owner||0)+' chủ · '+(stats.users.admin||0)+' QT'],['home','Homestay',homes.length,'/quan-tri/kiem-duyet?status=',pending.length+' chờ duyệt'],['document','Yêu cầu đặt chỗ',requests,'/quan-tri/yeu-cau'],['flag','Báo cáo vi phạm mới',stats.reports?.new||0,'/quan-tri/bao-cao-vi-pham',(stats.reports?.processing||0)+' đang xử lý']]}/>
+    <Metrics items={[[ 'users','Người dùng',users.total,'/quan-tri/nguoi-dung',(stats.users.guest||0)+' khách · '+(stats.users.owner||0)+' chủ · '+(stats.users.admin||0)+' quản trị'],['home','Homestay',homes.length,'/quan-tri/kiem-duyet?status=',pending.length+' chờ duyệt'],['document','Yêu cầu đặt chỗ',requests,'/quan-tri/yeu-cau',(stats.bookings.pending||0)+' chờ xử lý'],['flag','Báo cáo vi phạm mới',stats.reports?.new||0,'/quan-tri/bao-cao-vi-pham',(stats.reports?.processing||0)+' đang xử lý']]}/>
     <div className="grid admincharts"><Donut counts={stats.bookings} title="Yêu cầu theo trạng thái"/>
-      <Panel title="Homestay theo khu vực" className="regions"><div className="rail">{areas.map(a=><div className="row sm" key={a.id}><span className="area-name">{a.name}</span><div className="track grow"><span style={{width:percent(counts[a.id]||0,Math.max(1,...Object.values(counts)))}}/></div><b>{counts[a.id]||0}</b></div>)}</div></Panel>
+      <Panel title="Homestay theo khu vực" className="regions"><div className="rail">{areas.map(a=><div className="row sm" key={a.id}><span className="area-name">{a.name}</span><div className="track grow"><span style={{width:100*(counts[a.id]||0)/Math.max(1,...Object.values(counts))+'%'}}/></div><b>{counts[a.id]||0}</b></div>)}</div></Panel>
       <Tasks items={[[ 'home','Homestay chờ duyệt',pending.length,'/quan-tri/kiem-duyet'],['flag','Báo cáo vi phạm mới',stats.reports?.new||0,'/quan-tri/bao-cao-vi-pham'],['star','Đánh giá bị báo cáo',stats.reportedReviews||0,'/quan-tri/danh-gia'],['lock','Tài khoản bị khoá',users.locked,'/quan-tri/nguoi-dung']]}/>
     </div><section className="card"><div className="cardhead between wrap"><h2>Homestay chờ kiểm duyệt</h2><Link className="link" to="/quan-tri/kiem-duyet">Xem tất cả <I name="right"/></Link></div>
-      <Table rows={pending.slice(0,5)} empty="Không có homestay chờ kiểm duyệt." columns={[[ 'Homestay',h=><Person name={h.name} src={h.image}/>],['Chủ homestay',h=>h.ownerName],['Khu vực',h=>h.area],['Thao tác',h=><Link className="btn mini" to={'/quan-tri/kiem-duyet/'+h.id}>Xem & duyệt</Link>]]}/>
-    </section></>;
+      <Table rows={pending.slice(0,5)} empty="Không có homestay chờ kiểm duyệt." columns={[[ 'Homestay',h=><Person name={h.name} home src={h.image}/>],['Chủ homestay',h=>h.ownerName],['Khu vực',h=>h.area],['Thao tác',h=><Link className="btn mini" to={'/quan-tri/kiem-duyet/'+h.id}>Xem & duyệt</Link>]]}/>
+    </section><Recent rows={latest.data}/></>;
 }
 export function Overview(){
   const {admin,guest,owner}=useWorkspace();
   const {unread}=useAccount();
   const load=useCallback(async signal=>{
-    const [rows,homes,reviews,stats,users,areas]=await Promise.all([
-      guest?listMyRequests(signal):!admin&&api.bookings(false,signal),!guest&&api.homes(admin,signal),owner&&ownerReviews(signal),admin&&api.stats(signal),admin&&api.userPage({limit:1},signal).then(r=>r.counts),admin&&api.areas(signal)
+    const [rows,homes,reviews,stats,users,areas,latest]=await Promise.all([
+      guest?listMyRequests(signal):!admin&&api.bookings(false,signal),!guest&&api.homes(admin,signal),owner&&ownerReviews(signal),admin&&api.stats(signal),admin&&api.userPage({limit:1},signal).then(r=>r.counts),admin&&api.areas(signal),admin&&api.bookingPage(true,{limit:6},signal)
     ]);
-    return {rows,homes,reviews,stats,users,areas};
+    return {rows,homes,reviews,stats,users,areas,latest};
   },[admin,guest,owner]);
   const Page=admin?AdminOverview:guest?GuestOverview:OwnerOverview;
   return <Data load={load}>{data=><Page {...data} unread={unread.data??'—'}/>}</Data>;
@@ -219,9 +236,9 @@ export function Activity(){
     });
     return <><Title action={<><label className="row sm">Từ <input type="date" className="choice" value={from} onChange={e=>setFrom(e.target.value)}/></label><label className="row sm">đến <input type="date" className="choice" value={to} min={from} onChange={e=>setTo(e.target.value)}/></label><CSV rows={valid?period:[]}/></>}>Báo cáo hoạt động</Title>
       {!valid?<p className="notice err">Vui lòng chọn khoảng ngày hợp lệ.</p>:<>
-        <Metrics items={[[ 'document','Yêu cầu',period.length],['graph','Tỷ lệ chấp nhận',percent(counts.accepted||0,period.length)],['bed','Công suất phòng',occupancy(rows,homes,from,end)],['clock','Phản hồi trung bình',responseTime(period)]]}/>
+        <Metrics items={[[ 'document','Yêu cầu',period.length,,(counts.pending||0)+' đang chờ xử lý'],['graph','Tỷ lệ chấp nhận',percent(counts.accepted||0,period.length),,(counts.accepted||0)+' trên '+period.length+' yêu cầu'],['bed','Công suất phòng',occupancy(rows,homes,from,end),,'Đêm có khách trong kỳ'],['clock','Phản hồi trung bình',responseTime(period),,'Từ lúc khách gửi yêu cầu']]}/>
         <div className="grid reports"><MonthlyChart rows={rows} end={to}/><Donut counts={counts} title="Trạng thái yêu cầu"/></div>
-        <section className="card"><div className="cardhead"><h2>Hoạt động theo homestay</h2></div><Table rows={summary} columns={[[ 'Homestay',h=><Person name={h.name} sub={h.area} src={h.image}/>],['Yêu cầu',h=>h.total],['Chấp nhận',h=>h.counts.accepted||0],['Từ chối',h=>h.counts.rejected||0],['Huỷ',h=>h.counts.cancelled||0],['Công suất',h=>h.usage],['Đánh giá',h=>h.rating??'—']]}/></section>
+        <section className="card"><div className="cardhead"><h2>Hoạt động theo homestay</h2></div><Table rows={summary} columns={[[ 'Homestay',h=><Person name={h.name} sub={h.area} home src={h.image}/>],['Yêu cầu',h=>h.total],['Chấp nhận',h=>h.counts.accepted||0],['Từ chối',h=>h.counts.rejected||0],['Huỷ',h=>h.counts.cancelled||0],['Công suất',h=>h.usage],['Đánh giá',h=>h.rating??'—']]}/></section>
         <p className="sm muted">Tỷ lệ chấp nhận tính trên tất cả yêu cầu gửi trong kỳ. Công suất tính theo số đêm phòng đã nhận trong kỳ trên tổng số đêm phòng theo số lượng hiện tại. Thời gian phản hồi tính đến lần chấp nhận hoặc từ chối đầu tiên.</p>
       </>}
     </>;

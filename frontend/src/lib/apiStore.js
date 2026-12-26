@@ -153,9 +153,9 @@ export async function listConversations(signal, user) {
   const { data } = await request('/conversations', { signal });
   if (!data.length) return [];
   const actor = user ?? await currentUser(signal);
-  return data.map(({ lastMessage, image, slug, ...thread }) => ({
+  return data.map(({ lastMessage, image, areaId, slug, ...thread }) => ({
     ...thread, name: thread.homestayName,
-    ...(slug && { slug, image: image || '/images/guide-landscape.svg' }),
+    ...(slug && { ...withPhoto({ image, areaId }), slug }),
     other: actor.id === thread.guestId ? thread.ownerName : thread.guestName,
     messages: lastMessage ? [message(lastMessage)] : [],
   }));

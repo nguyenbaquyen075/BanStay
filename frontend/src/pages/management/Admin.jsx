@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { roles } from '../../components/AccountState';
 import { management as api } from '../../lib/store';
 import { exportCSV } from '../../lib/dashboard';
-import { Action, Badge, Data, Empty, Field, I, Pages, Panel, Person, Search, Select, State, Table, Tabs, Timeline, Title, date, homeStates, normalize, options, time, usePaged, useWorkspace } from './shared';
+import { ipName, Action, Badge, Data, Empty, Field, I, Pages, Panel, Person, Search, Select, State, Table, Tabs, Timeline, Title, date, homeStates, normalize, options, time, usePaged, useWorkspace } from './shared';
 import { reasons, reportStates, reportTone } from './Account';
 import { useAccount } from '../../components/AccountState';
 
@@ -23,7 +23,7 @@ function UserDetail({id,reload:reloadList}){
       <hr/><h3>Lịch sử khoá tài khoản</h3>
       {u.history.length?<Timeline rows={[...u.history].reverse()} render={r=>r.locked?'Khoá tài khoản':'Mở khoá tài khoản'}/>:<p className="muted sm">Chưa ghi nhận lần khoá hoặc mở khoá nào.</p>}
       <hr/><h3>Lịch sử đăng nhập</h3>
-      {u.logins?.length?<div className="stack tight">{u.logins.slice(0,5).map(l=><div className="between sm" key={l.id}><span>{time(new Date(l.at).toISOString())} · {l.ip?.endsWith('::/64')?'Mạng IPv6 '+l.ip.replace('::/64',''):l.ip||'—'}</span><Badge status={l.success?'accepted':'rejected'}>{l.success?'Thành công':'Thất bại'}</Badge></div>)}</div>:<p className="muted sm">Chưa có lần đăng nhập nào.</p>}
+      {u.logins?.length?<div className="stack tight">{u.logins.slice(0,5).map(l=><div className="between sm" key={l.id}><span>{time(new Date(l.at).toISOString())} · {ipName(l.ip)}</span><Badge status={l.success?'accepted':'rejected'}>{l.success?'Thành công':'Thất bại'}</Badge></div>)}</div>:<p className="muted sm">Chưa có lần đăng nhập nào.</p>}
       {u.id!==user.id&&<div className="row wrap"><button className={'btn '+(u.locked?'primary':'danger')} onClick={()=>setOpen(true)}>{label}</button>
         <button className="btn" onClick={()=>setDialog('role')}>Đổi vai trò</button>
         <button className="btn" onClick={()=>setDialog('logout')}>Buộc đăng xuất</button></div>}
@@ -91,7 +91,7 @@ function SystemLog(){
   const update=set=>v=>{set(v);setPage(1);};
   const query={q,action,from,to};
   const log=usePaged(api.audit,{...query,page,limit:8});
-  const columns=[['Thời gian',r=>time(r.createdAt),'num'],['Người thực hiện',r=>r.actorName||'—'],['Hành động',r=>actions[r.action]||r.action],['Đối tượng',r=>r.detail||(r.targetType?r.targetType+' #'+r.targetId:'—')],['IP',r=>r.ip||'—']];
+  const columns=[['Thời gian',r=>time(r.createdAt),'num'],['Người thực hiện',r=>r.actorName||'—'],['Hành động',r=>actions[r.action]||r.action],['Đối tượng',r=>r.detail||(r.targetType?r.targetType+' #'+r.targetId:'—')],['IP',r=>ipName(r.ip)]];
   async function download(){
     try{const rows=await api.auditAll(query);exportCSV('nhat-ky-he-thong',[columns.map(c=>c[0]),...rows.map(r=>columns.map(c=>c[1](r)))]);}
     catch(e){notify(e.message,true);}
@@ -173,10 +173,10 @@ function Violation({id,reload}){
       <div className="kv mg-facts">Loại<b>{targetNames[r.targetType]}</b>Lý do<b>{reasons[r.reason]}</b>Người báo cáo<b>{r.reporterName}</b>Ngày gửi<b>{time(r.createdAt)}</b></div>
       {r.description&&<div className="notice wrap">{r.description}</div>}
       <h3>Nội dung bị báo cáo</h3>
-      {r.target?<div className="mg-quote"><b>{r.target.title}</b>{r.target.ownerName&&<small> · {r.target.ownerName}</small>}<p>{r.target.content}</p>{!!r.target.hidden&&<Badge status="hidden">Đã ẩn</Badge>}</div>:<p className="muted sm">Nội dung không còn tồn tại.</p>}
+      {r.target?<div className="mg-quote"><b>{r.target.title}</b>{r.target.ownerName&&<small>{r.target.ownerName}</small>}<p>{r.target.content}</p>{!!r.target.hidden&&<Badge status="hidden">Đã ẩn</Badge>}</div>:<p className="muted sm">Nội dung không còn tồn tại.</p>}
       {r.related?.length>0&&<><h3>Báo cáo khác cùng nội dung ({r.related.length})</h3>{r.related.map(x=><div className="between sm" key={x.id}><span>#{x.id} · {x.reporterName} · {reasons[x.reason]}</span><Badge status={reportTone[x.status]}>{reportStates[x.status]}</Badge></div>)}</>}
       {r.resolution&&<><h3>Kết quả</h3><p>{r.resolution}</p><small className="muted">{r.handlerName} · {time(r.handledAt)}</small></>}
-      {open&&<div className="row wrap">{r.status==='new'&&<button className="btn" onClick={()=>setAct('processing')}>Nhận xử lý</button>}
+      {open&&<div className="row wrap panelbtn">{r.status==='new'&&<button className="btn" onClick={()=>setAct('processing')}>Nhận xử lý</button>}
         {r.target&&!r.target.hidden&&<button className="btn danger" onClick={()=>setAct('hide')}>Ẩn nội dung</button>}
         {r.target?.ownerId&&<button className="btn danger" onClick={()=>setAct('lock')}>Khoá người dùng</button>}
         <button className="btn primary" onClick={()=>setAct('resolved')}>Đã xử lý</button>

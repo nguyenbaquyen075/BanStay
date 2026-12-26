@@ -3,14 +3,16 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertList, Avatar, MarkAll, roles, useAccount } from '../../components/AccountState';
 import { useSession } from '../../components/Session';
 import { changePassword, loginHistory, report, reports, updateAvatar, updateProfile } from '../../lib/store';
-import { Action, Badge, Data, Empty, Field, I, Select, State, Table, Tabs, Title, money, time, useWorkspace } from './shared';
+import { Action, Badge, Data, Empty, Field, I, Pages, Select, State, Table, Tabs, Title, date, ipName, money, time, useWorkspace } from './shared';
 
 export function Alerts(){
   const {alerts}=useAccount();
-  const [mode,setMode]=useState('all');
+  const [mode,setMode]=useState('all'),[page,setPage]=useState(1);
+  const count=mode==='unread'?alerts.data?.unread:alerts.data?.data.length;
   return <><Title action={<MarkAll/>}>Thông báo</Title><section className="card">
-    <Tabs active={mode} onChange={setMode} values={{all:'Tất cả',unread:'Chưa đọc'}} counts={alerts.data&&{all:alerts.data.data.length,unread:alerts.data.unread}}/>
-    <AlertList onlyUnread={mode==='unread'}/>
+    <Tabs active={mode} onChange={v=>{setMode(v);setPage(1);}} values={{all:'Tất cả',unread:'Chưa đọc'}} counts={alerts.data&&{all:alerts.data.data.length,unread:alerts.data.unread}}/>
+    <AlertList onlyUnread={mode==='unread'} page={page}/>
+    <Pages count={Math.min(count||0,100)} size={10} page={page} setPage={setPage}/>
     {alerts.data?.data.length===100&&<p className="pad muted">Hiển thị tối đa 100 thông báo gần nhất.</p>}
   </section></>;
 }
@@ -25,7 +27,7 @@ export function Favorites(){
     <Select label="Sắp xếp" choices={{'':'Mới lưu nhất',price:'Giá thấp trước',rating:'Điểm cao trước'}} all={false} value={sort} onChange={setSort}/></>}>Yêu thích</Title>
     <State resource={savedList}>{()=>shown.length?<div className="grid g3">{shown.map(h=><article key={h.id} className={'card favorite '+(h.unavailable?'expired':'')}>
       {h.unavailable?<><div className="photo"/><span className="unavailable">Không còn hoạt động</span></>:<Link to={'/homestays/'+h.slug}>
-        <img className="photo" src={h.image||'/images/guide-landscape.svg'} alt=""/>
+        <img className="photo" src={h.image||'/images/guide-landscape.svg'} alt=""/>{h.areaPhoto&&<small className="area-photo">Ảnh khu vực</small>}
         <div className="favinfo rail"><div className="between"><h3>{h.name}</h3>{h.rating!=null&&<b className="num">★ {h.rating}</b>}</div>
           <div className="row tight muted sm"><I name="pin"/>{h.area}, Hà Giang</div><hr/><div className="between"><small>Giá tham khảo / đêm</small><b>{money(h.price)}</b></div>
         </div></Link>}
@@ -52,7 +54,7 @@ export function Reports(){
   return <><Title>Báo cáo đã gửi</Title><section className="card">
     <div className="cardhead between wrap"><h2>Lịch sử báo cáo</h2><Select label="Trạng thái" choices={reportStates} value={status} onChange={setStatus}/></div>
     <Data load={reports}>{rows=><Table rows={rows.filter(r=>!status||r.status===status)} empty="Chưa có báo cáo phù hợp. Bạn có thể báo cáo từ homestay, đánh giá hoặc tin nhắn."
-    columns={[[ 'Loại',r=>targets[r.targetType],'num'],['Nội dung',r=><>#{r.targetId}<small>{r.description}</small></>],['Lý do',r=>reasons[r.reason]],['Ngày',r=>time(r.createdAt),'num'],['Trạng thái',r=><Badge status={reportTone[r.status]}>{reportStates[r.status]||r.status}</Badge>],['Kết quả',r=>r.resolution||'—']]}/>}</Data>
+    columns={[[ 'Loại',r=>targets[r.targetType],'num'],['Nội dung',r=><><b>{r.targetName||'#'+r.targetId}</b><small>{r.description}</small></>],['Lý do',r=>reasons[r.reason]],['Ngày',r=>time(r.createdAt),'num'],['Trạng thái',r=><Badge status={reportTone[r.status]}>{reportStates[r.status]||r.status}</Badge>],['Kết quả',r=>r.resolution||'—']]}/>}</Data>
   </section></>;
 }
 export function Profile(){
@@ -77,8 +79,8 @@ export function Profile(){
           <Field label="Họ tên *" name="name" defaultValue={user.name} maxLength={100}/>
           <Field label="Email · Chỉ xem" name="email" defaultValue={user.email} disabled/>
           <Field label="Số điện thoại" name="phone" type="tel" defaultValue={user.phone||''} required={false}/>
-          <div className="grid"><Field name="role" label="Vai trò" disabled defaultValue={roles[user.role]}/><Field name="created" label="Ngày tạo" disabled defaultValue={time(user.createdAt)}/></div>
-          <div className="row end"><button type="reset" className="btn danger" onClick={()=>setError('')}>Huỷ</button><button disabled={busy} className="btn primary">Lưu thay đổi</button></div>
+          <div className="grid"><Field name="role" label="Vai trò" disabled defaultValue={roles[user.role]}/><Field name="created" label="Ngày tạo" disabled defaultValue={date(user.createdAt)}/></div>
+          <div className="row end"><button type="reset" className="btn" onClick={()=>setError('')}>Huỷ</button><button disabled={busy} className="btn primary">Lưu thay đổi</button></div>
         </form>
       </section>
     </div></>;
@@ -92,6 +94,7 @@ function Password({label,name,onChange,hint}){
 export function Security(){
   const {base,guest,changed}=useWorkspace();
   const [confirm,setConfirm]=useState(null),[error,setError]=useState(''),[length,setLength]=useState(0);
+  const [page,setPage]=useState(1);
   const form=useRef(null);
   return <><Title action={<Link className="btn" to={base+(guest?'/ho-so':'/tai-khoan')}><I name="user"/>Hồ sơ</Link>}>Bảo mật</Title>
     <div className="grid security start"><section className="card pad stack"><h2>Đổi mật khẩu</h2>
@@ -103,7 +106,7 @@ export function Security(){
         <p className="notice">Các thiết bị khác sẽ bị đăng xuất sau khi bạn đổi mật khẩu.</p><button className="btn primary">Đổi mật khẩu</button>
       </form></section>
       <section className="card"><div className="between cardhead wrap"><h2>Lịch sử đăng nhập</h2><small>20 lần gần nhất</small></div>
-        <Data load={loginHistory}>{rows=><Table className="login-history" rows={rows} empty="Chưa có lịch sử đăng nhập." columns={[[ 'Thời gian',r=>time(r.at),'num'],['IP',r=>r.ip?.endsWith('::/64')?'Mạng IPv6 '+r.ip.replace('::/64',''):r.ip||'—'],['Kết quả',r=><Badge status={r.success?'accepted':'rejected'}>{r.success?'Thành công':'Thất bại'}</Badge>]]}/>}</Data>
+        <Data load={loginHistory}>{rows=><><Table className="login-history" rows={rows.slice((page-1)*8,page*8)} empty="Chưa có lịch sử đăng nhập." columns={[[ 'Thời gian',r=>time(r.at),'num'],['IP',r=>ipName(r.ip)],['Kết quả',r=><Badge status={r.success?'accepted':'rejected'}>{r.success?'Thành công':'Thất bại'}</Badge>]]}/><Pages count={rows.length} page={page} setPage={setPage}/></>}</Data>
       </section></div>
     {confirm&&<Action title="Đổi mật khẩu?" label="Xác nhận đổi" description="Bạn sẽ cần mật khẩu mới cho lần đăng nhập sau." run={()=>changePassword(confirm)} success="Đã đổi mật khẩu." close={()=>setConfirm(null)} done={()=>{form.current.reset();setLength(0);changed();}}/>}
   </>;

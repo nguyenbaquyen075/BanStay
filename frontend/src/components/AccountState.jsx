@@ -5,6 +5,7 @@ import { compareKey, comparison, toggleComparison } from '../lib/stayLists';
 import { useSession } from './Session';
 import Icon from './Icon';
 import useResource from '../api/useResource';
+import { displayTime } from '../lib/booking';
 
 const Account = createContext(null);
 export const useAccount = () => useContext(Account);
@@ -89,7 +90,7 @@ export function AccountProvider({children}){
 }
 
 export function Avatar({name='',src,size=''}) {
-  const parts=name.trim().split(/\s+/);
+  const parts=name.replace(/\(.*?\)/g,'').trim().split(/\s+/);
   const initials=parts.length>1?parts[0][0]+parts.at(-1)[0]:name.slice(0,2);
   return src?<img className={'avatar '+size} src={src} alt={name}/>:<span aria-hidden="true" className={'avatar '+size}>{initials.toUpperCase()}</span>;
 }
@@ -149,7 +150,7 @@ export function AccountMenu({dashboard=false}){
   </Menu>;
 }
 const icons={booking:'document',message:'chat',security:'lock',review:'star',moderation:'shield'};
-export function AlertList({compact=false,onlyUnread=false}) {
+export function AlertList({compact=false,onlyUnread=false,page=1}) {
   const {alerts,notify,base}=useAccount();
   const navigate=useNavigate();
   async function open(n){
@@ -160,29 +161,29 @@ export function AlertList({compact=false,onlyUnread=false}) {
   }
   if(alerts.error)return <p role="alert">{alerts.error.message} <button onClick={alerts.retry}>Thử lại</button></p>;
   if(!alerts.data)return <p className="pad" role="status">Đang tải thông báo…</p>;
-  const rows=alerts.data.data.filter(n=>!onlyUnread||!n.readAt).slice(0,compact?10:100);
+  const rows=alerts.data.data.filter(n=>!onlyUnread||!n.readAt).slice((page-1)*10,page*10);
   if(!rows.length)return <p className="pad muted">Không có thông báo{onlyUnread?' chưa đọc':''}.</p>;
   return rows.map(n=>{
     const date=new Date(n.createdAt.includes('T')?n.createdAt:n.createdAt.replace(' ','T')+'Z');
     const minutes=Math.floor((Date.now()-date)/60000);
     return <button key={n.id} data-close className={'notification row '+(!n.readAt?'unread':'')} onClick={()=>open(n)}>
       <span className={'tile '+({message:'iris',review:'gold',security:'blue'}[n.type]||'')}><Icon name={icons[n.type]||'bell'}/></span>
-      <span className="grow">{n.title}<small>{minutes<1?'Vừa xong':minutes<60?minutes+' phút trước':date.toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})}</small></span>
+      <span className="grow">{n.title}<small>{minutes<1?'Vừa xong':minutes<60?minutes+' phút trước':displayTime(date)}</small></span>
       {!n.readAt&&<span className="dot" aria-label="Chưa đọc"/>}
     </button>;
   });
 }
-export function MarkAll(){
+export function MarkAll({mini}){
   const {alerts,notify}=useAccount();
   async function mark(){
     try{await readAllNotifications();alerts.retry();notify('Đã đánh dấu tất cả đã đọc.');}catch(e){notify(e.message,true);}
   }
-  return <button className="btn mini mark-all" disabled={!alerts.data?.unread} onClick={mark}>Đánh dấu tất cả đã đọc</button>;
+  return <button className={'btn mark-all'+(mini?' mini':'')} disabled={!alerts.data?.unread} onClick={mark}>Đánh dấu tất cả đã đọc</button>;
 }
 export function Bell(){
   const {alerts,base}=useAccount();
   const count=alerts.data?.unread;
   return <Menu className="alert-menu" label={<summary className="bell" aria-label={'Thông báo'+(count?' · '+count+' chưa đọc':'')}><Icon name="bell" size={24}/>{count>0&&<span className="alert-count">{count}</span>}</summary>}>
-    <div className="between"><strong>Thông báo</strong><MarkAll/></div><AlertList compact/><Link className="link" to={base+'/thong-bao'}>Xem tất cả</Link>
+    <div className="between"><strong>Thông báo</strong><MarkAll mini/></div><AlertList compact/><Link className="link" to={base+'/thong-bao'}>Xem tất cả</Link>
   </Menu>;
 }

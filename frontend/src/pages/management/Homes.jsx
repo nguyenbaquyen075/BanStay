@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { formatPrice } from '../../api/client';
 import { management as api } from '../../lib/store';
 import Dialog from '../../components/Dialog';
 import { useAccount } from '../../components/AccountState';
@@ -20,14 +19,13 @@ export function Homes(){
       const shown=homes.filter(h=>(!status||status===h.status)&&(!area||area===h.areaId)&&normalize([h.name,h.address,h.area,admin?h.ownerName:'']).includes(normalize(q)));
       shown.sort(sort==='rooms'?(a,b)=>b.roomTypes.length-a.roomTypes.length:sort==='desc'?(a,b)=>byName(b,a):byName);
       return <section className="card">
-        {admin?<Tabs values={{...homeStates,'':'Tất cả'}} active={status} onChange={setStatus} counts={Object.fromEntries([...Object.keys(homeStates),''].map(k=>[k,homes.filter(h=>!k||h.status===k).length]))}/>:<div className="cardhead between wrap"><h2>Danh sách homestay</h2><div className="row wrap">{Object.keys(homeStates).map(k=><Badge key={k} home status={k}/>)}</div></div>}
+        <Tabs values={admin?{...homeStates,'':'Tất cả'}:{'':'Tất cả',...homeStates}} active={status} onChange={setStatus} counts={Object.fromEntries([...Object.keys(homeStates),''].map(k=>[k,homes.filter(h=>!k||h.status===k).length]))}/>
         <div className="filter"><Search value={q} onChange={setQ} placeholder="Tìm tên, địa chỉ…"/>
-          {!admin&&<Select label="Trạng thái" choices={homeStates} value={status} onChange={setStatus}/>}
           <Select label="Khu vực" choices={areasOf(homes)} value={area} onChange={setArea}/>
           <Select label="Sắp xếp" all={false} choices={{'':'Tên A–Z',desc:'Tên Z–A',rooms:'Nhiều loại phòng'}} value={sort} onChange={setSort}/>
         </div>
         <Table rows={shown} empty={admin?'Chưa có homestay ở trạng thái này.':!homes.length?'Thêm homestay đầu tiên để bắt đầu.':null} columns={[
-          ['Homestay',h=><Link to={path+h.id}><Person name={h.name} src={h.image||'/images/guide-landscape.svg'}/></Link>],
+          ['Homestay',h=><Link to={path+h.id}><Person name={h.name} home src={h.image}/></Link>],
           ...(admin?[['Chủ homestay',h=>h.ownerName]]:[]),
           ['Khu vực',h=>h.area],['Số loại phòng',h=>h.roomTypes.length],
           ...(!admin?[['Giá tham khảo từ',h=>money(h.price)],['Đánh giá',h=>h.rating==null?'—':h.rating+' ('+h.reviewCount+')']]:[]),
@@ -130,7 +128,7 @@ function HomeForm({ home, areas, cancel, done }) {
           </Field>
         </div>)}
       </div>
-      <div className="row end"><button type={home?'reset':'button'} className="btn danger" onClick={home?()=>setErrors({}):cancel}>Huỷ</button>
+      <div className="row end"><button type={home?'reset':'button'} className="btn" onClick={home?()=>setErrors({}):cancel}>Huỷ</button>
         <button className="btn primary">{label}</button></div>
     </form>
     {values && <Action title={label + '?'} label="Xác nhận" close={() => setValues(null)}
@@ -236,7 +234,7 @@ function Rooms({ home, reload }) {
       sorts={[[ 'Giá thấp trước', (a, b) => a.price - b.price ], ['Giá cao trước', (a, b) => b.price - a.price], ['Tên A–Z', byName]]}
       empty={admin ? 'Chưa có loại phòng để khách tìm kiếm.' : 'Chọn “Thêm loại phòng” để khai báo sức chứa và giá.'}
       columns={[[ 'Tên phòng', r => <strong>{r.name}</strong> ], ['Sức chứa', r => r.capacity + ' khách'],
-        ['Tham khảo/đêm', r => formatPrice(r.price)], ['Số lượng', r => r.quantity],
+        ['Tham khảo/đêm', r => money(r.price)], ['Số lượng', r => r.quantity],
         ...(!admin ? [['Thao tác', r => <div className="row wrap"><button className="link" onClick={() => setEdit(r)}>Sửa</button>
           <button className="btn mini danger" onClick={() => setRemove(r)}>Xoá</button></div>]] : [])]} />
     {edit && <Action title={edit.id ? 'Sửa loại phòng' : 'Thêm loại phòng'} label="Lưu và gửi duyệt" close={() => setEdit(null)}

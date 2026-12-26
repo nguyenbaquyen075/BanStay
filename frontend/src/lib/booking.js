@@ -11,7 +11,7 @@ export const canCancel = (status, checkIn, today = todayVN()) =>
 const day = 86400000;
 export const displayDate = iso => iso.split('-').reverse().join('/');
 export const displayTime = iso => new Date(iso).toLocaleString('vi-VN', {
-  timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short',
+  timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
 
 export function isDate(value) {
