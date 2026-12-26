@@ -4,6 +4,7 @@ import { accounts, demoPassword, properties, seedRooms } from './demoFixture.js'
 import { canCancel, statuses, dateError, guestErrors, normalizePhone, phoneError, quote, shiftDate, stayLimitError, todayVN, validEmail } from './booking.js';
 
 import { withPhoto } from './areaPhoto.js';
+import { clearVisits, recentlyViewed, recordVisit } from './stayLists.js';
 import { bookingPage, filterBookings, matchText, paginate, vnDay } from './listing.js';
 import catalogHomes from '../../../backend/src/data/homestays.json' with { type: 'json' };
 import areas from '../../../backend/src/data/areas.json' with { type: 'json' };
@@ -240,9 +241,9 @@ export async function cancelRequest(requestId, reason) {
 const participates = (thread, user) => thread.guestId === user.id || thread.ownerId === user.id;
 function threadInfo(db, thread, user) {
   const home = property(db, thread.slug);
-  const { name, image } = managedHome(db, home);
+  const { name, image, areaPhoto } = withPhoto(managedHome(db, home));
   const otherId = user.id === thread.guestId ? thread.ownerId : thread.guestId;
-  return { ...thread, homestayId:home.slug, messages:threadMessages(thread).slice(-1), slug: published(home) ? thread.slug : undefined, name, image, unread: unreadCount(thread, user.id), other: db.users.find(u => u.id === otherId).name };
+  return { ...thread, homestayId:home.slug, messages:threadMessages(thread).slice(-1), slug: published(home) ? thread.slug : undefined, name, image, areaPhoto, unread: unreadCount(thread, user.id), other: db.users.find(u => u.id === otherId).name };
 }
 
 const threadMessages = thread => thread.messages.map((m,i)=>({...m,id:i+1,reportId:thread.id+'-'+(i+1)}));
@@ -920,7 +921,10 @@ export async function readNotification(key){
 export async function readAllNotifications(){
   const db=read();for(const n of actor(db).notifications||[])n.readAt??=now();save(db);return {success:true};
 }
-export async function reports(){return actor(read()).reports||[];}
+export async function reports(){
+  const db=read(),u=actor(db);
+  return (u.reports||[]).map(r=>{const t=violationInfo(db,u,r).target;return {...r,targetName:r.targetType==='message'?t?.ownerName:t?.title};});
+}
 export async function report({targetType,targetId,reason,description}){
   const db=read(),u=actor(db),rows=u.reports??=[];
   const valid={homestay:()=>published(property(db,targetId)),review:()=>!find(db.reviews||[],targetId).hidden,

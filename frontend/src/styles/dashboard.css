@@ -16,7 +16,7 @@
 .dash a:focus-visible,.dash button:focus-visible,.dash input:focus-visible,.dash textarea:focus-visible,.dash select:focus-visible{outline:3px solid var(--action-hover);outline-offset:2px}
 .dash svg{display:block;flex-shrink:0}
 .dash .ico{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.dash .row,.dash .between,.dash .nav,.dash .find,.dash .tag,.dash .legend,.dash .filter,.dash .tabs,.dash .metric,.dash .notice,.dash .profile,.dash .dash-brand,.dash .pagination,.dash .task,.dash .head,.dash .dash-top,.dash .navlink,.dash .person,.dash .fieldbox,.dash .choice,.dash .bubbletime{display:flex;align-items:center;gap:12px}
+.dash .row,.dash .between,.dash .nav,.dash .find,.dash .tag,.dash .legend,.dash .filter,.dash .tabs,.dash .notice,.dash .profile,.dash .dash-brand,.dash .pagination,.dash .task,.dash .head,.dash .dash-top,.dash .navlink,.dash .person,.dash .fieldbox,.dash .choice,.dash .bubbletime{display:flex;align-items:center;gap:12px}
 .dash .between,.dash .head,.dash .task,.dash .pagination,.dash .dash-top{justify-content:space-between}
 .dash .row,.dash .between,.dash .person,.dash .grid>*,.dash .grow,.dash .stack>*{min-width:0}
 .dash .grow{flex:1}.dash .wrap{flex-wrap:wrap}.dash .start{align-items:flex-start}.dash .end{justify-content:flex-end}.dash .center{justify-content:center}.dash .tight{gap:6px}.dash .space{gap:20px}
@@ -25,7 +25,7 @@
 .dash .stack,.dash .rail{align-content:start}.dash .rail{gap:12px}
 .dash .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dash .g3{grid-template-columns:repeat(3,minmax(0,1fr))}.dash .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.dash .wide{grid-column:1/-1}.dash .split{grid-template-columns:minmax(0,1fr) 382px}.dash .details{grid-template-columns:minmax(0,1fr) 420px;align-items:start}
+.dash .wide{grid-column:1/-1}.dash .split{grid-template-columns:minmax(0,1fr) 382px}.dash .details{grid-template-columns:minmax(0,1fr) 390px;align-items:start}
 .dash .dash-top{height:70px;background:var(--green);color:white;padding-right:32px;justify-content:flex-start;gap:0}
 .dash .dash-brand{width:260px;padding-left:24px;gap:10px;font:700 23px/1.2 'Lora',Georgia,serif;letter-spacing:-.7px}
 .dash .dash-brand svg{width:42px;height:40px}
@@ -71,7 +71,7 @@
 .dash .side nav{scrollbar-color:#ffffff4d transparent}
 .dash main{padding:28px 32px 36px;display:flex;flex-direction:column;gap:22px;min-width:0}
 .dash h1,.dash h2,.dash h3{font-weight:700;line-height:1.35;letter-spacing:-.025em}
-.dash h1{font-size:30px}.dash h2{font-size:18px}.dash h3{font-size:15px;letter-spacing:-.01em}
+.dash h1{font-size:26px}.dash h2{font-size:18px}.dash h3{font-size:15px;letter-spacing:-.01em}
 .dash .head p{margin-top:4px;color:var(--muted);font-size:13px}
 .dash .head>.row{gap:12px}
 .dash strong,.dash b{font-weight:600}
@@ -79,18 +79,24 @@
 .dash .muted{color:var(--muted)}.dash .green-text,.dash .code{color:var(--green);font-weight:600}
 .dash .red{color:var(--red)}.dash .sm{font-size:13px}.dash .xs{font-size:12px}.dash .num{white-space:nowrap}.dash .tc{text-align:center}
 .dash .link .ico{width:16px}
+.dash .cardhead .link,.dash .between:has(>h2) :is(.link,.square){margin-block:-10px}
 .dash .fieldbox,.dash .choice,.dash .filter select,.dash .filter input,.dash .form input,.dash .form textarea,.dash .form select,.dash textarea{background:white;border:1px solid var(--line);border-radius:9px;font-size:13px;min-height:40px;padding:0 14px;gap:8px}
 .dash .btn{overflow-wrap:anywhere}
 .dash .btn .ico,.dash .fieldbox .ico,.dash .choice .ico,.dash .notice .ico,.dash .legend .ico{width:18px;height:18px}
-.dash .pagination a:hover,.dash .choice:hover{background:#f0f7f3;border-color:#a6c9b1}
+.dash .pagination a:hover,.dash .choice:hover{background-color:#f0f7f3;border-color:#a6c9b1}
 .dash .mini .ico{width:16px;height:16px}
 .dash .square{padding:0;width:var(--btn-small);flex-shrink:0}
 .dash .more{color:var(--muted);display:inline-flex;align-items:center;gap:6px;vertical-align:middle;font-size:12px}
 .dash .choice{justify-content:space-between;color:var(--muted);gap:10px;font-weight:500;white-space:nowrap}
 .dash .choice .ico:last-child{width:16px}
 .dash .card{background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
-.dash .pad{padding:22px 24px}.dash .cardhead{padding:20px 22px 18px;min-height:64px}
-.dash .metric{gap:16px;padding:20px 21px;min-height:108px}
+.dash .pad{padding:22px 24px}.dash .cardhead{padding:22px 24px 18px}
+.dash .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
+.dash .metrics.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash .metric{display:grid;align-content:start;padding:18px 24px 20px;transition:background-color .2s}
+.dash .metric+.metric{box-shadow:-1px 0 var(--edge)}
+.dash .metric:is(a):hover{background:var(--bg)}
+.dash .metric:is(a):focus-visible{outline-offset:-3px}
 .dash .tile,.dash .avatar{display:inline-grid;place-items:center;height:52px;width:52px;flex:none;border-radius:14px;color:#107046;background:#e3f5eb}
 .dash .tile .ico{height:26px;width:26px}
 .dash .gold{background:#fff3d3;color:#ad6e02}.dash .blue{background:#e6f1ff;color:#306fba}.dash .iris{background:#f2ebff;color:#7752bf}.dash .rose{background:#ffebeb;color:#bf4848}
@@ -99,8 +105,10 @@
 .dash .big{width:48px;height:48px;font-size:16px}.dash .huge{width:104px;height:104px;font-size:32px}
 .dash .person{gap:10px}.dash .person>div{min-width:0}
 .dash .value{font-size:29px;font-weight:700;letter-spacing:-.04em;line-height:1.2;margin-bottom:4px}
-.dash .metric p{font-size:13px;color:var(--muted);font-weight:500}
-.dash .metric small{margin-top:4px}
+.dash .metric p{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:500}
+.dash .metric .ico{width:17px;height:17px;flex:none;color:var(--action)}
+.dash .metric .value{margin:8px 0 2px}
+.dash .metric small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dash .task{height:46px;font-size:13px;color:var(--muted)}
 .dash .task>.ico{width:18px;height:18px}.dash .task b{font-size:15px;color:var(--dark)}
 .dash .task .ico:last-child{width:16px;color:#658174}
@@ -118,7 +126,7 @@
 .dash table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;text-align:left;line-height:1.5}
 .dash th,.dash td{padding:13px 12px;border-bottom:1px solid var(--edge);vertical-align:middle}
 .dash th{white-space:nowrap;color:var(--muted);background:#f5f8f7;font-size:12px;font-weight:600;padding-block:12px}
-.dash td{height:64px}.dash td:first-child,.dash th:first-child{padding-left:22px}.dash td:last-child,.dash th:last-child{padding-right:22px}
+.dash td{height:64px}.dash td:first-child,.dash th:first-child{padding-left:24px}.dash td:last-child,.dash th:last-child{padding-right:24px}
 .dash tbody tr:last-child td{border-bottom:none}
 .dash .card>table:first-child th:first-child{border-top-left-radius:16px}.dash .card>table:first-child th:last-child{border-top-right-radius:16px}
 .dash .card>table:last-child tr:last-child td:first-child{border-bottom-left-radius:16px}.dash .card>table:last-child tr:last-child td:last-child{border-bottom-right-radius:16px}
@@ -260,10 +268,26 @@
 .dash code{overflow-wrap:anywhere;font:600 13px ui-monospace,monospace}
 
 /* Khu tài khoản khách */
-.dash .trip{grid-template-columns:44% 1fr;padding:0 22px 22px;gap:24px}
+.dash .trip{grid-template-columns:42% 1fr;padding:0 24px 24px;gap:24px}
+.dash .journey{grid-column:1/-1;list-style:none;margin:0;padding:20px 0 0;border-top:1px solid var(--edge);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.dash .journey li{position:relative;display:grid;gap:1px;padding-right:12px;font-size:13px;color:var(--muted)}
+.dash .journey li:not(:last-child):after{content:'';position:absolute;left:32px;right:8px;top:12px;height:2px;background:var(--edge)}
+.dash .journey li.done:first-child:after,.dash .journey li.done:after{background:var(--action)}
+.dash .journey-dot{display:grid;place-items:center;width:26px;height:26px;margin-bottom:7px;border-radius:50%;border:2px solid var(--line);background:white;font-size:12px;font-weight:600}
+.dash .journey-dot .ico{width:14px;height:14px;color:white;stroke-width:2.4}
+.dash .journey .done .journey-dot{border-color:var(--action);background:var(--action)}
+.dash .journey .next .journey-dot{border-color:var(--action);color:var(--action)}
+.dash .journey :is(.done,.next) b{color:var(--dark)}
 .dash .trip .photo{height:100%;min-height:265px;border-radius:12px}
-.dash .trip .ico:not(.btn .ico),.dash .favinfo .ico:not(.stars .ico){width:17px;height:17px;color:var(--action)}
-.dash .saved{align-content:space-between}.dash .saved .thumb{width:74px;height:58px}
+.dash .trip .ico:not(.btn .ico,.journey .ico),.dash .favinfo .ico:not(.stars .ico){width:17px;height:17px;color:var(--action)}
+.dash .arrivals{gap:0}.dash .arrivals>.between+.between{padding:12px 0;border-top:1px solid var(--edge)}.dash .arrivals>.between:first-child{padding-bottom:14px}.dash .arrivals>.between:last-child{padding-bottom:0}
+.dash .arrivals .person b,.dash .arrivals .person small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash .arrival-date{flex:none;text-align:right}.dash .arrival-date b,.dash .arrival-date small{display:block}
+.dash .saved{align-content:start;gap:0}.dash .saved .thumb{width:80px;height:62px}
+@media(min-width:1101px){.dash .saved{grid-template-rows:auto;grid-auto-rows:minmax(auto,102px)}}
+.dash .saved>.between+.between{padding:12px 0;border-top:1px solid var(--edge)}
+.dash .saved>.between:first-child{padding-bottom:16px}
+.dash .saved .person b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .dash .saved>.between:not(:first-child){font-size:13px}
 .dash .favorite{position:relative}
 .dash .favorite .photo{height:208px;border-radius:16px 16px 0 0}
@@ -332,7 +356,6 @@
 .top .actions:has(.public-bell)>.bk-link span{display:none}
 .top .actions .account-menu>div{white-space:normal}
 .dash .metric>div,.dash .tasks-card,.dash .stack,.dash .form,.dash .chart,.dash .rail,.dash .editor,.dash .inbox,.dash .kv b,.dash .side-panel,.dash select{min-width:0}
-.dash .metric:hover:is(a){border-color:#a6c9b1}
 .dash .tasks-card{justify-content:flex-start}
 .dash .task{height:auto;min-height:46px}
 .dash .area-name{width:38%}
@@ -403,8 +426,7 @@
 @media(max-width:1420px){
   .dash .details{grid-template-columns:minmax(0,1fr) 350px}
   .dash .split{grid-template-columns:minmax(0,1fr) 325px}
-  .dash .metric{padding:16px;gap:12px}
-  .dash .metric .tile{width:44px;height:44px}
+  .dash .metric{padding:16px 18px 18px}
   .dash .admincharts{grid-template-columns:1.2fr 1fr}
   .dash .admincharts>.tasks-card{grid-column:1/-1}
   .dash .messenger{grid-template-columns:270px minmax(0,1fr) 260px}
@@ -449,7 +471,12 @@
   .dash .chat-back{display:inline-flex;min-height:40px;align-items:center}
   .dash .chat-pane header,.dash .composer,.dash .messages{padding:12px}
   .dash .trip,.dash .g3{grid-template-columns:minmax(0,1fr)}
+  .dash .trip{padding:0 16px 16px}
   .dash .trip .photo{height:170px;min-height:0}
+  .dash .journey{grid-template-columns:minmax(0,1fr);gap:14px}
+  .dash .journey li{grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:0}
+  .dash .journey-dot{margin:0}
+  .dash .journey li:not(:last-child):after{left:12px;right:auto;top:26px;bottom:-14px;width:2px;height:auto}
   .dash .trip .btn,.dash .head>.row>select{flex:1;padding-inline:10px}
   .dash .head>.row:has(>.mark-all,>select+select){flex-basis:100%}
   .dash .form .grid:not(.scores){grid-template-columns:1fr}
@@ -491,9 +518,10 @@
   .dash main{gap:16px;padding:18px 12px 28px}
   .dash h1{font-size:24px}
   .dash h2{font-size:17px}
-  .dash .metric{align-items:flex-start;flex-direction:column;gap:8px;padding:14px}
-  .dash .metric .tile{width:38px;height:38px;border-radius:10px}
-  .dash .metric .ico{width:20px;height:20px}
+  .dash .metrics:not(.m3){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash .metrics:not(.m3)>:nth-child(n+3){border-top:1px solid var(--edge)}
+  .dash .metric{padding:14px}
+  .dash .metric small{white-space:normal}
   .dash .metric .value{font-size:24px}
   .dash .head .row{gap:8px}
   .dash .head .btn,.dash .head .choice{padding-inline:10px}
@@ -522,6 +550,44 @@
 .dash .toggle input:focus-visible{outline:2px solid var(--action);outline-offset:2px}
 .dash .mg-quote{background:#F6F8F7;border:1px solid #E4EEEB;border-radius:12px;padding:12px 14px}
 .dash .mg-quote p{margin:6px 0 0;white-space:pre-wrap}
-.dash .recent-home{border-radius:9px;padding:8px}
-.dash .recent-home:hover{color:var(--green);background:var(--soft)}
+.dash .recent-home:hover{color:var(--green)}
+.dash .recent-shelf{list-style:none;margin:0;padding:0 24px 24px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.dash .recent-shelf li{position:relative;min-width:0}
+.dash .recent-shelf .recent-home{display:flex;flex-direction:column;height:100%;border:1px solid var(--edge);border-radius:12px;overflow:hidden;font-size:13px;transition:border-color .2s,box-shadow .2s}
+.dash .recent-shelf .recent-home:hover{color:inherit;border-color:#a6c9b1;box-shadow:0 6px 16px -8px #143d2d40}
+.dash .recent-shelf img{width:100%;height:116px;object-fit:cover}
+.dash .recent-body{display:grid;gap:3px;padding:11px 12px 12px}
+.dash .recent-body>b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash .recent-foot{display:grid;gap:2px;margin-top:7px;padding-top:9px;border-top:1px solid var(--edge)}
+.dash .recent-foot b{font-size:14px;color:var(--green)}
+.dash .recent-shelf .love{top:8px;right:8px;width:32px;height:32px}
+.dash .recent-shelf .love.off svg{fill:none;color:var(--muted)}
+.dash .countdown{padding:5px 10px;border-radius:99px;background:#fff2cf;color:#6b4a05;font-size:12px;line-height:1.4}
+.dash .stay-dates{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--edge);border-radius:10px;background:var(--bg)}
+.dash .stay-dates>div{display:grid;gap:1px;padding:10px 14px}
+.dash .stay-dates>div+div{border-left:1px solid var(--edge)}
+.dash .stay-dates b{font-size:15px}
+.dash .saved-price{flex:none;display:grid;justify-items:end;font-size:13px}
+@media(max-width:1230px){.dash .recent-shelf{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:200px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:22px}.dash .recent-shelf li{scroll-snap-align:start}}
 .dash .quick-popup span{min-width:0}
+
+/* Hoàn thiện chung cho các trang tài khoản */
+.dash select:not([multiple]){appearance:none;padding-right:34px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2324465a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/16px}
+.dash :is(.filter,.form) select:not([multiple]){padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2324465a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:16px}
+.dash td .btn{white-space:nowrap;overflow-wrap:normal}
+.dash .person .link{color:var(--dark);margin-block:-10px}
+.dash .no-photo{display:grid;place-items:center;background:var(--soft);color:var(--action)}.dash .no-photo svg{width:20px;height:20px}
+.dash .staff td button.code{margin-block:-10px}
+.dash .chat-photo{position:relative}
+.dash .bubbletime .report-link{min-height:0;font-size:12px;font-weight:500;color:var(--muted)}
+.dash .bubbletime .report-link:hover{color:var(--red)}
+.dash .mg-panel .filter{padding:0 0 14px}
+.dash .mg-panel .table-wrap{border:1px solid var(--edge);border-radius:12px}
+.dash .panelbtn.wrap .btn{flex:1 1 40%}
+@media(max-width:700px){
+  .dash .table-wrap table tbody tr td:is(:first-child,:last-child){padding-inline:0}
+  .dash td>:is(.link,button.code){margin-block:-10px}
+  .dash .table-wrap table tbody tr td[data-label=""]:has(>.link:only-child){position:absolute;right:14px;top:22px;display:block;padding:0}
+  .dash tr:has(.recent-home) td[data-label=""]{display:none!important}
+  .dash .metrics.m3 .metric p .ico{display:none}
+}
