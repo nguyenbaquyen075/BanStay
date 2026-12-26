@@ -6,7 +6,7 @@ export const {
   management, markRead, login, register, logout, currentUser, catalog, search, getHomestay, listRooms, roomsForDates,
   updateProfile, updateAvatar, loginHistory, changePassword, forgotPassword, resetPassword, editRequest,
   createReview, editReview, homeReviews, ownerReviews, replyReview, adminReviews, moderateReview,
-  favorites, setFavorite, mergeFavorites, notifications, readNotification, readAllNotifications, reports, report,
+  recentViews, recordView, clearViews, favorites, setFavorite, mergeFavorites, notifications, readNotification, readAllNotifications, reports, report,
   createRequest, updateRequestStatus, listMyRequests, cancelRequest, canCancel, statuses,
   listConversations, openConversation, listMessages, sendMessage,
 } = store;

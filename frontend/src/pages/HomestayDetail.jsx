@@ -9,6 +9,7 @@ import { homestayApi, formatPrice } from '../api/client';
 import { useSession } from '../components/Session';
 import { useAccount } from '../components/AccountState';
 import { recordVisit } from '../lib/stayLists';
+import { recordView } from '../lib/store';
 import { Amenities, CompareButton, InstantBadge } from '../components/StayCard';
 import Icon from '../components/Icon';
 import NotFound from './NotFound';
@@ -69,8 +70,9 @@ export default function HomestayDetail({ saved, toggle }) {
   const { notify } = useAccount();
   useEffect(() => {
     if (!h || user === undefined || (user && user.role !== 'guest')) return;
-    try { recordVisit(user?.id, h.slug); }
-    catch { notify('Không lưu được lịch sử xem trên trình duyệt.', true); }
+    // Khách vãng lai lưu trên trình duyệt, khách đã đăng nhập lưu theo tài khoản.
+    (async () => (user ? recordView(h.id) : recordVisit(null, h.slug)))()
+      .catch(() => notify('Không lưu được lịch sử xem.', true));
   }, [h, user, notify]);
 
   if (error?.response?.status === 404) return <NotFound />;
