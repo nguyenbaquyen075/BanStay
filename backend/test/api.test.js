@@ -1,4 +1,5 @@
 import './env.js';
+import './clock.js';
 import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, existsSync } from 'node:fs';
@@ -34,7 +35,7 @@ async function call(url, method = 'GET', who, body, code = 200) {
   if (code >= 400) assert.ok(result.message);
   return result.data;
 }
-const stay = { roomTypeId: 2, checkIn: '2030-01-01', checkOut: '2030-01-04', guests: 2, rooms: 1 };
+const stay = { roomTypeId: 2, checkIn: '2027-02-01', checkOut: '2027-02-04', guests: 2, rooms: 1 };
 const book = (user, fields = {}, code = 201) =>
   call('/bookings', 'POST', user, { ...stay, ...fields }, code);
 const status = (key, value, who = 'owner1', code = 200) =>
@@ -89,12 +90,12 @@ test('TC02 – Tìm không có kết quả', async () => {
 });
 test('TC03 – Ngày sai, ngược hoặc thiếu', async () => {
   for (const query of [
-    'checkIn=2030-02-30&checkOut=2030-03-05',
-    'checkIn=2030-02-01',
-    'checkIn=2030-02-01&checkOut=2030-02-01',
+    'checkIn=2027-02-30&checkOut=2027-03-05',
+    'checkIn=2027-03-01',
+    'checkIn=2027-03-01&checkOut=2027-03-01',
   ])
     await get('/homestays?' + query, null, 400);
-  await book('guest2', { checkOut: '2029-12-31' }, 400);
+  await book('guest2', { checkOut: '2027-01-31' }, 400);
 });
 test('TC04 – Vượt sức chứa và số lượng', async () => {
   await book('guest2', { guests: 5 }, 400);
@@ -104,7 +105,7 @@ test('TC04 – Vượt sức chứa và số lượng', async () => {
     () =>
       db
         .prepare(
-          "INSERT INTO booking_requests(guest_id,room_type_id,check_in,check_out,guests,rooms) VALUES(7,2,'2030-01-01','2030-01-03',6,1)",
+          "INSERT INTO booking_requests(guest_id,room_type_id,check_in,check_out,guests,rooms) VALUES(7,2,'2027-02-01','2027-02-03',6,1)",
         )
         .run(),
     /invalid_booking/,
@@ -112,7 +113,7 @@ test('TC04 – Vượt sức chứa và số lượng', async () => {
 });
 test('TC05 – Giao ngày, trả phòng và nhận lại cùng ngày', async () => {
   const a = await book('guest2');
-  const b = await book('guest3', { checkIn: '2030-01-03', checkOut: '2030-01-06' });
+  const b = await book('guest3', { checkIn: '2027-02-03', checkOut: '2027-02-06' });
   await status(a.id, 'accepted');
   await status(b.id, 'accepted', 'owner1', 409);
   assert.throws(
@@ -121,19 +122,20 @@ test('TC05 – Giao ngày, trả phòng và nhận lại cùng ngày', async () 
   );
   await book('guest3', {}, 409);
   // guest3 còn yêu cầu b chờ xử lý giao ngày nên không được gửi trùng.
-  await book('guest3', { checkIn: '2030-01-04', checkOut: '2030-01-05' }, 409);
-  const c = await book('guest1', { checkIn: '2030-01-04', checkOut: '2030-01-05' });
+  await book('guest3', { checkIn: '2027-02-04', checkOut: '2027-02-05' }, 409);
+  const c = await book('guest1', { checkIn: '2027-02-04', checkOut: '2027-02-05' });
   await status(c.id, 'accepted');
   const query =
-    '/homestays?area=dong-van&guests=4&maxPrice=200000&checkIn=2030-01-03&checkOut=2030-01-05';
+    '/homestays?area=dong-van&guests=4&maxPrice=200000&checkIn=2027-02-03&checkOut=2027-02-05';
   assert.deepEqual(await get(query), []);
   assert.equal((await get('/bookings/' + b.id, 'guest3')).history.length, 1);
 });
 test('TC06 – Hai worker, hai kết nối SQLite cùng xác nhận phòng cuối', async () => {
-  const dates = { checkIn: '2030-02-01', checkOut: '2030-02-03' };
+  const dates = { checkIn: '2027-03-01', checkOut: '2027-03-03' };
   const requests = await Promise.all(['guest2', 'guest3'].map((user) => book(user, dates)));
   const responses = await raceBookings(requests.map(({ id }) => ({ id, token: tokens.owner1 })));
   assert.deepEqual(responses.map(r => r.code).sort(), [200, 409]);
+  assert.equal(responses.find(r => r.code === 409).body.message, 'Không còn đủ phòng trong thời gian này.');
   assert.equal(db.prepare("SELECT count(*) n FROM booking_requests WHERE check_in=? AND status='accepted'")
     .get(dates.checkIn).n, 1);
 });
@@ -141,9 +143,10 @@ test('TC06 – Hai worker, hai kết nối SQLite cùng xác nhận phòng cuố
 test('TC06b – Hai khách gửi đồng thời cho phòng cuối có xác nhận tức thì', async () => {
   const home = (await get('/homestays?instantBook=true'))[0];
   const room = home.roomTypes.find(r => r.quantity === 1);
-  const input = { ...stay, roomTypeId: room.id, checkIn: '2030-02-10', checkOut: '2030-02-12' };
+  const input = { ...stay, roomTypeId: room.id, checkIn: '2027-03-10', checkOut: '2027-03-12' };
   const responses = await raceBookings(['guest2', 'guest3'].map(user => ({ stay: input, token: tokens[user] })));
   assert.deepEqual(responses.map(r => r.code).sort(), [201, 409]);
+  assert.equal(responses.find(r => r.code === 409).body.message, 'Không còn đủ phòng trong thời gian này.');
   assert.equal(responses.find(r => r.code === 201).body.data.status, 'accepted');
   assert.deepEqual(db.prepare('SELECT status FROM booking_requests WHERE room_type_id=? AND check_in=?')
     .all(room.id, input.checkIn).map(r => r.status), ['accepted']);
@@ -203,7 +206,7 @@ test('TC11 – scrypt với salt riêng, API không trả hash', async () => {
   assert.ok(
     users.every(
       (u) =>
-        /^scrypt:[a-f0-9]+:[a-f0-9]{128}$/.test(u.password_hash) &&
+        /^scrypt:[a-f0-9]+:[a-f0-9]{128}:\d+$/.test(u.password_hash) &&
         !u.password_hash.includes('Demo1234'),
     ),
   );
@@ -230,7 +233,7 @@ test('TC12 – Loại tệp sai, MIME giả và vượt dung lượng', async ()
   assert.equal((await get(home)).status, 'approved');
 });
 test('TC13 – Khách hủy pending và accepted, lịch sử, trả phòng', async () => {
-  const details = { checkIn: '2030-03-01', checkOut: '2030-03-03' };
+  const details = { checkIn: '2027-04-01', checkOut: '2027-04-03' };
   const a = await book('guest2', details);
   await status(a.id, 'cancelled', 'guest3', 403);
   await status(a.id, 'accepted');
@@ -362,21 +365,21 @@ test('TC20 – Tính đỉnh theo đêm, không cộng các lượt nối tiếp
   ]) {
     const b = await book(who, {
       roomTypeId,
-      checkIn: '2031-01-' + start,
-      checkOut: '2031-01-' + end,
+      checkIn: '2027-05-' + start,
+      checkOut: '2027-05-' + end,
     });
     await status(b.id, 'accepted');
   }
-  await book('guest2', { roomTypeId, checkIn: '2031-01-01', checkOut: '2031-01-03' }, 409);
+  await book('guest2', { roomTypeId, checkIn: '2027-05-01', checkOut: '2027-05-03' }, 409);
   assert.equal(statistics(db).counts.homestays, 13);
 });
 
 test('TC21 – Nhiều phòng và điều chỉnh số lượng khi đã có khách', async () => {
-  const details = { roomTypeId: 1, rooms: 2, guests: 4, checkIn: '2033-01-01', checkOut: '2033-01-05' };
+  const details = { roomTypeId: 1, rooms: 2, guests: 4, checkIn: '2027-07-01', checkOut: '2027-07-05' };
   const b = await book('guest2', details);
   await status(b.id, 'accepted');
   await call('/owner/room-types/1', 'PATCH', 'owner1', { quantity: 1 }, 409);
-  const query = '/homestays?rooms=2&guests=4&checkIn=2033-01-02&checkOut=2033-01-04';
+  const query = '/homestays?rooms=2&guests=4&checkIn=2027-07-02&checkOut=2027-07-04';
   assert.ok((await get(query)).every((h) => h.id !== 1));
   const auto = query.replace('rooms=2', 'rooms=auto');
   assert.ok((await get(auto)).every(h => !h.roomTypes.some(r => r.id === 1)));
@@ -408,12 +411,15 @@ test('TC23 – Từ chối, duyệt lại và ẩn sau khi sửa phòng', async 
 });
 
 test('TC24 – Liên hệ trong yêu cầu khi nhà bị ẩn và sau khi hủy', async () => {
-  const b = await book('guest2', { checkIn: '2035-02-02', checkOut: '2035-02-05' });
-  const path = '/bookings/' + b.id;
+  let b = await book('guest2', { checkIn: '2027-08-02', checkOut: '2027-08-05' });
+  let path = '/bookings/' + b.id;
   assert.equal(b.contact, undefined);
   await moderate(1, 'hidden');
+  // Ẩn nhà tự từ chối yêu cầu đang chờ.
   await status(b.id, 'accepted', 'owner1', 409);
   await moderate(1, 'approved');
+  b = await book('guest2', { checkIn: '2027-08-02', checkOut: '2027-08-05' });
+  path = '/bookings/' + b.id;
   await status(b.id, 'accepted');
   await moderate(1, 'hidden');
   await get(path, 'guest3', 403);
@@ -485,7 +491,7 @@ test('TC28 – Chủ quản lý danh sách tiện nghi riêng và mỗi lần s�
 });
 
 test('C2 – Lịch riêng theo chủ, chỉ tính đêm đã nhận và bỏ ngày trả', async () => {
-  const checkIn = '2036-02-28', checkOut = '2036-03-01';
+  const checkIn = '2027-09-28', checkOut = '2027-09-30';
   const url = '/owner/room-types/2/availability?checkIn=' + checkIn + '&checkOut=' + checkOut;
   await get(url, 'owner2', 403);
   await get(url, 'guest1', 403);
@@ -496,13 +502,13 @@ test('C2 – Lịch riêng theo chủ, chỉ tính đêm đã nhận và bỏ ng
   assert.deepEqual(await get(url, 'owner1'), {
     quantity: 1, available: 0, spans: [{ start: checkIn, end: checkOut, occupied: 1 }],
   });
-  assert.equal((await get('/owner/room-types/2/availability?checkIn=2036-03-01&checkOut=2036-03-02', 'owner1')).available, 1);
+  assert.equal((await get('/owner/room-types/2/availability?checkIn=2027-09-30&checkOut=2027-10-01', 'owner1')).available, 1);
   await status(r.id, 'cancelled', 'guest1');
   assert.equal((await get(url, 'owner1')).available, 1);
 });
 
 test('C2 – Nhật ký kiểm duyệt, lý do từ chối và quyền chỉ xem yêu cầu', async () => {
-  const r = await book('guest1', { checkIn: '2037-02-01', checkOut: '2037-02-02' });
+  const r = await book('guest1', { checkIn: '2027-11-01', checkOut: '2027-11-02' });
   const reason = 'Cần bổ sung thông tin.';
   const url = '/bookings/' + r.id + '/status';
   await call(url, 'PATCH', 'owner1', { status: 'rejected', reason: ' ' }, 400);

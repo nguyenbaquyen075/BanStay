@@ -1,5 +1,6 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { openDatabase } from '../src/db.js';
+import './clock.js';
 import { start } from './http.js';
 
 const { path, token, id, stay, gate } = workerData;
