@@ -85,10 +85,10 @@ export function AreaGrid({ areas, homes }) {
       </Link>
       <div className="hl-area-copy">
         <h3>{area.name}</h3>
-        <p className="hl-area-count"><span className="hl-area-faces">{area.faces.map(home =>
+        <p className="hl-area-count">{area.faces.length > 0 && <span className="hl-area-faces">{area.faces.map(home =>
           <Link key={home.slug} to={'/homestays/' + home.slug} title={home.name}>
             <img src={home.image} alt={home.name} loading="lazy" />
-          </Link>)}</span>{area.count} homestay</p>
+          </Link>)}</span>}{area.count} homestay</p>
         {area.from != null && <p className="hl-area-price">Từ <b>{formatNumber(area.from)} đ</b> / đêm</p>}
       </div>
       {area.cover && !area.cover.areaPhoto && <PhotoCredit photo={{ credit: area.cover.sourceName || 'MIA.vn', creditUrl: area.cover.source }} />}
