@@ -2,7 +2,8 @@ import { audit } from '../audit.js';
 import { Router } from 'express';
 import { createHmac, randomBytes } from 'node:crypto';
 import { config } from '../config/index.js';
-import { hashPassword, matchesPassword } from '../password.js';
+import { hashPassword, matchesPassword, outdated } from '../password.js';
+import { isIPv6 } from 'node:net';
 import { check, email, fail, fields, permit, string } from '../validate.js';
 import { transaction } from '../db.js';
 import { rawImage, parseImage, saveImage, removeImage } from '../services/upload.js';
@@ -13,7 +14,34 @@ const columns = `u.id,u.name,u.email,u.role,u.is_demo AS isDemo,u.locked,
   (SELECT phone FROM user_profiles WHERE user_id=u.id) phone,
   (SELECT avatar FROM user_profiles WHERE user_id=u.id) avatar`;
 const FAIL_LIMIT = 5;
+const IP_FAIL_LIMIT = 20;
+const ACCOUNT_FAIL_LIMIT = 30;
 const FAIL_WINDOW = 15 * 60000;
+const KEEP_ATTEMPTS = 30 * 86400000;
+// Email không tồn tại vẫn chạy scrypt để thời gian trả lời không lộ tài khoản.
+const dummyHash = hashPassword(randomBytes(16).toString('hex'));
+
+// Một máy thường có cả dải IPv6 /64 nên đếm theo /64; IPv4 bọc trong IPv6 giữ nguyên từng địa chỉ.
+function clientKey(ip = '') {
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped) return mapped[1];
+  if (!isIPv6(ip)) return ip;
+  const [head, tail] = ip.split('%')[0].split('::').map((part) => (part ? part.split(':') : []));
+  const groups = tail ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : [...head, '0', '0', '0', '0'];
+  return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':') + '::/64';
+}
+// Ghi một lượt và trả false nếu đã đủ hạn mức trong 15 phút.
+function allow(db, kind, key, limit) {
+  const now = Date.now();
+  db.prepare('DELETE FROM rate_hits WHERE at<=?').run(now - FAIL_WINDOW);
+  if (db.prepare('SELECT count(*) n FROM rate_hits WHERE kind=? AND key=?').get(kind, key).n >= limit) return false;
+  db.prepare('INSERT INTO rate_hits(kind,key,at) VALUES(?,?,?)').run(kind, key, now);
+  return true;
+}
+function throttle(req, kind, limit) {
+  if (!allow(req.db, kind, clientKey(req.ip), limit))
+    fail(429, 'Bạn thao tác quá nhiều lần. Vui lòng thử lại sau 15 phút.');
+}
 export function authenticate(req, res, next) {
   const header = req.get('Authorization');
   if (header === undefined) return next();
@@ -76,6 +104,9 @@ router.post('/register', async (req, res) => {
   const name = string(body.name);
   const role = body.role === undefined ? 'guest' : body.role;
   check(['guest', 'owner'].includes(role), 'Chỉ được đăng ký khách hoặc chủ nhà.');
+  throttle(req, 'register', 10);
+  // Kiểm trùng trước khi băm để không tốn CPU; ràng buộc UNIQUE vẫn chặn hai request song song.
+  if (req.db.prepare('SELECT 1 FROM users WHERE email=?').get(address)) fail(409, 'Dữ liệu đã tồn tại.');
   const hash = await hashPassword(body.password);
   const data = transaction(req.db, () => {
     const user = req.db
@@ -93,29 +124,84 @@ router.post('/login', async (req, res) => {
     'Cần nhập mật khẩu.',
   );
   const { db } = req;
-  const since = Date.now() - FAIL_WINDOW;
-  const failed = db
-    .prepare(
-      `SELECT count(*) n, min(at) first FROM login_attempts WHERE email=? AND success=0 AND at>?
-      AND id>coalesce((SELECT max(id) FROM login_attempts WHERE email=? AND success=1),0)`,
-    )
-    .get(address, since, address);
-  if (failed.n >= FAIL_LIMIT) {
-    const minutes = Math.ceil((failed.first + FAIL_WINDOW - Date.now()) / 60000);
-    fail(429, `Đăng nhập sai quá ${FAIL_LIMIT} lần. Vui lòng thử lại sau ${minutes} phút.`);
-  }
-  const user = db.prepare('SELECT id,password_hash FROM users WHERE email=?').get(address);
-  const ok = Boolean(user && (await matchesPassword(body.password, user.password_hash)));
-  db.prepare('INSERT INTO login_attempts(email,user_id,ip,success,at) VALUES(?,?,?,?,?)').run(
-    address,
-    user?.id ?? null,
-    req.ip || '',
-    Number(ok),
-    Date.now(),
+  const ip = clientKey(req.ip);
+  const now = Date.now();
+  const since = now - FAIL_WINDOW;
+  db.prepare('DELETE FROM login_attempts WHERE at<?').run(now - KEEP_ATTEMPTS);
+  const block = (row, limit, label) => {
+    if (row.n < limit) return;
+    const minutes = Math.ceil((row.first + FAIL_WINDOW - now) / 60000);
+    fail(429, `Đăng nhập sai quá ${label} lần. Vui lòng thử lại sau ${minutes} phút.`);
+  };
+  // Đếm và ghi giữ chỗ phải chạy liền nhau, không có await ở giữa, để request song song không lọt qua.
+  // Theo cặp (email, IP) để người khác không khoá được chủ tài khoản.
+  block(
+    db
+      .prepare(
+        `SELECT count(*) n, min(at) first FROM login_attempts WHERE email=? AND ip=? AND success=0 AND at>?
+        AND id>coalesce((SELECT max(id) FROM login_attempts WHERE email=? AND ip=? AND success=1),0)`,
+      )
+      .get(address, ip, since, address, ip),
+    FAIL_LIMIT,
+    FAIL_LIMIT,
   );
-  audit(req, ok ? 'auth.login' : 'auth.login_failed', 'user', user?.id ?? null, address, user?.id ?? null);
-  if (!ok) fail(401, 'Email hoặc mật khẩu không đúng.');
-  res.json({ data: transaction(db, () => session(db, user.id)) });
+  // Theo IP trên mọi email, chặn thử một mật khẩu cho hàng loạt tài khoản. Đăng nhập đúng không xoá bộ đếm này.
+  block(
+    db.prepare('SELECT count(*) n, min(at) first FROM login_attempts WHERE ip=? AND success=0 AND at>?').get(ip, since),
+    IP_FAIL_LIMIT,
+    IP_FAIL_LIMIT,
+  );
+  // Theo tài khoản trên mọi IP, chặn dò mật khẩu từ nhiều máy.
+  // shortcut: người lạ có thể khoá tạm một email 15 phút; thêm CAPTCHA hoặc xác nhận qua email khi triển khai thật.
+  // IP từng đăng nhập đúng email này được miễn, để người lạ không khoá được chủ tài khoản.
+  block(
+    db
+      .prepare(
+        `SELECT count(*) n, min(at) first FROM login_attempts WHERE email=? AND success=0 AND at>?
+        AND NOT EXISTS(SELECT 1 FROM login_attempts WHERE email=? AND ip=? AND success=1)`,
+      )
+      .get(address, since, address, ip),
+    ACCOUNT_FAIL_LIMIT,
+    ACCOUNT_FAIL_LIMIT,
+  );
+  const user = db.prepare('SELECT id,password_hash,locked FROM users WHERE email=?').get(address);
+  // Lần thử được tính là sai cho đến khi kiểm xong mật khẩu.
+  const { lastInsertRowid: attempt } = db
+    .prepare('INSERT INTO login_attempts(email,user_id,ip,success,at) VALUES(?,?,?,0,?)')
+    .run(address, user?.id ?? null, ip, now);
+  const matched = await matchesPassword(body.password, user?.password_hash ?? (await dummyHash));
+  // Tài khoản bị khoá không được tính là đăng nhập thành công và không xoá bộ đếm.
+  const ok = Boolean(user && matched && !user.locked);
+  const record = (action) => audit(req, action, 'user', user?.id ?? null, address, user?.id ?? null);
+  const refuse = (status = 401, message = 'Email hoặc mật khẩu không đúng.') => {
+    record('auth.login_failed');
+    fail(status, message);
+  };
+  if (user?.locked && matched) refuse(403, 'Tài khoản đã bị khóa.');
+  if (!ok) refuse();
+  // Các bản băm đã biết là khớp mật khẩu này.
+  const verified = new Set([user.password_hash]);
+  // Nâng hash cũ lên tham số mới để mọi tài khoản tốn thời gian kiểm như nhau.
+  if (outdated(user.password_hash)) {
+    const next = await hashPassword(body.password);
+    db.prepare('UPDATE users SET password_hash=? WHERE id=? AND password_hash=?').run(next, user.id, user.password_hash);
+    verified.add(next);
+  }
+  // Trong lúc chờ scrypt, mật khẩu có thể đã đổi hoặc tài khoản bị khoá: đọc lại trong transaction tạo phiên.
+  for (;;) {
+    const { data, hash, locked } = transaction(db, () => {
+      const row = db.prepare('SELECT password_hash,locked FROM users WHERE id=?').get(user.id);
+      if (row.locked || !verified.has(row.password_hash)) return { hash: row.password_hash, locked: row.locked };
+      db.prepare('UPDATE login_attempts SET success=1 WHERE id=?').run(attempt);
+      record('auth.login');
+      return { data: session(db, user.id) };
+    });
+    if (data) return res.json({ data });
+    if (locked) refuse(403, 'Tài khoản đã bị khóa.');
+    // Hash mới có thể do một lượt đăng nhập khác băm lại cùng mật khẩu.
+    if (!(await matchesPassword(body.password, hash))) refuse();
+    verified.add(hash);
+  }
 });
 router.get('/me', requireRole(), (req, res) => res.json({ data: req.user }));
 const me = (db, userId) => db.prepare(`SELECT ${columns} FROM users u WHERE u.id=?`).get(userId);
@@ -155,9 +241,14 @@ router.put('/password', requireRole(), async (req, res) => {
   check(strong(body.newPassword) !== body.currentPassword, 'Mật khẩu mới phải khác mật khẩu cũ.');
   const hash = await hashPassword(body.newPassword);
   transaction(db, () => {
+    // Đặt lại mật khẩu, khoá hoặc đổi mật khẩu từ máy khác trong lúc chờ scrypt đều đã thu hồi phiên này.
+    if (!db.prepare('SELECT 1 FROM sessions WHERE digest=?').get(req.digest))
+      fail(401, 'Phiên không hợp lệ hoặc đã hết hạn.');
     db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(hash, user.id);
     // Giữ phiên hiện tại, đăng xuất mọi thiết bị khác.
     db.prepare('DELETE FROM sessions WHERE user_id=? AND digest<>?').run(user.id, req.digest);
+    // Link quên mật khẩu đã cấp trước đó không còn dùng được, giống /forgot.
+    db.prepare('DELETE FROM password_resets WHERE user_id=?').run(user.id);
     notify(db, user.id, 'security', 'Mật khẩu tài khoản vừa được thay đổi.', '/tai-khoan');
     audit(req, 'auth.password', 'user', user.id);
   });
@@ -165,17 +256,18 @@ router.put('/password', requireRole(), async (req, res) => {
 });
 router.post('/forgot', (req, res) => {
   const address = email(fields(req.body, ['email'], ['email']).email);
+  throttle(req, 'forgot', 5);
   const user = req.db.prepare('SELECT id FROM users WHERE email=? AND locked=0').get(address);
   let link;
-  if (user) {
+  // Quá 3 lần cho một email thì lặng lẽ bỏ qua, link vừa cấp vẫn dùng được và không lộ tài khoản.
+  if (user && allow(req.db, 'forgot-email', address, 3)) {
     const token = randomBytes(32).toString('hex');
     req.db.prepare('DELETE FROM password_resets WHERE user_id=?').run(user.id);
     req.db
       .prepare('INSERT INTO password_resets(digest,user_id,expires_at) VALUES(?,?,?)')
       .run(digest(token), user.id, Date.now() + 30 * 60000);
     link = `${config.clientUrl}/dat-lai-mat-khau?token=${token}`;
-    // shortcut: chưa gửi email thật, link ghi ra log máy chủ; cần dịch vụ SMTP khi triển khai thật.
-    console.log('[đặt lại mật khẩu]', address, link);
+    // shortcut: chưa gửi email thật (không ghi link ra log); cần dịch vụ SMTP khi triển khai thật.
   }
   // Luôn trả cùng một câu để không lộ email nào có tài khoản.
   res.json({
@@ -188,12 +280,19 @@ router.post('/forgot', (req, res) => {
 router.post('/reset', async (req, res) => {
   const body = fields(req.body, ['token', 'password'], ['token', 'password']);
   check(typeof body.token === 'string' && /^[a-f0-9]{64}$/.test(body.token), 'Đường dẫn không hợp lệ.');
-  const hash = await hashPassword(strong(body.password));
-  transaction(req.db, () => {
+  strong(body.password);
+  throttle(req, 'reset', 10);
+  const find = () => {
     const row = req.db
       .prepare('SELECT user_id FROM password_resets WHERE digest=? AND used=0 AND expires_at>?')
       .get(digest(body.token), Date.now());
     if (!row) fail(400, 'Đường dẫn đặt lại đã hết hạn hoặc đã được dùng.');
+    return row;
+  };
+  find(); // Token sai bị loại trước khi tốn CPU băm mật khẩu.
+  const hash = await hashPassword(body.password);
+  transaction(req.db, () => {
+    const row = find();
     req.db.prepare('UPDATE password_resets SET used=1 WHERE digest=?').run(digest(body.token));
     req.db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(hash, row.user_id);
     req.db.prepare('DELETE FROM sessions WHERE user_id=?').run(row.user_id);

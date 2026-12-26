@@ -11,17 +11,21 @@ import { dirname, join } from 'node:path';
 export function createApp(db, { logging = true, uploadDir = config.uploadDir, backupDir = join(dirname(config.dbPath), 'backups') } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  if (config.trustProxy) app.set('trust proxy', config.trustProxy);
+  app.use((req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    });
+    if (config.production) res.set('Strict-Transport-Security', 'max-age=31536000');
+    next();
+  });
   app.use(cors({ origin: config.clientUrl }));
   app.use(express.json({ limit: '64kb' }));
   if (logging) app.use(morgan('dev'));
-  app.use(
-    '/uploads',
-    (req, res, next) => {
-      res.set('X-Content-Type-Options', 'nosniff');
-      next();
-    },
-    express.static(uploadDir, { index: false, redirect: false }),
-  );
+  app.use('/uploads', express.static(uploadDir, { index: false, redirect: false }));
   app.use('/api', (req, res, next) => {
     req.db = db;
     req.uploadDir = uploadDir;

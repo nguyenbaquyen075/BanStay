@@ -30,6 +30,7 @@ Các lệnh chạy máy chủ và quản lý DB nạp `.env` qua Node. Biến m�
 | `DB_PATH` | `./data/banstay.sqlite` | Đường dẫn tuyệt đối hoặc tương đối với `backend/` |
 | `SESSION_SECRET` | Ngẫu nhiên theo tiến trình khi phát triển | Đặt chuỗi bí mật riêng dài ít nhất 32 ký tự để giữ phiên qua lần khởi động. Bắt buộc khi `NODE_ENV=production`. Các tiến trình phục vụ chung DB phải dùng cùng giá trị. |
 | `UPLOAD_MAX_MB` | `5` | Dung lượng tối đa mỗi ảnh, số nguyên từ 1 đến 50, mỗi đơn vị bằng 1.048.576 byte |
+| `SCRYPT_LOG_N` | `15` | Độ nặng băm mật khẩu, N=2^giá trị, từ 1 đến 20. 15 tốn khoảng 32MB mỗi lần băm. Production tự nâng lên tối thiểu 15. Hash cũ vẫn kiểm được vì N lưu trong hash |
 
 Chỉ lưu bí mật trong môi trường cục bộ. Git bỏ qua `.env`, `data/`, tệp SQLite và `uploads/`. Mật khẩu sử dụng `crypto.scrypt` với salt riêng. Phiên sống 7 ngày, DB chỉ lưu HMAC-SHA256 của token ngẫu nhiên. Đăng xuất thu hồi phiên hiện tại. Khóa tài khoản thu hồi toàn bộ phiên của người đó.
 
@@ -52,7 +53,7 @@ Khi đã có DB, reset và restore sao lưu bản hiện hành với tiền tố
 
 - `users.role` nhận `guest`, `owner`, `admin`. Bảng `sessions` tham chiếu người dùng. Mỗi homestay thuộc một chủ, có nhiều `room_types`, `images` và nối nhiều-nhiều với `amenities` qua `homestay_amenities`. Chủ chỉ sửa nhà của mình. Thay đổi thông tin, loại phòng, tiện nghi hoặc ảnh đều đưa nhà về `pending`.
 - `booking_requests` liên kết khách với loại phòng. `booking_status_history` ghi người thao tác, trạng thái trước và sau cùng thời gian. Ràng buộc CHECK và trigger bảo vệ ngày, sức chứa, số lượng, chuyển trạng thái và dữ liệu đã có khách.
-- View `availability` tổng hợp biến động của các yêu cầu `accepted` theo loại phòng và ngày. Ngày trả không chiếm phòng. Khi không có lượt chiếm chỗ, số phòng trống bằng số lượng gốc. Tìm kiếm lấy số phòng trống thấp nhất trong kỳ. Khi duyệt, `BEGIN IMMEDIATE` lấy quyền ghi trước lúc đọc lại trạng thái và kiểm tra phòng trống. Cập nhật và ghi lịch sử cùng thành công hoặc cùng hoàn tác. Trigger cũng chặn xác nhận vượt số lượng ở tầng DB.
+- Tồn phòng tính từ các yêu cầu `accepted` và ngày chủ nhà chặn, lọc theo loại phòng và kỳ trước khi cộng dồn (`src/availability.js` và các trigger) nên dùng được index. View `availability` chỉ còn để đối chiếu, thống kê. Ngày trả không chiếm phòng. Khi không có lượt chiếm chỗ, số phòng trống bằng số lượng gốc. Tìm kiếm lấy số phòng trống thấp nhất trong kỳ. Khi duyệt, `BEGIN IMMEDIATE` lấy quyền ghi trước lúc đọc lại trạng thái và kiểm tra phòng trống. Cập nhật và ghi lịch sử cùng thành công hoặc cùng hoàn tác. Trigger cũng chặn xác nhận vượt số lượng ở tầng DB.
 - `conversations` xác định khách, nhà và đúng chủ qua khóa ngoại ghép. `messages` chỉ cho phép người tham gia gửi. Chỉ hai thành viên được đọc tin nhắn.
 - Chỉ dữ liệu điểm đến, trải nghiệm, tour và danh mục khu vực còn đọc từ JSON khi phục vụ. `src/data/homestays.json` là đầu vào seed. Ảnh có sẵn dùng đường dẫn tĩnh của giao diện. Ảnh do chủ tải lên được phục vụ tại `/uploads/`.
 

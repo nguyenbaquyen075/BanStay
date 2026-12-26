@@ -18,6 +18,11 @@ export const config = {
   uploadDir: resolve(root, 'uploads'),
   uploadMax: number('UPLOAD_MAX_MB', 5, 50) * 1024 * 1024,
   secret: env.SESSION_SECRET || randomBytes(32),
-  // Chưa có email thật: bản dev trả link đặt lại mật khẩu cho giao diện, production thì tắt.
-  demoResetLink: env.DEMO_RESET_LINK ? env.DEMO_RESET_LINK === '1' : env.NODE_ENV !== 'production',
+  production: env.NODE_ENV === 'production',
+  // 2^15 tốn 32MB mỗi lần băm (4 luồng libuv); production không cho hạ dưới mức này.
+  scryptLogN: Math.max(number('SCRYPT_LOG_N', 15, 20), env.NODE_ENV === 'production' ? 15 : 1),
+  // Chỉ bật khi đặt rõ trên máy dev. Production không bao giờ bật vì link cho phép chiếm tài khoản.
+  demoResetLink: env.DEMO_RESET_LINK === '1' && env.NODE_ENV !== 'production',
+  // Số lớp proxy tin cậy (vd 1) hoặc danh sách IP/subnet. Mặc định tắt để không tin X-Forwarded-For.
+  trustProxy: /^\d+$/.test(env.TRUST_PROXY || '') ? Number(env.TRUST_PROXY) : env.TRUST_PROXY || false,
 };
