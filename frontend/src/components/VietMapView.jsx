@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { overviewPlaces, satelliteStyle } from './mapLabels';
+import { pageWheel } from './TileLayer';
 
 const KEY = import.meta.env.VITE_VIETMAP_KEY;
 export const hasVietMap = Boolean(KEY);
@@ -45,6 +46,14 @@ export default function VietMapView({ ref, points, ring, mode, active, renderPin
   const [viewport, setViewport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [renderedNames, setRenderedNames] = useState(() => new Set());
+
+  useEffect(() => {
+    const el = box.current;
+    // Chặn ở pha capture để thư viện không nhận (và không preventDefault) lượt cuộn của trang.
+    const wheel = e => { if (pageWheel(e, el)) e.stopPropagation(); };
+    el.addEventListener('wheel', wheel, { capture: true, passive: true });
+    return () => el.removeEventListener('wheel', wheel, { capture: true });
+  }, []);
 
   useEffect(() => {
     let disposed = false;

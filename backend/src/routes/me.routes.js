@@ -1,7 +1,8 @@
 import { Router } from 'express';
-import { check, fields, found, id, integer } from '../validate.js';
+import { transaction } from '../db.js';
+import { check, fields, found, id, integer, string } from '../validate.js';
 import { requireRole } from './auth.routes.js';
-import { listings } from '../services/homestay.service.js';
+import { listings, publicHome } from '../services/homestay.service.js';
 
 const router = Router();
 router.use(requireRole());
@@ -11,7 +12,7 @@ router.get('/favorites', (req, res) => {
     .prepare('SELECT homestay_id id FROM favorites WHERE user_id=? ORDER BY created_at DESC')
     .all(req.user.id)
     .map((row) => row.id);
-  const homes = new Map(listings(req.db, req.user).map((home) => [home.id, home]));
+  const homes = new Map(listings(req.db, req.user, { ids }).map((home) => [home.id, home]));
   // Homestay đã bị ẩn vẫn giữ trong danh sách yêu thích nhưng không trả chi tiết.
   res.json({ data: ids.map((key) => homes.get(key) ?? { id: key, unavailable: true }) });
 });
@@ -20,13 +21,15 @@ router.post('/favorites/merge', (req, res) => {
   const { slugs } = fields(req.body, ['slugs'], ['slugs']);
   check(Array.isArray(slugs) && slugs.length <= 200 && slugs.every((s) => typeof s === 'string'), 'Danh sách không hợp lệ.');
   const insert = req.db.prepare(`INSERT INTO favorites(user_id,homestay_id)
-    SELECT ?,id FROM homestays WHERE slug=? ON CONFLICT DO NOTHING`);
-  for (const slug of slugs) insert.run(req.user.id, slug);
+    SELECT ?,id FROM homestays h WHERE slug=? AND ${publicHome} ON CONFLICT DO NOTHING`);
+  transaction(req.db, () => {
+    for (const slug of slugs) insert.run(req.user.id, slug);
+  });
   res.json({ data: { success: true } });
 });
 router.put('/favorites/:homestayId', (req, res) => {
   const key = id(req.params.homestayId);
-  found(req.db.prepare("SELECT 1 FROM homestays WHERE id=? AND status='approved'").get(key));
+  found(req.db.prepare(`SELECT 1 FROM homestays h WHERE id=? AND ${publicHome}`).get(key));
   req.db.prepare('INSERT INTO favorites(user_id,homestay_id) VALUES(?,?) ON CONFLICT DO NOTHING').run(req.user.id, key);
   res.json({ data: { homestayId: key, favorite: true } });
 });
@@ -78,8 +81,7 @@ router.post('/reports', (req, res) => {
   check(Object.hasOwn(targets, body.targetType), 'Loại nội dung không hợp lệ.');
   check(['spam', 'sai_thong_tin', 'ngon_tu', 'lua_dao', 'khac'].includes(body.reason), 'Lý do không hợp lệ.');
   integer(body.targetId);
-  const description =
-    body.description === undefined || body.description === '' ? null : String(body.description).trim().slice(0, 1000);
+  const description = body.description == null || body.description === '' ? null : string(body.description, 1000);
   check(body.reason !== 'khac' || description, 'Vui lòng mô tả khi chọn lý do khác.');
   const sql = targets[body.targetType];
   found(

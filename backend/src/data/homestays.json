@@ -39,9 +39,9 @@
     "areaId": "dong-van",
     "area": "Đồng Văn",
     "price": 100000,
-    "priceTo": 500000,
+    "priceTo": 400000,
     "priceUnit": "người",
-    "maxGuests": 10,
+    "maxGuests": 2,
     "distance": "Cổng chào Đồng Văn, cách trung tâm 2,6 km",
     "description": "Nhà sàn gỗ, tre, mây giữa rừng già; có lều, phòng đôi riêng và phòng tập thể, phục vụ bữa sáng.",
     "amenities": [
@@ -66,7 +66,24 @@
     "cancellation": "Hủy miễn phí trước 6 ngày (trừ T7, CN)",
     "lat": 23.2655,
     "lng": 105.3445,
-    "coordsApprox": true
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 100000
+      },
+      {
+        "name": "Phòng đôi nhìn ra vườn",
+        "capacity": 2,
+        "price": 350000
+      },
+      {
+        "name": "Phòng đôi tầng 1",
+        "capacity": 2,
+        "price": 400000
+      }
+    ]
   },
   {
     "slug": "cuc-bac-homestay",
@@ -76,7 +93,7 @@
     "price": 200000,
     "priceTo": 700000,
     "priceUnit": "đêm",
-    "maxGuests": 10,
+    "maxGuests": 4,
     "distance": "Làng Lô Lô Chải, cách cột cờ Lũng Cú 780 m",
     "description": "Nhà nhỏ giữa làng Lô Lô Chải, ban công nhìn thẳng ra cột cờ Lũng Cú; có phòng đôi và phòng tập thể 10 giường.",
     "amenities": [
@@ -101,7 +118,20 @@
     "sourceName": "MIA.vn",
     "lat": 23.3645045,
     "lng": 105.3100694,
-    "coordsApprox": false
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 200000,
+        "quantity": 10
+      },
+      {
+        "name": "Phòng 2 giường đôi",
+        "capacity": 4,
+        "price": 700000
+      }
+    ]
   },
   {
     "slug": "long-co-tran",
@@ -109,10 +139,10 @@
     "name": "Long Cổ Trấn Homestay & Tea",
     "areaId": "lung-cu",
     "area": "Lũng Cú",
-    "price": 800000,
+    "price": 200000,
     "priceTo": 1200000,
     "priceUnit": "đêm",
-    "maxGuests": 10,
+    "maxGuests": 2,
     "distance": "Làng Lô Lô Chải, cách thị trấn Đồng Văn 24 km",
     "description": "Nhà trình tường của người Lô Lô, mái ngói âm dương; có phòng đôi, bungalow, dorm và không gian trà đạo vùng cao.",
     "amenities": [
@@ -136,7 +166,24 @@
     "sourceName": "MIA.vn",
     "lat": 23.3639,
     "lng": 105.3108,
-    "coordsApprox": true
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 200000
+      },
+      {
+        "name": "Phòng đôi",
+        "capacity": 2,
+        "price": 500000
+      },
+      {
+        "name": "Bungalow",
+        "capacity": 2,
+        "price": 1200000
+      }
+    ]
   },
   {
     "slug": "lo-lo-homestay-cafe",
@@ -146,7 +193,7 @@
     "price": 100000,
     "priceTo": null,
     "priceUnit": "người",
-    "maxGuests": 10,
+    "maxGuests": 1,
     "distance": "Thôn Lô Lô Chải, xã Lũng Cú",
     "description": "Nhà trình tường kiêm nơi giao lưu văn hóa của người Lô Lô, sân vườn hoa trước nhà, ngủ phòng tập thể.",
     "amenities": [
@@ -170,7 +217,14 @@
     "sourceName": "MIA.vn",
     "lat": 23.365,
     "lng": 105.3093,
-    "coordsApprox": true
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 100000
+      }
+    ]
   },
   {
     "slug": "auberge-de-meo-vac",
@@ -238,7 +292,19 @@
     "sourceName": "MIA.vn",
     "lat": 23.206128,
     "lng": 105.4164221,
-    "coordsApprox": false
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Phòng 1 giường đôi",
+        "capacity": 2,
+        "price": 300000
+      },
+      {
+        "name": "Phòng 2 giường đôi",
+        "capacity": 4,
+        "price": 800000
+      }
+    ]
   },
   {
     "slug": "bong-bang-homestay",
@@ -248,7 +314,7 @@
     "price": 300000,
     "priceTo": null,
     "priceUnit": "đêm",
-    "maxGuests": 10,
+    "maxGuests": 2,
     "distance": "Xã Nà Mạ, Yên Minh",
     "description": "Nhà đá và gỗ mộc mạc, cổng ngói, tường rào đá phơi ngô; mùa tam giác mạch hoa nở quanh nhà.",
     "amenities": [
@@ -273,7 +339,14 @@
     "sourceName": "MIA.vn",
     "lat": 23.1169944,
     "lng": 105.1382216,
-    "coordsApprox": false
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Phòng giường đôi lớn",
+        "capacity": 2,
+        "price": 300000
+      }
+    ]
   },
   {
     "slug": "du-gia-waterfall-hostel",
@@ -284,7 +357,7 @@
     "price": 70000,
     "priceTo": 200000,
     "priceUnit": "đêm",
-    "maxGuests": 10,
+    "maxGuests": 2,
     "distance": "195B Du Già, Yên Minh",
     "description": "Bốn nhà sàn cổ khoảng 50 năm tuổi, có hai phòng nổi giữa ao cá, gần suối và thác Du Già.",
     "amenities": [
@@ -309,7 +382,19 @@
     "sourceName": "MIA.vn",
     "lat": 22.9341628,
     "lng": 105.2118625,
-    "coordsApprox": false
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 70000
+      },
+      {
+        "name": "Phòng riêng",
+        "capacity": 2,
+        "price": 200000
+      }
+    ]
   },
   {
     "slug": "du-gia-stream-lodge",
@@ -319,7 +404,7 @@
     "price": 300000,
     "priceTo": 800000,
     "priceUnit": "đêm",
-    "maxGuests": 10,
+    "maxGuests": 4,
     "distance": "176 cầu Du Già",
     "description": "Nơi nghỉ bên suối giữa đồng lúa và núi, quanh năm có sương; có tour thăm làng nghề người Tày.",
     "amenities": [
@@ -341,7 +426,20 @@
     "sourceName": "MIA.vn",
     "lat": 22.931767,
     "lng": 105.2229817,
-    "coordsApprox": false
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 300000,
+        "quantity": 8
+      },
+      {
+        "name": "Bungalow gia đình",
+        "capacity": 4,
+        "price": 800000
+      }
+    ]
   },
   {
     "slug": "lang-tay-homestay",
@@ -351,7 +449,7 @@
     "price": 250000,
     "priceTo": null,
     "priceUnit": "đêm",
-    "maxGuests": 4,
+    "maxGuests": 2,
     "distance": "Thôn Tiến Thắng, Phương Thiện",
     "description": "Nhà sàn chuẩn truyền thống người Tày trong bản yên tĩnh, phòng có ban công, sân rộng để nướng tiệc.",
     "amenities": [
@@ -374,7 +472,14 @@
     "sourceName": "MIA.vn",
     "lat": 22.7905,
     "lng": 104.964,
-    "coordsApprox": true
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng nghỉ",
+        "capacity": 2,
+        "price": 250000
+      }
+    ]
   },
   {
     "slug": "mr-hung-homestay",
@@ -384,7 +489,7 @@
     "price": 100000,
     "priceTo": 500000,
     "priceUnit": "đêm",
-    "maxGuests": 10,
+    "maxGuests": 2,
     "distance": "Tổ 1, cầu Mè, Phương Thiện",
     "description": "Homestay giữa núi rừng ven thành phố, có nhà hàng và quán café, cho thuê xe máy.",
     "amenities": [
@@ -409,7 +514,19 @@
     "sourceName": "MIA.vn",
     "lat": 22.8098132,
     "lng": 104.9788873,
-    "coordsApprox": false
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 100000
+      },
+      {
+        "name": "Phòng đôi nhìn ra sân",
+        "capacity": 2,
+        "price": 500000
+      }
+    ]
   },
   {
     "slug": "kikis-house",
@@ -419,7 +536,7 @@
     "price": 150000,
     "priceTo": null,
     "priceUnit": "người",
-    "maxGuests": 10,
+    "maxGuests": 1,
     "distance": "134B Lý Tự Trọng, trung tâm TP",
     "description": "Nhà nhiều màu sắc ở trung tâm thành phố, giá rẻ, có phòng tập thể và cho thuê xe máy đi cung đường.",
     "amenities": [
@@ -444,6 +561,1063 @@
     "sourceName": "MIA.vn",
     "lat": 22.8235151,
     "lng": 104.9894743,
-    "coordsApprox": false
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 150000,
+        "quantity": 8
+      }
+    ]
+  },
+  {
+    "slug": "lolo-eco-house",
+    "name": "LoLo Eco House",
+    "areaId": "lung-cu",
+    "area": "Lũng Cú",
+    "price": 850000,
+    "priceTo": 1050000,
+    "priceUnit": "đêm",
+    "maxGuests": 3,
+    "distance": null,
+    "description": "Nhà trình tường và bungalow gỗ nhìn ra ruộng nương, cột cờ Lũng Cú; có phòng tập thể 8 giường.",
+    "amenities": [
+      "Bữa sáng",
+      "Wifi miễn phí",
+      "Phòng tập thể"
+    ],
+    "badge": "Bungalow nhìn cột cờ",
+    "image": null,
+    "gallery": [],
+    "address": "Làng Lô Lô Chải, xã Lũng Cú, Đồng Văn, Hà Giang",
+    "hotline": "0000000014",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/lolo-eco-house-ha-giang-20959",
+    "sourceName": "MIA.vn",
+    "lat": 23.3642,
+    "lng": 105.3101,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng nhà đất truyền thống",
+        "capacity": 3,
+        "price": 850000
+      },
+      {
+        "name": "Bungalow gỗ nhìn cột cờ",
+        "capacity": 2,
+        "price": 1050000,
+        "quantity": 2
+      }
+    ]
+  },
+  {
+    "slug": "lolo-ancient-house",
+    "name": "LoLo Ancient House",
+    "areaId": "lung-cu",
+    "area": "Lũng Cú",
+    "price": 800000,
+    "priceTo": 1000000,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Nhà trình tường tường đất dày giữa làng Lô Lô Chải, sàn gỗ, nội thất tre và thổ cẩm; tổng cộng 8 phòng.",
+    "amenities": [
+      "Phòng tập thể"
+    ],
+    "badge": "Nhà trình tường",
+    "image": null,
+    "gallery": [],
+    "address": "Làng Lô Lô Chải, xã Lũng Cú, Đồng Văn, Hà Giang",
+    "hotline": "0000000015",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/top-lo-lo-chai-homestay-19074",
+    "sourceName": "MIA.vn",
+    "lat": 23.3642,
+    "lng": 105.3101,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng đôi",
+        "capacity": 2,
+        "price": 800000,
+        "quantity": 3
+      },
+      {
+        "name": "Phòng VIP",
+        "capacity": 2,
+        "price": 1000000,
+        "quantity": 4
+      }
+    ]
+  },
+  {
+    "slug": "vi-lu-homestay",
+    "name": "Vị Lư Homestay",
+    "areaId": "lung-cu",
+    "area": "Lũng Cú",
+    "price": 660000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Homestay 8 phòng trên sườn đồi rìa làng, phần lớn phòng có cửa kính nhìn thẳng ra cột cờ Lũng Cú.",
+    "amenities": [
+      "Wifi miễn phí",
+      "Bãi đỗ xe",
+      "Phòng tắm riêng",
+      "Nước nóng"
+    ],
+    "badge": "Cửa kính nhìn cột cờ",
+    "image": null,
+    "gallery": [],
+    "address": "Làng Lô Lô Chải, xã Lũng Cú, Đồng Văn, Hà Giang",
+    "hotline": "0000000016",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/vi-lu-homestay-ha-giang-21097",
+    "sourceName": "MIA.vn",
+    "lat": 23.3642,
+    "lng": 105.3101,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng nghỉ",
+        "capacity": 2,
+        "price": 660000,
+        "quantity": 8
+      }
+    ]
+  },
+  {
+    "slug": "lung-cu-lake-view",
+    "name": "Lũng Cú Lake View Homestay",
+    "areaId": "lung-cu",
+    "area": "Lũng Cú",
+    "price": 800000,
+    "priceTo": 1500000,
+    "priceUnit": "đêm",
+    "maxGuests": 8,
+    "distance": null,
+    "description": "Nhà tường đất, mái ngói âm dương trong khuôn viên gần 1.000 m²; có 2 phòng riêng và 3 phòng cho nhóm.",
+    "amenities": [
+      "Bữa sáng",
+      "Wifi miễn phí",
+      "Nước nóng",
+      "Tiệc nướng BBQ",
+      "Bếp lửa",
+      "Phòng tập thể"
+    ],
+    "badge": "Khuôn viên 1.000 m²",
+    "image": null,
+    "gallery": [],
+    "address": "Thôn Lô Lô Chải, xã Lũng Cú, Đồng Văn, Hà Giang",
+    "hotline": "0000000017",
+    "isDemo": true,
+    "checkIn": "14:00",
+    "checkOut": "12:00",
+    "source": "https://mia.vn/cam-nang-du-lich/lung-cu-lake-view-homestay-21104",
+    "sourceName": "MIA.vn",
+    "lat": 23.3642,
+    "lng": 105.3101,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng riêng 1 giường",
+        "capacity": 2,
+        "price": 800000,
+        "quantity": 2
+      },
+      {
+        "name": "Phòng nhóm",
+        "capacity": 8,
+        "price": 1500000,
+        "quantity": 3
+      }
+    ]
+  },
+  {
+    "slug": "homie-homestay-lo-lo-chai",
+    "name": "Homie Homestay Lô Lô Chải",
+    "areaId": "lung-cu",
+    "area": "Lũng Cú",
+    "price": 800000,
+    "priceTo": 1400000,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Mở từ năm 2017 giữa cánh đồng và dãy đá tai mèo; 10 phòng nội thất gỗ, trước phòng có khoảng sân nhỏ.",
+    "amenities": [
+      "Phòng tập thể"
+    ],
+    "badge": "Từ năm 2017",
+    "image": null,
+    "gallery": [],
+    "address": "Làng Lô Lô Chải, xã Lũng Cú, Đồng Văn, Hà Giang",
+    "hotline": "0000000018",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/top-lo-lo-chai-homestay-19074",
+    "sourceName": "MIA.vn",
+    "lat": 23.3642,
+    "lng": 105.3101,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng đơn",
+        "capacity": 1,
+        "price": 800000,
+        "quantity": 3
+      },
+      {
+        "name": "Phòng đôi",
+        "capacity": 2,
+        "price": 1400000,
+        "quantity": 4
+      }
+    ]
+  },
+  {
+    "slug": "motogo-home-lo-lo-chai",
+    "name": "MOTOGO Home Lô Lô Chải",
+    "areaId": "lung-cu",
+    "area": "Lũng Cú",
+    "price": 550000,
+    "priceTo": 900000,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Nằm giữa bản, nhìn ra núi và cột cờ; có 7 phòng, quầy bar nhỏ và cà phê sân vườn.",
+    "amenities": [
+      "Phòng tập thể"
+    ],
+    "badge": "Cà phê sân vườn",
+    "image": null,
+    "gallery": [],
+    "address": "Làng Lô Lô Chải, xã Lũng Cú, Đồng Văn, Hà Giang",
+    "hotline": "0000000019",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/top-lo-lo-chai-homestay-19074",
+    "sourceName": "MIA.vn",
+    "lat": 23.3642,
+    "lng": 105.3101,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng đôi",
+        "capacity": 2,
+        "price": 550000,
+        "quantity": 2
+      },
+      {
+        "name": "Phòng VIP",
+        "capacity": 2,
+        "price": 900000,
+        "quantity": 2
+      }
+    ]
+  },
+  {
+    "slug": "lolo-village-homestay",
+    "name": "Lolo Village Homestay",
+    "areaId": "lung-cu",
+    "area": "Lũng Cú",
+    "price": 800000,
+    "priceTo": 1200000,
+    "priceUnit": "đêm",
+    "maxGuests": 4,
+    "distance": null,
+    "description": "Ngay lối vào bản, nhìn ra cột cờ và ruộng bậc thang; 7 phòng khép kín, buổi chiều có trà đạo.",
+    "amenities": [
+      "Phòng tắm riêng"
+    ],
+    "badge": "Ngay lối vào bản",
+    "image": null,
+    "gallery": [],
+    "address": "Làng Lô Lô Chải, xã Lũng Cú, Đồng Văn, Hà Giang",
+    "hotline": "0000000020",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/top-lo-lo-chai-homestay-19074",
+    "sourceName": "MIA.vn",
+    "lat": 23.3642,
+    "lng": 105.3101,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng đôi",
+        "capacity": 2,
+        "price": 800000
+      },
+      {
+        "name": "Phòng nhóm 4 người",
+        "capacity": 4,
+        "price": 1200000
+      }
+    ]
+  },
+  {
+    "slug": "dong-van-cliffside-house",
+    "name": "Đồng Văn Cliffside House",
+    "areaId": "dong-van",
+    "area": "Đồng Văn",
+    "price": 1200000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Nhà sàn và bungalow dưới chân Đồn Cao, sát phố cổ Đồng Văn; có nhà hàng và lễ tân 24/7.",
+    "amenities": [
+      "Bữa sáng"
+    ],
+    "badge": "Sát phố cổ",
+    "image": null,
+    "gallery": [],
+    "address": "Đường lên Đồn Cao, Đồng Văn, Hà Giang",
+    "hotline": "0000000021",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/review-dong-van-cliffside-house-21048",
+    "sourceName": "MIA.vn",
+    "lat": 23.2818,
+    "lng": 105.363,
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Bungalow Deluxe",
+        "capacity": 2,
+        "price": 1200000
+      }
+    ]
+  },
+  {
+    "slug": "thao-gia-homestay",
+    "name": "Thào Gia Homestay Mèo Vạc",
+    "areaId": "meo-vac",
+    "area": "Mèo Vạc",
+    "price": 300000,
+    "priceTo": 500000,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Homestay của người Mông với 24 phòng khép kín và nhà sàn ngủ chung, cà phê sân thượng nhìn ra núi.",
+    "amenities": [
+      "Phòng tắm riêng",
+      "Phòng tập thể"
+    ],
+    "badge": "Cà phê sân thượng",
+    "image": null,
+    "gallery": [],
+    "address": "ĐT182, Tả Lủng, Mèo Vạc, Hà Giang",
+    "hotline": "0000000022",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/top-homestay-meo-vac-ha-giang-14119",
+    "sourceName": "MIA.vn",
+    "lat": null,
+    "lng": null,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng nghỉ khép kín",
+        "capacity": 2,
+        "price": 300000,
+        "quantity": 20
+      },
+      {
+        "name": "Phòng VIP",
+        "capacity": 2,
+        "price": 500000,
+        "quantity": 4
+      }
+    ]
+  },
+  {
+    "slug": "2a-homestay-coffee",
+    "name": "2A Homestay and Coffee",
+    "areaId": "yen-minh",
+    "area": "Yên Minh",
+    "price": 150000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Chỗ nghỉ kèm quán cà phê tại thị trấn Yên Minh, một số phòng có sân hiên hoặc ban công.",
+    "amenities": [
+      "Bữa sáng",
+      "Wifi miễn phí"
+    ],
+    "badge": "Kèm quán cà phê",
+    "image": null,
+    "gallery": [],
+    "address": "Đường Trần Hưng Đạo, Yên Minh, Hà Giang",
+    "hotline": "0000000023",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/homestay-ha-giang-view-dep-chat-luong-14038",
+    "sourceName": "MIA.vn",
+    "lat": 23.1191,
+    "lng": 105.1369,
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Phòng nghỉ",
+        "capacity": 2,
+        "price": 150000
+      }
+    ]
+  },
+  {
+    "slug": "du-gia-homestay",
+    "name": "Du Già Homestay",
+    "areaId": "du-gia",
+    "area": "Du Già",
+    "price": 250000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Những ngôi nhà truyền thống của người Tày giữa đồng lúa, có hướng dẫn thăm các bản quanh vùng.",
+    "amenities": [
+      "Wifi miễn phí"
+    ],
+    "badge": "Giữa đồng lúa",
+    "image": null,
+    "gallery": [],
+    "address": "195B, thôn Cốc Pảng, xã Du Già, Yên Minh, Hà Giang",
+    "hotline": "0000000024",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/homestay-ha-giang-view-dep-chat-luong-14038",
+    "sourceName": "MIA.vn",
+    "lat": 22.9296,
+    "lng": 105.227,
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Phòng nghỉ",
+        "capacity": 2,
+        "price": 250000,
+        "quantity": 4
+      }
+    ]
+  },
+  {
+    "slug": "hmong-village-resort",
+    "name": "H’mong Village Resort",
+    "areaId": "quan-ba",
+    "area": "Quản Bạ",
+    "price": 500000,
+    "priceTo": 2900000,
+    "priceUnit": "đêm",
+    "maxGuests": 4,
+    "distance": null,
+    "description": "Bungalow trình tường và bungalow hình quẩy tấu nhìn xuống thung lũng Tráng Kìm và sông Miện.",
+    "amenities": [
+      "Phòng tập thể"
+    ],
+    "badge": "Bungalow quẩy tấu",
+    "image": null,
+    "gallery": [],
+    "address": "Khu Tráng Kìm, Quản Bạ, Hà Giang",
+    "hotline": "0000000025",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/hmong-village-resort-ha-giang-21199",
+    "sourceName": "MIA.vn",
+    "lat": 23.0701,
+    "lng": 105.0275,
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 500000,
+        "quantity": 13
+      },
+      {
+        "name": "Phòng tiêu chuẩn",
+        "capacity": 2,
+        "price": 1200000
+      },
+      {
+        "name": "Bungalow Quẩy Tấu",
+        "capacity": 2,
+        "price": 1800000,
+        "quantity": 15
+      },
+      {
+        "name": "Bungalow Double",
+        "capacity": 2,
+        "price": 1900000
+      },
+      {
+        "name": "Bungalow Triple",
+        "capacity": 3,
+        "price": 2400000
+      },
+      {
+        "name": "Squad Bungalow",
+        "capacity": 4,
+        "price": 2900000
+      }
+    ]
+  },
+  {
+    "slug": "dao-lodge",
+    "name": "Dao Lodge",
+    "areaId": "quan-ba",
+    "area": "Quản Bạ",
+    "price": 500000,
+    "priceTo": 1200000,
+    "priceUnit": "đêm",
+    "maxGuests": 3,
+    "distance": null,
+    "description": "Nhà sàn mộc giữa làng văn hoá người Dao Nặm Đăm, giá phòng đã gồm bữa sáng.",
+    "amenities": [
+      "Bữa sáng",
+      "Wifi miễn phí",
+      "Phòng tắm riêng",
+      "Bếp lửa"
+    ],
+    "badge": "Làng Dao Nặm Đăm",
+    "image": null,
+    "gallery": [],
+    "address": "Thôn Nặm Đăm, Quản Bạ, Hà Giang",
+    "hotline": "0000000026",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/dao-lodge-homestay-ha-giang-noi-tan-huong-hoi-tho-cua-nui-rung-10541",
+    "sourceName": "MIA.vn",
+    "lat": 23.043,
+    "lng": 105.0169,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng đơn",
+        "capacity": 1,
+        "price": 500000
+      },
+      {
+        "name": "Phòng đôi",
+        "capacity": 3,
+        "price": 1200000
+      }
+    ]
+  },
+  {
+    "slug": "chook-bungalow",
+    "name": "Quản Bạ Chook Bungalow Homestay",
+    "areaId": "quan-ba",
+    "area": "Quản Bạ",
+    "price": 500000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Bungalow phong cách truyền thống trong thôn Nặm Đăm, phòng nhiều cửa sổ đón nắng sớm.",
+    "amenities": [],
+    "badge": "Thôn Nặm Đăm",
+    "image": null,
+    "gallery": [],
+    "address": "Thôn Nặm Đăm, Quản Bạ, Hà Giang",
+    "hotline": "0000000027",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/homestay-ha-giang-view-dep-chat-luong-14038",
+    "sourceName": "MIA.vn",
+    "lat": 23.043,
+    "lng": 105.0169,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Bungalow",
+        "capacity": 2,
+        "price": 500000
+      }
+    ]
+  },
+  {
+    "slug": "ban-tha-homestay",
+    "name": "Bản Tha Homestay",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 200000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 1,
+    "distance": null,
+    "description": "Nhà gỗ trong bản người Tày, bốn bề là núi và ruộng lúa; ăn cơm cùng gia đình chủ nhà.",
+    "amenities": [
+      "Wifi miễn phí",
+      "Bãi đỗ xe"
+    ],
+    "badge": "Bản người Tày",
+    "image": null,
+    "gallery": [],
+    "address": "Đội 2, thôn Tiến Thắng, xã Phương Thiện, TP Hà Giang",
+    "hotline": "0000000028",
+    "isDemo": true,
+    "checkIn": "14:00",
+    "checkOut": "12:00",
+    "source": "https://mia.vn/cam-nang-du-lich/ban-tha-homestay-ha-giang-chon-dung-chan-yen-binh-giua-nui-rung-9874",
+    "sourceName": "MIA.vn",
+    "lat": 22.7905,
+    "lng": 104.964,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Chỗ ngủ tính theo người",
+        "capacity": 1,
+        "price": 200000
+      }
+    ]
+  },
+  {
+    "slug": "ban-tuy-homestay",
+    "name": "Bản Tùy Homestay",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 100000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 1,
+    "distance": null,
+    "description": "Nhà sàn tập thể 20 giường và các bungalow riêng trong làng văn hoá Bản Tùy.",
+    "amenities": [
+      "Bữa sáng",
+      "Thuê xe máy",
+      "Wifi miễn phí",
+      "Bãi đỗ xe",
+      "Nước nóng",
+      "Phòng tập thể"
+    ],
+    "badge": "Nhà sàn 20 giường",
+    "image": null,
+    "gallery": [],
+    "address": "Làng văn hoá du lịch Bản Tùy, xã Ngọc Đường, TP Hà Giang",
+    "hotline": "0000000029",
+    "isDemo": true,
+    "checkIn": "14:00",
+    "checkOut": "12:00",
+    "source": "https://mia.vn/cam-nang-du-lich/ban-tuy-homestay-ha-giang-mai-nha-dam-am-giua-nui-rung-tay-bac-9876",
+    "sourceName": "MIA.vn",
+    "lat": 22.8375,
+    "lng": 105.0172,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 100000,
+        "quantity": 20
+      }
+    ]
+  },
+  {
+    "slug": "chung-thuy-homestay",
+    "name": "Chung Thúy Homestay",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 150000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 1,
+    "distance": null,
+    "description": "Nhà sàn mái lá và 2 bungalow gần trung tâm thành phố, đón được khoảng 50 người, có lửa trại.",
+    "amenities": [
+      "Bãi đỗ xe",
+      "Bếp lửa",
+      "Phòng tập thể"
+    ],
+    "badge": "Nhà sàn mái lá",
+    "image": null,
+    "gallery": [],
+    "address": "Bản Tùy, xã Ngọc Đường, TP Hà Giang",
+    "hotline": "0000000030",
+    "isDemo": true,
+    "checkIn": "14:00",
+    "checkOut": "12:00",
+    "source": "https://mia.vn/cam-nang-du-lich/chung-thuy-homestay-ha-giang-diem-den-trai-nghiem-van-hoa-vung-cao-10273",
+    "sourceName": "MIA.vn",
+    "lat": 22.8375,
+    "lng": 105.0172,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Chỗ nghỉ",
+        "capacity": 1,
+        "price": 150000
+      }
+    ]
+  },
+  {
+    "slug": "ngoc-son-homestay",
+    "name": "Ngọc Sơn Homestay",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 200000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Nhà gỗ nhìn ra vườn và núi, có phòng tập thể 21 giường, nhà hàng và lễ tân suốt đêm.",
+    "amenities": [
+      "Wifi miễn phí",
+      "Phòng tập thể"
+    ],
+    "badge": "Nhìn ra vườn, núi",
+    "image": null,
+    "gallery": [],
+    "address": "Tổ 4, thôn Châng, xã Phương Thiện, TP Hà Giang",
+    "hotline": "0000000031",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/ngoc-son-homestay-ha-giang-diem-nghi-duong-yen-binh-gia-re-tai-ha-giang-10226",
+    "sourceName": "MIA.vn",
+    "lat": 22.7976,
+    "lng": 104.9771,
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Phòng đôi Superior",
+        "capacity": 2,
+        "price": 200000
+      }
+    ]
+  },
+  {
+    "slug": "moc-may-homestay",
+    "name": "Mộc Mây Homestay",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 120000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 1,
+    "distance": null,
+    "description": "Nhà gạch mộc và gỗ trong trung tâm thành phố, 5 phòng ngủ, đón khoảng 30 người, có bữa sáng miễn phí.",
+    "amenities": [
+      "Bữa sáng",
+      "Thuê xe máy",
+      "Wifi miễn phí",
+      "Tiệc nướng BBQ",
+      "Phòng tập thể"
+    ],
+    "badge": "Trung tâm TP",
+    "image": null,
+    "gallery": [],
+    "address": "122 Lý Thường Kiệt, TP Hà Giang",
+    "hotline": "0000000032",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/moc-may-homestay-ha-giang-diem-luu-tru-duoc-yeu-thich-noi-pho-nui-10234",
+    "sourceName": "MIA.vn",
+    "lat": null,
+    "lng": null,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 120000
+      }
+    ]
+  },
+  {
+    "slug": "linh-homestay",
+    "name": "Linh Homestay",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 150000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 1,
+    "distance": null,
+    "description": "Nhà sàn gỗ có ban công nhìn ra núi, sân vườn nướng BBQ và dịch vụ thuê xe máy.",
+    "amenities": [
+      "Thuê xe máy",
+      "Tiệc nướng BBQ"
+    ],
+    "badge": "Thuê xe máy",
+    "image": null,
+    "gallery": [],
+    "address": "Thôn Lâm Đồng, xã Phương Thiện, TP Hà Giang",
+    "hotline": "0000000033",
+    "isDemo": true,
+    "checkIn": "14:00",
+    "checkOut": "12:00",
+    "source": "https://mia.vn/cam-nang-du-lich/linh-homestay-and-motobike-rental-ha-giang-diem-dung-chan-gia-re-tai-trung-tam-10270",
+    "sourceName": "MIA.vn",
+    "lat": 22.8044,
+    "lng": 104.9777,
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Chỗ nghỉ",
+        "capacity": 1,
+        "price": 150000
+      }
+    ]
+  },
+  {
+    "slug": "son-thuy-homestay",
+    "name": "Son Thuy Homestay",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 200000,
+    "priceTo": 400000,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Chỗ nghỉ hiện đại có hồ bơi ngoài trời, sân chơi và phòng tập thể 8 giường có rèm riêng.",
+    "amenities": [
+      "Phòng tắm riêng",
+      "Phòng tập thể"
+    ],
+    "badge": "Hồ bơi ngoài trời",
+    "image": null,
+    "gallery": [],
+    "address": "Ngõ 457, tổ 8, phường Quang Trung, TP Hà Giang",
+    "hotline": "0000000034",
+    "isDemo": true,
+    "checkIn": "14:00",
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/son-thuy-homestay-ha-giang-diem-luu-tru-hien-dai-giua-rung-nui-10285",
+    "sourceName": "MIA.vn",
+    "lat": null,
+    "lng": null,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 200000,
+        "quantity": 8
+      },
+      {
+        "name": "Phòng giường đôi",
+        "capacity": 2,
+        "price": 400000
+      }
+    ]
+  },
+  {
+    "slug": "bui-ty-homestay",
+    "name": "Bui Ty Homestay",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 100000,
+    "priceTo": 300000,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Khuôn viên kiểu làng quê, có vườn, ban công ngắm cảnh và phòng dorm ngăn riêng từng giường.",
+    "amenities": [
+      "Thuê xe máy",
+      "Wifi miễn phí",
+      "Tiệc nướng BBQ",
+      "Phòng tập thể"
+    ],
+    "badge": "Làng quê thu nhỏ",
+    "image": null,
+    "gallery": [],
+    "address": "Xã Phương Thiện, TP Hà Giang",
+    "hotline": "0000000035",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/homestay-bui-ty-ha-giang-lang-que-thu-nho-giua-cao-nguyen-da-10161",
+    "sourceName": "MIA.vn",
+    "lat": null,
+    "lng": null,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 100000
+      },
+      {
+        "name": "Giường đôi phòng tập thể",
+        "capacity": 2,
+        "price": 170000
+      },
+      {
+        "name": "Phòng 2 giường đơn",
+        "capacity": 2,
+        "price": 300000
+      }
+    ]
+  },
+  {
+    "slug": "10ams-house",
+    "name": "10AM’s House",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 80000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 1,
+    "distance": null,
+    "description": "Nhà giường tầng giá rẻ ngay phố Minh Khai, có quán bar, sân vườn và cho thuê xe máy.",
+    "amenities": [
+      "Thuê xe máy",
+      "Bãi đỗ xe",
+      "Tiệc nướng BBQ",
+      "Phòng tập thể"
+    ],
+    "badge": "Giá rẻ",
+    "image": null,
+    "gallery": [],
+    "address": "85 Minh Khai, TP Hà Giang",
+    "hotline": "0000000036",
+    "isDemo": true,
+    "checkIn": null,
+    "checkOut": null,
+    "source": "https://mia.vn/cam-nang-du-lich/10am-s-house-homestay-ha-giang-diem-dung-dan-chan-gia-re-khong-the-bo-lo-9918",
+    "sourceName": "MIA.vn",
+    "lat": 22.8185,
+    "lng": 104.9862,
+    "coordsApprox": false,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 80000
+      }
+    ]
+  },
+  {
+    "slug": "ha-giang-creekside",
+    "name": "Hà Giang Creekside House",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 200000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 2,
+    "distance": null,
+    "description": "Nhà bên suối, phòng ốp gỗ thông có cửa sổ nhìn ra suối hoặc vườn; miễn phí bữa sáng.",
+    "amenities": [
+      "Bữa sáng",
+      "Tiệc nướng BBQ",
+      "Phòng tập thể"
+    ],
+    "badge": "Bên suối",
+    "image": null,
+    "gallery": [],
+    "address": "50 Hai Bà Trưng, phường Nguyễn Trãi, TP Hà Giang",
+    "hotline": "0000000037",
+    "isDemo": true,
+    "checkIn": "14:00",
+    "checkOut": "12:00",
+    "source": "https://mia.vn/cam-nang-du-lich/ha-giang-creekside-house-homestay-ben-suoi-noi-dam-net-cao-nguyen-da-10187",
+    "sourceName": "MIA.vn",
+    "lat": 22.8192,
+    "lng": 104.9786,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Phòng 1 giường lớn",
+        "capacity": 2,
+        "price": 200000
+      }
+    ]
+  },
+  {
+    "slug": "ha-thanh-homestay",
+    "name": "Hạ Thành Homestay",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 400000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 1,
+    "distance": null,
+    "description": "Không gian mở ở thôn Hạ Thành, khách ngủ giường tập thể cùng nhà chủ, buổi tối có lửa trại.",
+    "amenities": [
+      "Bữa sáng",
+      "Thuê xe máy",
+      "Wifi miễn phí",
+      "Bãi đỗ xe",
+      "Bếp lửa",
+      "Phòng tập thể"
+    ],
+    "badge": "Ở cùng chủ nhà",
+    "image": null,
+    "gallery": [],
+    "address": "Thôn Hạ Thành, xã Phương Độ, TP Hà Giang",
+    "hotline": "0000000038",
+    "isDemo": true,
+    "checkIn": "14:00",
+    "checkOut": "12:00",
+    "source": "https://mia.vn/cam-nang-du-lich/ha-thanh-homestay-ha-giang-khu-nghi-duong-day-mong-mo-9701",
+    "sourceName": "MIA.vn",
+    "lat": 22.8438,
+    "lng": 104.9368,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Giường phòng tập thể",
+        "capacity": 1,
+        "price": 400000
+      }
+    ]
+  },
+  {
+    "slug": "thon-tha-stilt-house",
+    "name": "Thôn Tha Tày Stilt House",
+    "areaId": "tp-ha-giang",
+    "area": "TP Hà Giang",
+    "price": 100000,
+    "priceTo": null,
+    "priceUnit": "đêm",
+    "maxGuests": 1,
+    "distance": null,
+    "description": "Nhà sàn người Tày ở thôn Tha, có bếp chung để tự nấu ăn và bãi xe miễn phí.",
+    "amenities": [
+      "Thuê xe máy",
+      "Bãi đỗ xe"
+    ],
+    "badge": "Nhà sàn Tày",
+    "image": null,
+    "gallery": [],
+    "address": "Thôn Tha, xã Phương Độ, TP Hà Giang",
+    "hotline": "0000000039",
+    "isDemo": true,
+    "checkIn": "14:00",
+    "checkOut": "12:00",
+    "source": "https://mia.vn/cam-nang-du-lich/thon-tha-tay-stilt-house-ha-giang-diem-nghi-duong-mang-ve-dep-nguyen-so-9917",
+    "sourceName": "MIA.vn",
+    "lat": 22.8331,
+    "lng": 104.9457,
+    "coordsApprox": true,
+    "rooms": [
+      {
+        "name": "Chỗ ngủ tính theo người",
+        "capacity": 1,
+        "price": 100000
+      }
+    ]
   }
 ]

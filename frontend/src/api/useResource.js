@@ -12,17 +12,21 @@ export default function useResource(load) {
         if (!controller.signal.aborted) setResult({ load, attempt, data });
       },
       (error) => {
-        if (!controller.signal.aborted) setResult({ load, attempt, error });
+        if (!controller.signal.aborted) setResult((old) =>
+          ({ ...(old?.load === load && 'data' in old && { data: old.data }), load, attempt, error }));
       },
     );
     return () => controller.abort();
   }, [load, attempt]);
 
-  const current = result?.load === load && result.attempt === attempt ? result : null;
+  // Cùng loader thì giữ dữ liệu cũ khi tải lại; lỗi chưa có dữ liệu thì quay về trạng thái đang tải.
+  const stale = result?.attempt !== attempt;
+  const current = result?.load === load && (!stale || 'data' in result) ? result : null;
   return {
     ...current,
     previousData: result?.data,
     loading: !!load && !current,
+    refreshing: !!current && stale,
     retry: () => setAttempt((value) => value + 1),
   };
 }

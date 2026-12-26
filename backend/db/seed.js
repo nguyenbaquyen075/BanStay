@@ -1,6 +1,7 @@
 import homes from '../src/data/homestays.json' with { type: 'json' };
 import { hashPassword } from '../src/password.js';
 import { transaction } from '../src/db.js';
+import { todayVN } from '../src/stay.js';
 
 const messages = [
   'Chào anh chị, nhà mình còn phòng cho hai người không?',
@@ -10,6 +11,9 @@ const messages = [
 ];
 
 export async function seed(db) {
+  // Tài khoản thử (kể cả admin) dùng mật khẩu công khai nên không được tạo trên máy thật.
+  if (process.env.NODE_ENV === 'production')
+    throw Error('Từ chối nạp dữ liệu giả lập khi NODE_ENV=production (tài khoản thử dùng mật khẩu công khai).');
   if (db.prepare('SELECT 1 FROM users LIMIT 1').get())
     throw Error('Đã có dữ liệu. Chỉ dùng db:reset khi muốn tạo lại.');
   let state = 20261217;
@@ -43,7 +47,7 @@ export async function seed(db) {
       );
     const listings = homes.map((h, i) => {
       const owner = ids.owner[i % ids.owner.length];
-      const { distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation } = h;
+      const { distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation, source, sourceName } = h;
       const details = JSON.stringify({
         distance,
         instantBook: h.instantBook ?? false,
@@ -54,6 +58,8 @@ export async function seed(db) {
         lng,
         coordsApprox,
         cancellation,
+        source,
+        sourceName,
       });
       const id = insert(
         `INSERT INTO homestays(owner_id,slug,name,area_id,address,description,hotline,email,status,details,is_demo)
@@ -63,12 +69,12 @@ export async function seed(db) {
         h.name,
         h.areaId,
         h.address,
-        'Dữ liệu giả lập — ' + h.description,
+        h.description,
         String(i + 1).padStart(10, '0'),
         `nha${i + 1}@example.test`,
         details,
       );
-      for (const path of [h.image, ...h.gallery])
+      for (const path of [h.image, ...h.gallery].filter(Boolean))
         insert('INSERT INTO images(homestay_id,path) VALUES(?,?)', id, path);
       for (const name of h.amenities)
         insert(
@@ -85,28 +91,36 @@ export async function seed(db) {
           price,
           quantity,
         );
-      const rooms = [
-        room('Phòng đôi', 2, h.price, 2 + random(3)),
-        room('Phòng gia đình', h.maxGuests, h.priceTo || h.price + 350000, 1),
+      // Hạng phòng lấy theo nguồn; số phòng nguồn không ghi thì giả lập.
+      const types = h.rooms ?? [
+        { name: 'Phòng đôi', capacity: 2, price: h.price },
+        { name: 'Phòng gia đình', capacity: h.maxGuests, price: h.priceTo || h.price + 350000, quantity: 1 },
       ];
+      const rooms = types.map((t) => ({
+        id: room(t.name, t.capacity, t.price, t.quantity ?? 2 + random(3)),
+        capacity: t.capacity,
+      }));
       return { id, owner, rooms };
     });
-    const timestamp = (i, minute) =>
-      new Date(Date.UTC(2026, 9, 1 + i, 9, minute)).toISOString().slice(0, 19).replace('T', ' ');
-    const day = (i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
+    // Mọi mốc tính theo ngày nạp dữ liệu để yêu cầu chờ luôn ở tương lai, kỳ đã ở luôn ở quá khứ.
+    const today = Date.parse(todayVN());
+    const fromToday = (days) => new Date(today + days * 86400000).toISOString().slice(0, 10);
+    const timestamp = (i, minute) => `${fromToday(i - 61)} 09:${String(minute).padStart(2, '0')}:00`;
+    const day = (i) => fromToday(31 + i);
     for (let i = 0; i < 60; i++) {
       const home = listings[i % listings.length];
       const guest = ids.guest[i % 15];
       const start = 4 * Math.floor(i / 4);
       const status = ['accepted', 'pending', 'rejected', 'cancelled'][i % 4];
+      const room = home.rooms[random(home.rooms.length)];
       const booking = insert(
         `INSERT INTO booking_requests(guest_id,room_type_id,check_in,check_out,guests,rooms,created_at,is_demo)
         VALUES(?,?,?,?,?,1,?,1)`,
         guest,
-        home.rooms[random(2)],
+        room.id,
         day(start),
         day(start + 1 + random(3)),
-        1 + random(2),
+        Math.min(room.capacity, 1 + random(2)),
         timestamp(i, 0),
       );
       insert(
@@ -150,7 +164,7 @@ export async function seed(db) {
       }
     }
 
-    // Kỳ lưu trú đã kết thúc (tháng 10–11/2026) để có đánh giá giả lập hợp lệ.
+    // Kỳ lưu trú đã kết thúc (2 tuần đến 2 tháng trước) để có đánh giá giả lập hợp lệ.
     const reviewTexts = [
       [5, 'Nhà sạch, chủ nhà nhiệt tình, view núi đẹp. (Đánh giá giả lập)'],
       [4, 'Phòng ấm, bữa sáng ngon, đường vào hơi dốc. (Đánh giá giả lập)'],
@@ -158,14 +172,14 @@ export async function seed(db) {
       [3, 'Ổn so với giá, nước nóng hơi yếu. (Đánh giá giả lập)'],
       [4, 'Không gian yên tĩnh, sẽ quay lại. (Đánh giá giả lập)'],
     ];
-    const past = (i, extra = 0) => new Date(Date.UTC(2026, 9, 3 + 4 * i + extra)).toISOString().slice(0, 10);
+    const past = (i, extra = 0) => fromToday(4 * i + extra - 59);
     for (let i = 0; i < 12; i++) {
       const home = listings[i % listings.length];
       const guest = ids.guest[(i + 3) % 15];
       const booking = insert(
         `INSERT INTO booking_requests(guest_id,room_type_id,check_in,check_out,guests,rooms,created_at,is_demo)
         VALUES(?,?,?,?,1,1,?,1)`,
-        guest, home.rooms[0], past(i), past(i, 2),
+        guest, home.rooms[0].id, past(i), past(i, 2),
         timestamp(i, 30),
       );
       insert("INSERT INTO booking_status_history VALUES(NULL,?,?,NULL,'pending',?)", booking, guest, timestamp(i, 30));
@@ -180,6 +194,7 @@ export async function seed(db) {
         );
       }
     }
+    db.exec('UPDATE booking_requests SET price=(SELECT price FROM room_types WHERE id=room_type_id)');
     for (const guest of ids.guest.slice(0, 5))
       for (const home of listings.slice(0, 3))
         insert('INSERT INTO favorites(user_id,homestay_id) VALUES(?,?)', guest, home.id);
@@ -198,7 +213,7 @@ export async function seed(db) {
       ['homestay', listings[1].id, 'sai_thong_tin', 'Ảnh không giống thực tế.', 'new'],
       ['homestay', listings[4].id, 'spam', null, 'processing'],
       ['review', 1, 'ngon_tu', 'Đánh giá có từ ngữ không phù hợp.', 'new'],
-      ['homestay', listings[7].id, 'lua_dao', 'Yêu cầu chuyển khoản ngoài hệ thống.', 'resolved'],
+      ['homestay', listings[7].id, 'sai_thong_tin', 'Giờ nhận phòng khác với trang.', 'resolved'],
       ['review', 2, 'khac', 'Không phải người đã ở.', 'dismissed'],
     ];
     reportRows.forEach(([type, target, reason, description, status], i) =>
@@ -220,7 +235,7 @@ export async function seed(db) {
     for (const owner of ids.owner)
       for (const [title, body] of replies) insert('INSERT INTO quick_replies(owner_id,title,body) VALUES(?,?,?)', owner, title, body);
     const rooms = db.prepare('SELECT r.id FROM room_types r JOIN homestays h ON h.id=r.homestay_id WHERE h.owner_id=? ORDER BY r.id LIMIT 2').all(ids.owner[0]);
-    [['2027-06-01', '2027-06-04', 'bao_tri', 'Sơn lại phòng (giả lập)'], ['2027-06-20', '2027-06-22', 'dung_rieng', 'Gia đình về chơi (giả lập)']]
+    [[fromToday(182), fromToday(185), 'bao_tri', 'Sơn lại phòng (giả lập)'], [fromToday(201), fromToday(203), 'dung_rieng', 'Gia đình về chơi (giả lập)']]
       .forEach(([start, end, reason, note], i) => insert(`INSERT INTO room_blocks(room_type_id,start_date,end_date,rooms,reason,note,created_by)
         VALUES(?,?,?,1,?,?,?)`, rooms[i % rooms.length].id, start, end, reason, note, ids.owner[0]));
     [['backup.create', 'backup', null, 'Sao lưu định kỳ (giả lập)'], ['user.lock', 'user', ids.guest[14], 'Thử khoá tài khoản (giả lập)'],

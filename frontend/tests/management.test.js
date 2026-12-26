@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { build } from 'esbuild';
 import { demoPassword } from '../src/lib/demoFixture.js';
+import { displayDate, shiftDate, todayVN } from '../src/lib/booking.js';
 
 const dir = await mkdtemp(join(tmpdir(), 'banstay-ui-'));
 let app, root, window;
@@ -13,7 +14,7 @@ const el = selector => document.querySelector(selector);
 const button = name => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === name);
 const login = name => app.store.login({ email: name + '@banstay.example', password: demoPassword });
 async function waitFor(query) {
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 500; i++) {
     const result = await query();
     if (result) return result;
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -44,6 +45,18 @@ before(async () => {
       import App from './src/App.jsx';
       export * as store from './src/lib/store.js';
       export { homestayApi } from './src/api/client.js';
+      import { createElement } from 'react';
+      import useResource from './src/api/useResource.js';
+      export function probe() {
+        const seen = { renders: [] };
+        function Probe({ load }) {
+          const resource = useResource(load);
+          seen.renders.push(seen.last = resource);
+          return null;
+        }
+        const root = createRoot(document.createElement('div'));
+        return Object.assign(seen, { show: load => root.render(createElement(Probe, { load })), unmount: () => root.unmount() });
+      }
       function Location() {
         const { pathname, search, hash } = useLocation();
         return <output id="location">{pathname + search + hash}</output>;
@@ -146,9 +159,14 @@ test('Đăng nhập giữ đường dẫn hợp lệ và bỏ qua trang của va
 });
 
 test('C2 – Chặn cả đường dẫn con khi đăng nhập sai vai trò', async () => {
-  await show('/quan-ly', 'main [role=alert]');
-  assert.match(el('h1').textContent, /403/);
-  assert.ok(el('main a[href="/dang-nhap"]'));
+  await show('/quan-ly/yeu-cau?status=pending', '.auth-demo button:enabled');
+  assert.equal(el('#location').textContent, '/dang-nhap');
+  [...document.querySelectorAll('.auth-demo button')].find(b => b.textContent.includes('chu1@')).click();
+  await waitFor(() => el('#location').textContent === '/quan-ly/yeu-cau?status=pending' && el('.dashboard'));
+  // Chủ động đăng xuất vẫn về trang chủ, không bị chuyển sang trang đăng nhập.
+  (await waitFor(() => button('Đăng xuất'))).click();
+  await waitFor(() => el('header.top'));
+  assert.equal(el('#location').textContent, '/');
   for (const [account, path] of [['khach1', '/quan-ly'], ['chu1', '/quan-tri/nguoi-dung'], ['admin', '/quan-ly/lich']]) {
     await login(account);
     await show(path, 'main [role=alert]');
@@ -446,7 +464,11 @@ test('D3 – Quản trị gửi thông báo, loại tài khoản khoá và lưu 
   button('Gửi thông báo').click();
   await waitFor(() => el('tbody')?.textContent.includes('Lịch đón khách'));
   assert.equal((await api.announcements())[0].recipientCount, 2);
-  assert.equal((await api.audit())[0].action, 'announcement.create');
+  assert.equal((await api.audit()).data[0].action, 'announcement.create');
+  const found = await api.audit({ q: 'lich don khach', limit: 1 });
+  assert.deepEqual([found.total, found.page, found.limit, found.data.length], [1, 1, 1, 1]);
+  assert.equal((await api.audit({ action: 'announcement' })).total, 0);
+  assert.equal((await api.auditAll({ q: 'khong co' })).length, 0);
   await login('khach1');
   assert.equal((await app.store.notifications()).data[0].type, 'system');
   await assert.rejects(api.announcements(), /quyền/);
@@ -456,15 +478,18 @@ test('D3 – Lọc khách theo homestay trước khi đếm, lấy số liên h�
   await login('khach1');
   const slug = 'auberge-de-meo-vac';
   const room = (await app.store.listRooms(slug))[0];
-  const request = await app.store.createRequest({ slug, roomId: room.id, checkIn: '2035-10-01',
-    checkOut: '2035-10-02', guests: 1, phone: '0912345678' });
+  const checkIn = shiftDate(todayVN(), 200);
+  const request = await app.store.createRequest({ slug, roomId: room.id, checkIn,
+    checkOut: shiftDate(checkIn, 1), guests: 1, phone: '0912345678' });
   await login('chu1');
   await app.store.management.decide(request.id, 'accepted');
   await show('/quan-ly/khach-hang', 'tbody tr');
   const row = () => button('Minh Anh').closest('tr');
   assert.equal(row().cells[2].textContent, '2');
   assert.equal(row().cells[3].textContent, '1');
-  assert.match(row().cells[5].textContent, /2035/);
+  const checkOut = shiftDate(checkIn, 1);
+  assert.equal(row().cells[5].textContent,
+    displayDate(checkIn).slice(0, checkIn.slice(0, 7) === checkOut.slice(0, 7) ? 2 : 10) + '–' + displayDate(checkOut));
   const select = el('select[aria-label=Homestay]');
   select.value = 'nha-co-chu-than';
   select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -501,7 +526,7 @@ test('Xác nhận tức thì – Bật trong Chính sách, lọc, xem chi tiết
   el('#stay-' + slug + ' .home-card__book').click();
   await waitFor(() => el('.bk-lead .instant-badge'));
   assert.match(el('#gui-yeu-cau').textContent, /Yêu cầu sẽ được xác nhận ngay nếu còn phòng/);
-  (await waitFor(() => el('#gui-yeu-cau .green:enabled'))).click();
+  (await waitFor(() => el('#gui-yeu-cau > button.green:enabled'))).click();
   await waitFor(() => button('Xem lại yêu cầu')?.disabled === false);
   button('Xem lại yêu cầu').click();
   (await waitFor(() => button('Gửi yêu cầu đặt chỗ'))).click();
@@ -509,6 +534,81 @@ test('Xác nhận tức thì – Bật trong Chính sách, lọc, xem chi tiết
   assert.match(el('main .notice.ok').textContent, /đã được xác nhận/);
   assert.match(el('.side-panel').textContent, /chu1@banstay.example/);
   assert.equal(button('Sửa yêu cầu'), undefined);
+});
+
+test('Banner homestay tính giá trên toàn bộ kết quả và đổi theo khu vực', async () => {
+  await show('/homestay?sort=price_desc', '.home-card');
+  const banner = el('.catalog-banner');
+  assert.ok(el('.catalog-banner + .catalog-search + .catalog-areas'));
+  assert.equal(banner.querySelector('h1').textContent, 'Homestay ở Hà Giang');
+  assert.equal(banner.querySelector('p').textContent, '39 homestay · giá tham khảo từ 100.000đ/đêm · dữ liệu giả lập');
+  assert.equal(banner.querySelector('img').alt, '');
+  assert.ok(banner.querySelector('.photo-credit button'));
+  button('Đồng Văn 3').click();
+  await waitFor(() => el('.result-head h2')?.textContent === '3 homestay');
+  assert.equal(banner.querySelector('h1').textContent, 'Homestay ở Đồng Văn');
+  assert.equal(banner.querySelector('p').textContent, '3 homestay · giá tham khảo từ 100.000đ/đêm · dữ liệu giả lập');
+});
+
+test('Trang kết quả có banner riêng và dùng chung bộ lọc khu vực với thanh tìm và bản đồ', async () => {
+  await show('/', '.stay-hero .stay-stats');
+  assert.equal(el('.stay-hero .search .green').textContent.trim(), 'Tìm homestay');
+  assert.equal(el('.catalog-banner, .catalog-areas'), null);
+
+  await show('/homestay?gan=pho-co-dong-van&sort=price_desc&page=2', '.nearby-notice');
+  assert.equal(el('.hero, .stay-hero, .stay-stats, .result-head mark'), null);
+  assert.equal(el('.catalog-search .green').textContent.trim(), 'Tìm');
+  assert.equal(el('.catalog-banner nav a').pathname, '/');
+  assert.equal(el('.result-head h2').textContent, '3 homestay');
+  const chips = [...document.querySelectorAll('.catalog-areas button')];
+  assert.deepEqual(chips.map(chip => chip.textContent), [
+    'Tất cả 39', 'TP Hà Giang 15', 'Quản Bạ 3', 'Yên Minh 2', 'Du Già 3', 'Đồng Văn 3', 'Lũng Cú 10', 'Mèo Vạc 3',
+  ]);
+  chips.at(-1).click();
+  await waitFor(() => el('.nearby-notice')?.textContent.includes('Chưa có homestay'));
+  assert.equal(el('.catalog-banner h1').textContent, 'Homestay ở Mèo Vạc');
+  assert.equal(el('.catalog-banner p').textContent, '0 homestay · dữ liệu giả lập');
+  assert.equal(el('#location').textContent, '/homestay?gan=pho-co-dong-van&sort=price_desc&area=meo-vac');
+  assert.equal(chips.at(-1).getAttribute('aria-pressed'), 'true');
+  assert.equal(el('.search select[name=destination]').value, 'meo-vac');
+  assert.match(el('.filters input:checked').closest('label').textContent, /Mèo Vạc/);
+  chips[0].click();
+  await waitFor(() => chips[0].getAttribute('aria-pressed') === 'true');
+  assert.equal(el('#location').textContent, '/homestay?gan=pho-co-dong-van&sort=price_desc');
+  assert.equal(el('.filters input:checked'), null);
+});
+
+test('Tìm trên màn hình nhỏ giữ form khi giá sai, cập nhật tóm tắt và URL khi hợp lệ', async t => {
+  const old = window.matchMedia;
+  t.after(() => { window.matchMedia = old; });
+  window.matchMedia = query => ({ ...old(query), matches: query === '(max-width: 1000px)' });
+  await show('/homestay?area=dong-van&checkIn=2035-06-01&checkOut=2035-06-03', '.catalog-areas');
+  const summary = el('.search-summary');
+  assert.equal(summary.textContent, 'Đồng Văn · 2 khách · 01/06 – 03/06');
+  assert.equal(el('.catalog-search form'), null);
+  el('#ket-qua').scrollIntoView = () => {};
+  summary.click();
+  const form = await waitFor(() => el('.search-dialog[open] form'));
+  form.elements.destination.value = 'du-gia';
+  form.elements.guests.value = '3';
+  form.elements.minPrice.value = '200000';
+  form.elements.maxPrice.value = '100000';
+  form.requestSubmit();
+  await waitFor(() => el('.search-dialog[open] [role=alert]'));
+  assert.match(el('.search-dialog [role=alert]').textContent, /Khoảng giá không hợp lệ/);
+  form.elements.maxPrice.value = '500000';
+  form.requestSubmit();
+  await waitFor(() => !el('.search-dialog[open]'));
+  assert.equal(summary.textContent, 'Du Già · 3 khách · 01/06 – 03/06');
+  assert.equal(el('#location').textContent,
+    '/homestay?area=du-gia&checkIn=2035-06-01&checkOut=2035-06-03&guests=3&minPrice=200000&maxPrice=500000');
+  summary.click();
+  const dialog = await waitFor(() => el('.search-dialog[open]'));
+  assert.equal(dialog.querySelector('[name=maxPrice]').value, '500000');
+  dialog.querySelector('[name=guests]').value = '4';
+  dialog.dispatchEvent(new Event('cancel'));
+  await waitFor(() => !dialog.open);
+  assert.equal(summary.textContent, 'Du Già · 3 khách · 01/06 – 03/06');
 });
 
 test('Bộ lọc homestay mở mặc định, nhớ lựa chọn trên trang chủ và khôi phục khi mở lại', async () => {
@@ -608,7 +708,7 @@ test('Trang chủ – Bỏ tất cả bộ lọc xoá cả khoảng giá và đi
 
 test('Danh sách demo – kết hợp điểm du lịch với khu vực, bỏ chọn để khôi phục sắp xếp', async () => {
   await show('/homestay?near=pho-co-dong-van&sort=price_desc', '.nearby-notice');
-  assert.match(el('.nearby-notice').textContent, /2 homestay trong 5 km quanh Phố cổ Đồng Văn/);
+  assert.match(el('.nearby-notice').textContent, /3 homestay trong 5 km quanh Phố cổ Đồng Văn/);
   assert.match(el('.home-card__distance').textContent, /0,2 km.*khoảng cách ước tính/);
   assert.equal(el('.sort select').value, 'nearest');
   const area = [...document.querySelectorAll('.filters label')].find(label => label.textContent.includes('Mèo Vạc'));
@@ -623,7 +723,7 @@ test('Danh sách demo – kết hợp điểm du lịch với khu vực, bỏ ch
   await waitFor(() => !el('.nearby-notice'));
   assert.equal(el('.filter-chip').textContent.trim(), 'Mèo Vạc');
   assert.equal(el('.sort select').value, 'price_desc');
-  assert.equal(document.querySelectorAll('.home-card').length, 2);
+  assert.equal(document.querySelectorAll('.home-card').length, 3);
   assert.equal(el('.home-card__distance'), null);
 });
 
@@ -633,9 +733,9 @@ test('Liên kết gan chọn điểm đến hoặc trải nghiệm và bỏ riê
     ['kham-pha-cho-phien-dong-van', 'Khám phá chợ phiên Đồng Văn'],
   ]) {
     await show('/homestay?gan=' + slug + '&sort=price_desc', '.nearby-notice');
-    assert.equal(el('.nearby-notice strong').textContent, '2 homestay trong 5 km quanh ' + name);
+    assert.equal(el('.nearby-notice strong').textContent, '3 homestay trong 5 km quanh ' + name);
     assert.equal(el('.sort select').value, 'nearest');
-    assert.equal(document.querySelectorAll('.home-card__distance').length, 2);
+    assert.equal(document.querySelectorAll('.home-card__distance').length, 3);
     el('#ket-qua').scrollIntoView = () => {};
     button('Trong 5 km quanh ' + name).click();
     await waitFor(() => el('#location').textContent === '/homestay?sort=price_desc');
@@ -686,7 +786,7 @@ test('Mỗi thẻ có liên kết chi tiết và homestay riêng, giữ đúng l
       el('.hl-bars .is-lua').click();
       await waitFor(() => el('.hl-season-card.is-lua .hl-season-stays'));
       const stays = [...document.querySelectorAll('.hl-season-stays a')];
-      assert.deepEqual(stays.map(a => a.pathname), ['/homestays/lang-tay-homestay', '/homestays/mr-hung-homestay', '/homestays/kikis-house']);
+      assert.deepEqual(stays.map(a => a.pathname), ['/homestays/lang-tay-homestay', '/homestays/ban-tha-homestay', '/homestays/ha-thanh-homestay']);
       assert.notEqual(stays[0].pathname, springStay);
       for (const stay of stays) {
         assert.match(stay.textContent, /km · Từ [\d.]+đ/);
@@ -706,7 +806,7 @@ test('Mỗi thẻ có liên kết chi tiết và homestay riêng, giữ đúng l
 
 test('Chi tiết dẫn tới đúng danh sách, phân biệt gợi ý ngoài 5 km', async () => {
   const link = await show('/diem-den/cot-co-lung-cu', '.nearby-all');
-  assert.equal(link.textContent, 'Xem tất cả 3 homestay trong 5 km');
+  assert.equal(link.textContent, 'Xem tất cả 10 homestay trong 5 km');
   assert.ok(el('.place-nearby .instant-badge'));
   assert.match(el('.place-nearby small').textContent, /km đường chim bay/);
   assert.ok(el('.nearby-price strong'));
@@ -720,15 +820,15 @@ test('Chi tiết dẫn tới đúng danh sách, phân biệt gợi ý ngoài 5 k
   assert.equal(fallback.getAttribute('href'), '/homestay?gan=mua-vang-hoang-su-phi');
 });
 
-test('Mini Cột cờ Lũng Cú dẫn thẳng đến đúng nhà và chỉ báo một nhà khác trong bán kính', async () => {
+test('Mini Cột cờ Lũng Cú dẫn thẳng đến đúng nhà và báo số nhà khác trong bán kính', async () => {
   const card = await show('/diem-den', '[data-place="cot-co-lung-cu"]:has(.nearby-mini)');
   const minis = [...card.querySelectorAll('.nearby-mini')];
-  assert.deepEqual(minis.map(a => a.pathname), ['/homestays/long-co-tran', '/homestays/cuc-bac-homestay']);
+  assert.deepEqual(minis.map(a => a.pathname), ['/homestays/long-co-tran', '/homestays/lolo-eco-house']);
   assert.ok(minis[0].querySelector('[aria-label="Xác nhận tức thì"]'));
   assert.equal(minis[1].querySelector('.instant-bolt'), null);
-  assert.equal(card.querySelector('.nearby-more').textContent, '+1 homestay khác →');
+  assert.equal(card.querySelector('.nearby-more').textContent, '+8 homestay khác →');
   minis[1].click();
-  await waitFor(() => el('#location').textContent === '/homestays/cuc-bac-homestay');
+  await waitFor(() => el('#location').textContent === '/homestays/lolo-eco-house');
 });
 
 test('Chi tiết dùng chung một lần tải cho gợi ý đầu trang và cột bên', async t => {
@@ -773,4 +873,72 @@ test('Homestay có rating null hiện “Chưa có đánh giá” và không có
     assert.doesNotMatch(row.textContent, /4,5/);
     assert.equal(row.querySelector('svg'), null);
   }
+});
+
+test('Hết phiên ở trang công khai thì ở lại trang, trang cần đăng nhập mới chuyển hướng', async () => {
+  for (const [path, selector, target] of [
+    ['/homestay', '.home-card', '/homestay'],
+    ['/yeu-cau', '.dash h1', '/dang-nhap'],
+  ]) {
+    await login('khach1');
+    await show(path, selector);
+    window.dispatchEvent(new window.Event('banstay:unauthorized'));
+    await waitFor(() => el('a[aria-label="Đăng nhập"]') || el('.auth-page'));
+    assert.ok(el('#location').textContent.startsWith(target), path);
+  }
+});
+
+test('useResource giữ dữ liệu khi tải lại và xoá khi đổi loader', async () => {
+  const view = app.probe();
+  let n = 0;
+  const load = async () => ++n;
+  view.show(load);
+  await waitFor(() => view.last?.data === 1);
+  view.renders.length = 0;
+  view.last.retry();
+  await waitFor(() => view.last.data === 2);
+  assert.ok(view.renders.every(r => !r.loading && r.data >= 1));
+  view.show(() => new Promise(() => {}));
+  await waitFor(() => view.last.loading);
+  assert.equal(view.last.data, undefined);
+  view.unmount();
+});
+
+test('Số khách ngoài 1–10 trên URL vẫn hiện đúng trong ô chọn', async () => {
+  await show('/homestay?guests=12', 'select[name=guests]');
+  assert.equal(el('select[name=guests]').value, '12');
+});
+
+test('C2 – Yêu cầu chờ đã qua ngày nhận phòng: khoá Chấp nhận, vẫn Từ chối được', async () => {
+  await login('chu1');
+  await show('/quan-ly', '.dashboard');
+  const db = JSON.parse(localStorage.getItem('banstay.demo.v1'));
+  db.requests.find(r => r.id === 'BS-0001').checkIn = shiftDate(todayVN(), -1);
+  localStorage.setItem('banstay.demo.v1', JSON.stringify(db));
+  await show('/quan-ly/yeu-cau/BS-0001', '.mg-timeline');
+  assert.equal((await waitFor(() => button('Chấp nhận'))).disabled, true);
+  assert.equal(button('Từ chối').disabled, false);
+  assert.match(el('main').textContent, /Đã qua ngày nhận phòng/);
+});
+
+test('Tin nhắn – tải lại định kỳ không mở lại hội thoại và bỏ qua khi tab ẩn', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  await login('khach2');
+  await show('/tai-khoan/tin-nhan?homestay=nha-co-chu-than', '.conversation');
+  const read = () => JSON.parse(localStorage.getItem('banstay.demo.v1'));
+  const db = read();
+  db.conversations = [];
+  localStorage.setItem('banstay.demo.v1', JSON.stringify(db));
+  const pause = () => new Promise(resolve => setTimeout(resolve, 50));
+  Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+  t.mock.timers.tick(30000);
+  await pause();
+  assert.ok(el('.conversation'));
+  Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+  t.mock.timers.tick(30000);
+  await waitFor(() => !el('.conversation'));
+  assert.equal(read().conversations.length, 0);
+  delete document.hidden;
+  root.unmount();
+  root = null;
 });

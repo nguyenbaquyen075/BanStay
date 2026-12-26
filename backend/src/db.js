@@ -7,11 +7,22 @@ export function openDatabase(path = config.dbPath) {
   mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
   db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
+  // Tìm kiếm không phân biệt dấu và hoa thường, cùng quy tắc với giao diện.
+  db.function('fold', { deterministic: true }, fold);
   return db;
 }
 
+export const fold = (value) =>
+  String(value ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+
 export function initialize(db) {
   db.exec(readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8'));
+  // v6: thêm cột và điền giá hiện tại cho yêu cầu cũ; kiểm tra theo cột nên chạy lại an toàn.
+  transaction(db, () => {
+    if (db.prepare("SELECT 1 FROM pragma_table_info('booking_requests') WHERE name='price'").get()) return;
+    db.exec(`ALTER TABLE booking_requests ADD COLUMN price INTEGER CHECK(price>=0);
+      UPDATE booking_requests SET price=(SELECT price FROM room_types WHERE id=room_type_id);`);
+  });
 }
 
 // Các thao tác bên trong phải đồng bộ, không nhường kết nối cho request khác.

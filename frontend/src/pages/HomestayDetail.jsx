@@ -22,6 +22,7 @@ import { checkoutUrl, soldOut } from '../lib/booking';
 
 function StayBooking({ home, booking }) {
   const navigate = useNavigate();
+  const count = booking.selection.rooms;
   const proceed = () => navigate(checkoutUrl(home.slug, booking.selection));
   return <aside id="gui-yeu-cau" className="bk-card bk-stack bk-sticky bk-reserve journal-ticket" aria-label="Gửi yêu cầu đặt chỗ">
     <div><h2>Gửi yêu cầu đặt chỗ</h2>
@@ -32,8 +33,8 @@ function StayBooking({ home, booking }) {
     <button className="green" disabled={home.paused || booking.checking || !!booking.cost.error} onClick={proceed}><Icon name="calendar" />Gửi yêu cầu đặt chỗ</button>
     <Link className="bk-secondary" to={'/tin-nhan?homestay=' + home.slug}><Icon name="chat" />Nhắn tin cho chủ nhà</Link>
     <div className="od-mobile-book">
-      <span>{booking.room?.name || 'Loại phòng'}<br />
-        {booking.room && <strong>{formatPrice(booking.room.price)} / đêm</strong>}</span>
+      <span>{booking.room?.name || 'Loại phòng'}{count > 1 && ' × ' + count}<br />
+        {booking.room && !booking.cost.error && <strong>{formatPrice(booking.room.price * count)} / đêm</strong>}</span>
       <button className="green" onClick={() => document.getElementById('gui-yeu-cau').scrollIntoView()}>Chọn ngày</button>
     </div>
   </aside>;
@@ -85,7 +86,7 @@ export default function HomestayDetail({ saved, toggle }) {
 
 function StayDetail({ h, params, saved, toggle }) {
   const { slug } = h;
-  const reveal = useReveal('.bk-info > section:first-child, .place-nearby', h);
+  const reveal = useReveal('.bk-info > section, .place-nearby', h);
   const [photo, setPhoto] = useState(null);
   const booking = useBooking(h, params);
   const {hash}=useLocation();
@@ -104,14 +105,15 @@ function StayDetail({ h, params, saved, toggle }) {
         </div>
         <div className="bk-row"><p><Icon name="pin" size={18} /> {[h.area, h.distance].filter(Boolean).join(' · ')}</p><ReportButton type="homestay" id={h.id}/></div>
         <div className="journal-print">
-          <img className="detail-cover" src={photo || h.image} alt={h.name} />
+          <img className="detail-cover" src={photo || h.image} alt={h.areaPhoto ? 'Ảnh khu vực ' + h.area : h.name} />
+          {h.areaPhoto && <small className="area-photo">Ảnh khu vực, chưa có ảnh của homestay</small>}
           <GuideStamp />
         </div>
         <div className="detail-thumbs">{photos.map((src, i) =>
           <button key={src} aria-label={'Xem ảnh ' + (i + 1)} aria-pressed={src === (photo || h.image)} onClick={() => setPhoto(src)}>
             <img src={src} alt="" />
           </button>)}</div>
-        <p className="detail-source">Dữ liệu giả lập, thông tin cơ sở chưa được xác minh.
+        <p className="detail-source">Tên, địa chỉ và giá tham khảo từ nguồn công khai, chưa được cơ sở xác nhận. Số phòng trống, liên hệ và giao dịch là dữ liệu giả lập.
           {h.source && h.sourceName && <> Nguồn tham khảo <a href={h.source} target="_blank" rel="noreferrer">{h.sourceName}</a>.</>}</p>
       </section>
       <StayBooking home={h} booking={booking} />

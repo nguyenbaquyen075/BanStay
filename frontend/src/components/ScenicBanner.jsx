@@ -1,18 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { destinationApi } from '../api/client';
-import useResource from '../api/useResource';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import PhotoCredit from './PhotoCredit';
 import Icon from './Icon';
 import { slides } from './heroSlides';
-
-export default function ScenicBanner({ slug, children }) {
-  const load = useCallback(signal => destinationApi.detail(slug, signal), [slug]);
-  const { data: photo } = useResource(load);
-  return <div className="scenic-banner" style={{ '--scenery': `url("${photo?.image || '/images/panorama.webp'}")` }}>
-    {children}
-    {photo?.image && <PhotoCredit photo={photo} />}
-  </div>;
-}
 
 export function GuideMotif() {
   return <svg viewBox="0 0 44 35" fill="none" strokeWidth="2" aria-hidden="true">
@@ -51,20 +41,31 @@ function Postcard({ photo }) {
   </div>;
 }
 
-export function GuideBanner({ places, children }) {
-  const postcard = places.find(place => place.slug === 'lang-lo-lo-chai');
-  return <PostcardBanner label="Cẩm nang điểm đến" title="Khám phá" postcard={postcard} photos={slides} flight>
-    {children}
-  </PostcardBanner>;
+export function CatalogBanner({ label, title, region, postcard, photos = slides, flight, children }) {
+  const intro = (
+    <div className="catalog-intro">
+      <nav aria-label="Đường dẫn">
+        <Link to="/">Trang chủ</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{label}</span>
+      </nav>
+      <h1>{title} <span className={region ? 'catalog-region' : 'catalog-lettering'}>{region || 'Hà Giang'}</span></h1>
+      <p>{children}</p>
+    </div>
+  );
+  return <div className="catalog-banner">
+    <PostcardBanner label={label + ' Hà Giang'} photos={photos} postcard={postcard} flight={flight} intro={intro} />
+  </div>;
 }
 
-export function PostcardBanner({ label, title, postcard, photos, flight = false, badge, children }) {
+export function PostcardBanner({ label, title, postcard, photos, flight = false, badge, intro, children }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
   const count = photos.length;
   const current = photos[index];
   useEffect(() => {
-    if (paused) return;
+    if (paused || stopped) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let timer;
     function schedule() {
@@ -74,7 +75,7 @@ export function PostcardBanner({ label, title, postcard, photos, flight = false,
     schedule();
     motion.addEventListener('change', schedule);
     return () => { clearInterval(timer); motion.removeEventListener('change', schedule); };
-  }, [count, paused]);
+  }, [count, paused, stopped]);
 
   return <section className="dd-banner" aria-label={label}
     onMouseEnter={() => setPaused(true)}
@@ -89,11 +90,11 @@ export function PostcardBanner({ label, title, postcard, photos, flight = false,
         {flight && <GuideFlight className="dd-flight" />}
       </div>
     </div>
-    <div className="dd-intro">
+    {intro ?? <div className="dd-intro">
       <p><GuideMotif /><span>{label.toUpperCase()}</span></p>
       <h1>{title} <span>Hà Giang</span></h1>
       {children}
-    </div>
+    </div>}
     {postcard && <Postcard photo={postcard} />}
     {badge}
     <div className="dd-controls">
@@ -101,6 +102,8 @@ export function PostcardBanner({ label, title, postcard, photos, flight = false,
       <span><Icon name="pin" />{current.name}</span>
       <button aria-label="Ảnh trước" onClick={() => setIndex((index + count - 1) % count)}><Icon name="chevron" /></button>
       <button aria-label="Ảnh tiếp theo" onClick={() => setIndex((index + 1) % count)}><Icon name="chevron" /></button>
+      <button type="button" className="dd-pause" aria-label={stopped ? 'Tiếp tục' : 'Tạm dừng'} title={stopped ? 'Tiếp tục' : 'Tạm dừng'}
+        onClick={() => setStopped(!stopped)}><span aria-hidden="true">{stopped ? '▶' : '❚❚'}</span></button>
     </div>
   </section>;
 }

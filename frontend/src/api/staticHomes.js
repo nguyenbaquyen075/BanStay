@@ -5,7 +5,8 @@ import { matchRooms, searchError } from '../lib/booking.js';
 const split = value => value?.split(',').filter(Boolean) || [];
 
 export function getAreas(req, res) {
-  const homes = publicHomes();
+  // Nhà chưa có loại phòng (price null) không hiện trong tìm kiếm nên không đếm.
+  const homes = publicHomes().filter(h => !h.paused && h.price != null);
   res.json({ data: areas.map(area => ({ ...area, count: homes.filter(h => h.areaId === area.id).length })) });
 }
 
@@ -21,7 +22,7 @@ export async function getHomestays({ query }, res) {
   const selected = split(query.area);
   const amenities = split(query.amenities);
   const filtered = publicHomes().filter(h => (!selected.length || selected.includes(h.areaId)) &&
-    (query.instantBook !== 'true' || (h.instantBook && !h.paused)) &&
+    !h.paused && (query.instantBook === undefined || String(h.instantBook) === query.instantBook) &&
     amenities.every(a => h.amenities.includes(a)));
   const rooms = await listRooms();
   const matches = matchRooms(filtered, query.checkIn ? await roomsForDates({ rooms }, query) : rooms, query);

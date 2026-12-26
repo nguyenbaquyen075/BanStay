@@ -1,8 +1,8 @@
 /* Khung ứng dụng • bản duyệt desktop */
 .dash {
-  --green:#0f5a32; --action:#107445; --dark:#10231b; --muted:#24465a;
+  --green:#0f5a32; --dark:#10231b; --muted:#24465a;
   --bg:#f6f8f7; --paper:#fff; --edge:#e4eeeb; --line:#d8e4df;
-  --soft:#e9f6ee; --sun:#f5b301; --yellow:#fff4cd; --red:#b83838;
+  --soft:#e9f6ee; --sun:#f5b301; --red:#b83838;
   --shadow:0 2px 5px #173f2e05,0 4px 16px #143d2d03;
   --radius:16px; --gap:20px;
   font:400 14px/1.5 'Be Vietnam Pro',Arial,sans-serif;color:var(--dark);
@@ -12,11 +12,11 @@
 .dash h1,.dash h2,.dash h3,.dash p,.dash figure{margin:0}
 .dash a,.dash button,.dash input,.dash textarea,.dash select{font:inherit;color:inherit;text-decoration:none}
 .dash button,.dash a,.dash select{cursor:pointer}
-.dash button{border:0;background:none;padding:0}
-.dash a:focus-visible,.dash button:focus-visible,.dash input:focus-visible,.dash textarea:focus-visible,.dash select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.dash button{border:0;background:none;padding:0;font-weight:600}
+.dash a:focus-visible,.dash button:focus-visible,.dash input:focus-visible,.dash textarea:focus-visible,.dash select:focus-visible{outline:3px solid var(--action-hover);outline-offset:2px}
 .dash svg{display:block;flex-shrink:0}
 .dash .ico{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.dash .row,.dash .between,.dash .btn,.dash .nav,.dash .find,.dash .tag,.dash .legend,.dash .filter,.dash .tabs,.dash .metric,.dash .notice,.dash .profile,.dash .dash-brand,.dash .pagination,.dash .task,.dash .head,.dash .dash-top,.dash .navlink,.dash .person,.dash .fieldbox,.dash .choice,.dash .bubbletime{display:flex;align-items:center;gap:12px}
+.dash .row,.dash .between,.dash .nav,.dash .find,.dash .tag,.dash .legend,.dash .filter,.dash .tabs,.dash .metric,.dash .notice,.dash .profile,.dash .dash-brand,.dash .pagination,.dash .task,.dash .head,.dash .dash-top,.dash .navlink,.dash .person,.dash .fieldbox,.dash .choice,.dash .bubbletime{display:flex;align-items:center;gap:12px}
 .dash .between,.dash .head,.dash .task,.dash .pagination,.dash .dash-top{justify-content:space-between}
 .dash .row,.dash .between,.dash .person,.dash .grid>*,.dash .grow,.dash .stack>*{min-width:0}
 .dash .grow{flex:1}.dash .wrap{flex-wrap:wrap}.dash .start{align-items:flex-start}.dash .end{justify-content:flex-end}.dash .center{justify-content:center}.dash .tight{gap:6px}.dash .space{gap:20px}
@@ -48,7 +48,7 @@
 .dash .side{position:sticky;top:70px;display:flex;flex-direction:column;height:calc(100dvh - 70px);overflow:auto}
 .dash .side nav{padding:0 12px 16px;display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
 .dash .side-group{margin:14px 12px 4px;color:#63716b;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
-.dash .side-toggle{margin:12px 12px 0;padding:8px 13px;color:var(--muted);border-radius:8px;font-size:13px}
+.dash .side-toggle{margin:12px 12px 0;padding:8px 13px;color:var(--muted);border-radius:8px;font-size:14px}
 .dash .side-toggle:hover,.dash .side-user:hover{background:var(--soft);color:var(--green)}
 .dash .side-user{border:1px solid var(--edge);border-radius:12px;margin:auto 12px 16px;padding:12px;font-size:13px}
 .dash .side-user b,.dash .side-user small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -65,12 +65,12 @@
 }
 .dash .navlink{min-height:42px;font-size:13px;border-radius:10px;padding:0 13px;gap:12px;font-weight:500;color:var(--muted);white-space:nowrap}
 .dash .navlink:hover,.dash .navlink.current{background:var(--soft);color:var(--green)}
-.dash .navlink.current{font-weight:600;box-shadow:inset 3px 0 var(--green)}
+.dash .navlink.current{font-weight:600}
 .dash .navlink .ico{width:21px;height:21px}
 .dash .counter{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;background:var(--sun);color:#412e03;border-radius:20px;font:600 12px 'Be Vietnam Pro',Arial,sans-serif}
 .dash .navlink .counter{margin-left:auto}
 .dash hr{border:none;border-top:1px solid var(--edge);margin:0}
-.dash .side nav .btn{margin-bottom:10px;height:44px}
+.dash .side nav .btn{margin-bottom:10px}
 .dash main{padding:28px 32px 36px;display:flex;flex-direction:column;gap:22px;min-width:0}
 .dash h1,.dash h2,.dash h3{font-weight:700;line-height:1.35;letter-spacing:-.025em}
 .dash h1{font-size:30px}.dash h2{font-size:18px}.dash h3{font-size:15px;letter-spacing:-.01em}
@@ -78,21 +78,15 @@
 .dash .head>.row{gap:12px}
 .dash strong,.dash b{font-weight:600}
 .dash small,.dash .sub{display:block;color:var(--muted);font-size:12px;font-weight:400;line-height:1.55;margin-top:3px}
-.dash .muted{color:var(--muted)}.dash .green-text,.dash .code,.dash .link{color:var(--green);font-weight:600}
+.dash .muted{color:var(--muted)}.dash .green-text,.dash .code{color:var(--green);font-weight:600}
 .dash .red{color:var(--red)}.dash .sm{font-size:13px}.dash .xs{font-size:12px}.dash .num{white-space:nowrap}.dash .tc{text-align:center}
-.dash .link{display:inline-flex;align-items:center;gap:5px;font-size:13px}
-.dash .link:hover{text-decoration:underline}.dash .link .ico{width:16px}
-.dash .btn,.dash .fieldbox,.dash .choice,.dash .filter select,.dash .filter input,.dash .form input,.dash .form textarea,.dash .form select,.dash textarea{background:white;border:1px solid var(--line);border-radius:9px;font-size:13px;min-height:40px;padding:0 14px;gap:8px}
-.dash .btn{display:inline-flex;justify-content:center;white-space:nowrap;font-weight:600;color:var(--green)}
+.dash .link .ico{width:16px}
+.dash .fieldbox,.dash .choice,.dash .filter select,.dash .filter input,.dash .form input,.dash .form textarea,.dash .form select,.dash textarea{background:white;border:1px solid var(--line);border-radius:9px;font-size:13px;min-height:40px;padding:0 14px;gap:8px}
+.dash .btn{overflow-wrap:anywhere}
 .dash .btn .ico,.dash .fieldbox .ico,.dash .choice .ico,.dash .notice .ico,.dash .legend .ico{width:18px;height:18px}
-.dash .btn:hover,.dash .pagination a:hover,.dash .choice:hover{background:#f0f7f3;border-color:#a6c9b1}
-.dash .primary,.dash .primary:hover{background:var(--action);color:white;border-color:var(--action)}
-.dash .primary:hover{background:var(--green)}
-.dash .danger{color:var(--red);border-color:#f1bbbb}.dash .danger:hover{background:#fff5f5;border-color:#df9898}
-.dash .solid,.dash .solid:hover{background:var(--red);border-color:var(--red);color:white}
-.dash .mini{min-height:32px;padding:0 10px;font-size:12px;gap:6px;border-radius:8px}
+.dash .pagination a:hover,.dash .choice:hover{background:#f0f7f3;border-color:#a6c9b1}
 .dash .mini .ico{width:16px;height:16px}
-.dash .square{padding:0;width:32px;min-height:32px;flex-shrink:0}
+.dash .square{padding:0;width:var(--btn-small);flex-shrink:0}
 .dash .more{color:var(--muted);display:inline-flex;align-items:center;gap:6px;vertical-align:middle;font-size:12px}
 .dash .choice{justify-content:space-between;color:var(--muted);gap:10px;font-weight:500;white-space:nowrap}
 .dash .choice .ico:last-child{width:16px}
@@ -141,7 +135,7 @@
 .dash .compact .avatar{width:30px;height:30px;font-size:12px}
 .dash input[type=checkbox],.dash input[type=radio]{width:16px;height:16px;accent-color:var(--action);vertical-align:middle;margin:0}
 .dash .tabs{scroll-snap-type:x proximity;scroll-padding-inline:16px;mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent);gap:24px;padding:0 22px;border-bottom:1px solid var(--edge)}
-.dash .tabs button{scroll-snap-align:start;display:flex;gap:7px;align-items:center;color:var(--muted);font-size:13px;font-weight:500;height:56px;border-bottom:3px solid transparent;padding-top:3px;white-space:nowrap}
+.dash .tabs button{flex:none;scroll-snap-align:start;display:flex;gap:7px;align-items:center;color:var(--muted);font-size:14px;font-weight:600;height:56px;border-bottom:3px solid transparent;padding-top:3px;white-space:nowrap}
 .dash .tabs button.active{color:var(--action);border-bottom-color:var(--action);font-weight:600}
 .dash .tabs span{background:#eff3f1;border-radius:6px;padding:2px 7px;font-size:12px}
 .dash .tabs .active span{background:#dff1e7;color:var(--green)}
@@ -150,7 +144,8 @@
 .dash .filter .fieldbox{flex:1;min-width:180px}
 .dash .bulk{padding:11px 18px;color:var(--green);background:var(--soft);font-size:13px;font-weight:600}
 .dash .pagination{padding:16px 20px;border-top:1px solid var(--edge);font-size:12px;color:var(--muted)}
-.dash .pagination .active{background:var(--green);color:white;border-color:var(--green)}
+.dash .pagination .active{background:var(--mint);color:var(--mint-ink);border-color:var(--btn-line)}
+.dash .pagination .tight{flex-wrap:wrap;gap:4px}
 .dash .side-panel{padding:22px;gap:18px}
 .dash .kv{display:grid;align-items:baseline;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;color:var(--muted);font-size:13px}
 .dash .kv b{text-align:right;color:var(--dark);font-weight:500}
@@ -192,19 +187,19 @@
 .dash .reserved{background:#bceacf;color:#105b33}.dash .pending{background:#ffdf87;color:#734709}
 .dash .legend{color:var(--muted);font-size:12px;gap:18px}
 .dash .swatch{height:12px;width:12px;border-radius:3px;display:inline-block;flex:none}
-.dash .month{grid-template-columns:repeat(7,1fr)}
+.dash .month{grid-template-columns:repeat(7,minmax(40px,1fr));overflow:auto}
 .dash .weekday{text-align:center;padding:12px}
 .dash .date{height:96px;border-right:1px solid var(--edge);border-top:1px solid var(--edge);padding:12px;display:flex;flex-direction:column;justify-content:space-between}
 .dash .date b{font-size:15px}.dash .date small{color:inherit}
 .dash .occupied{color:#11643b;background:#e4f5eb}.dash .full{color:#ab3636;background:#ffeeeb}
 .dash .blocked{background:repeating-linear-gradient(-45deg,#edf0ef 0 4px,#fafbfb 4px 8px);color:#546559}
-.dash .other{background:#f8faf9;color:#94a49d}
-.dash .chosen{box-shadow:inset 0 0 0 2px var(--action);border-radius:8px}
+.dash .other{background:#f8faf9;color:#52695e}
+.dash .chosen{outline:2px solid var(--action);outline-offset:-2px;border-radius:8px}
 .dash .chosen b{display:grid;place-items:center;height:28px;width:28px;background:var(--green);border-radius:50%;color:white}
 .dash .swatch.empty{border:1px solid #cbd9d2}.dash .swatch.blocked{border:1px solid #d9e1dd}
 .dash .seg{display:flex;padding:3px;background:#f0f4f2;border-radius:10px}
-.dash .seg .btn{border:0;background:none;color:var(--muted);min-height:34px}
-.dash .seg .primary{background:white;box-shadow:var(--shadow);color:var(--green)}
+.dash .seg .btn{border:1px solid transparent;background:none;color:var(--muted);min-height:var(--btn-small)}
+.dash .seg .btn:is(:hover,.primary){background:white;border-color:var(--btn-line);color:var(--green)}
 .dash .panelbtn{gap:8px}.dash .panelbtn .btn{flex:1;padding:0 10px}
 .dash .soft p{margin-top:6px;line-height:1.65}
 .dash .req td{height:76px}.dash .req th,.dash .req td{padding-inline:6px}
@@ -275,14 +270,13 @@
 .dash .favorite{position:relative}
 .dash .favorite .photo{height:208px;border-radius:16px 16px 0 0}
 .dash .favinfo{padding:18px 20px 20px}.dash .favinfo h3{font-size:17px}
-.dash .love{position:absolute;right:16px;top:16px;width:38px;height:38px;display:grid;place-items:center;background:white;border-radius:50%;box-shadow:0 2px 6px #10231b16}
-.dash .love .ico{color:#db4d54;fill:currentColor}
+.dash .love{position:absolute;right:12px;top:12px}
 .dash .expired .photo,.dash .expired .favinfo{opacity:.55;filter:grayscale(.7)}
 .dash .unavailable{position:absolute;top:90px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:24px;background:#284138e8;color:white;font-size:13px;font-weight:500;white-space:nowrap}
 .dash .waiting{padding:0 22px 22px}.dash .waiting .thumb{width:150px;height:92px}
 .dash .scores{grid-template-columns:repeat(5,1fr);gap:5px}
-.dash .score{display:grid;justify-items:center;gap:6px;font-size:11px;font-weight:500;padding:10px 2px;border-radius:8px;background:#fff9e9}
-.dash .score.sel{box-shadow:inset 0 0 0 1px var(--sun)}
+.dash .score{display:grid;justify-items:center;gap:6px;font-size:14px;font-weight:600;padding:8px 2px;border:1px solid transparent;border-radius:var(--btn-radius);background:#fff9e9}
+.dash .score:is(:hover,.sel){border-color:#a97200;background:var(--yellow)}
 .dash .score .ico{color:#e9a812;fill:currentColor;width:26px;height:26px}
 .dash .notification{min-height:92px;gap:18px;padding:16px 24px;border-bottom:1px solid var(--edge)}
 .dash .notification:last-child{border-bottom:none;border-radius:0 0 16px 16px}
@@ -297,32 +291,36 @@
 .dash .profilelayout .form,.dash .security .form{gap:22px}
 .dash .profilelayout .form input,.dash .password input{height:46px}
 .dash .security{grid-template-columns:480px minmax(0,1fr)}
-.dash .password{position:relative}.dash .password button{position:absolute;right:14px;top:13px;color:var(--muted)}
+.dash .password{position:relative}
+.dash .password button{display:grid;place-items:center;position:absolute;right:3px;top:3px;width:var(--btn-height);height:var(--btn-height);border-radius:var(--btn-radius);color:var(--muted)}
+.dash .password button:hover{background:var(--soft)}
 .dash .security label:has(.password){gap:6px}
 .dash .password+small{margin:0}
 .dash .login-history td{height:44px;padding-block:6px}
-.dash .password input{letter-spacing:.2em}
+.dash .password input{letter-spacing:.2em;padding-right:46px}
 .dash .strength{display:flex;gap:5px}.dash .strength span{height:5px;flex:1;background:#27915b;border-radius:6px}
 
 /* Dữ liệu thật có thể dài hơn tên và mã trong bản duyệt. */
 .dashboard{background:var(--bg);min-height:100dvh;overflow-wrap:anywhere}
 .dash .dash-top{position:sticky;top:0;z-index:10}
 .dash .dash-brand{flex:none;white-space:nowrap}
-.dash .dash-brand:hover,.dash .sample:hover,.dash .bell:hover{color:var(--sun)}
+.dash .dash-brand:hover,.dash .sample:hover,.dash .bell:hover{color:var(--yellow)}
 .dash .find{max-width:35vw;min-width:0;margin-right:12px}
 .dash .find input{min-width:0;text-overflow:ellipsis}
 .dash .side nav{flex:0 1 auto}
 .dash .active{box-shadow:none}
+.dash .dash-top :is(.dash-brand,.sample,summary):focus-visible{outline-color:white}
+.dash :is(.date,.tabs button,.notification):focus-visible{outline-offset:-3px}
 .dash .avatar{object-fit:cover}
 .dash .profilephoto{justify-items:center}
 .dash .profile b{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:210px}
 .dash .account-menu>div{background:var(--paper);white-space:normal}
-.dash .account-menu>div button{padding:10px 12px}
-.dash .account-menu>div>.btn{padding:0 10px}
+.dash .account-menu>div button:not(.btn){padding:10px 12px}
+.dash .account-menu>div .mark-all{padding:0 10px}
 .dash .alert-menu>div{width:min(410px,94vw);padding:0;right:-24px}
 .dash .alert-menu>div>.between{padding:14px 16px;gap:6px}
 .dash .alert-menu>div>.link{padding:14px;justify-content:center}
-.dash .alert-menu>div .notification{padding:12px 16px;min-height:68px;gap:12px;font-size:13px;border-radius:0}
+.dash .alert-menu>div .notification{padding:12px 16px;min-height:68px;gap:12px;font-size:14px;border-radius:0}
 .dash .alert-menu .tile{height:34px;width:34px}
 .dash .notification{width:100%;text-align:left;overflow-wrap:anywhere}
 .dash .alert-count{position:absolute;right:-5px;top:-2px;background:var(--sun);color:#412e03;border-radius:20px;min-width:17px;line-height:17px;text-align:center;font-size:11px;font-weight:600}
@@ -331,7 +329,7 @@
 .top .actions .public-bell .alert-menu .grow{display:block}
 .top .actions .public-bell .alert-menu .alert-count{display:block}
 .top .actions .public-bell .alert-menu .tile{display:grid}
-.top .account-menu .avatar{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;object-fit:cover;background:white;color:var(--green);font-weight:700;font-size:11px}
+.top .account-menu .avatar{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;object-fit:cover;background:white;color:var(--green);font-weight:600;font-size:11px}
 .top .account-menu b{display:block}
 .top .actions:has(.public-bell)>.bk-link span{display:none}
 .top .actions .account-menu>div{white-space:normal}
@@ -345,6 +343,7 @@
 .dash .week{min-width:590px}
 .dash .week .room span,.dash .week .room small,.dash .bar{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .dash .bar{display:block;line-height:34px;padding-inline:5px;text-align:center}
+@media(max-width:900px),(any-pointer:coarse){.dash .bar{inset-block:4px;line-height:var(--btn-height)}}
 .dash .week .room small{font-size:10px;margin:0}
 .dash .ring svg{width:100%}
 .dash .bar-chart{display:flex;gap:8px;justify-content:space-around;height:225px;background:repeating-linear-gradient(to top,transparent 0 44px,var(--edge) 44px 45px)}
@@ -352,7 +351,7 @@
 .dash .bar-column>span{width:60%;max-width:40px}
 .dash .bar-column small{font-size:11px}
 .dash .date{align-items:flex-start}
-.dash .date:hover{box-shadow:inset 0 0 0 1px var(--action)}
+.dash .date:hover{border-color:var(--action)}
 .dash .table-wrap{border-radius:inherit}
 .dash .table-wrap .compact{min-width:670px}
 .dash .table-wrap .req{min-width:100%;overflow-wrap:break-word}
@@ -385,7 +384,6 @@
 .dash .inbox .convo{border:0;box-shadow:none;align-items:flex-start;padding:17px 12px;gap:10px}
 .dash .inbox .convo.active{background:var(--soft)}
 .dash .bubble,.dash .quote,.dash .soft p,.dash .review p,.dash .event p,.public-review p{white-space:pre-wrap;overflow-wrap:anywhere}
-.dash .bubbletime .report-link{font-size:11px}
 .dash .composer .wide{grid-column:1/-1}
 .dash .chatinfo .kv{gap:12px 8px}
 .dash .loading{background:linear-gradient(110deg,white 25%,var(--bg) 50%,white 75%);color:var(--muted)}
@@ -397,7 +395,7 @@
 .dash .bulk{border-radius:16px 16px 0 0}
 .mg-toast{position:fixed;bottom:24px;right:24px;max-width:calc(100vw - 48px);background:#0f5a32;color:white;padding:14px 20px;border-radius:12px;box-shadow:0 8px 24px #10231b30;z-index:100005}
 .mg-toast.failure{background:#b83838}
-.bk .report-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);justify-self:start;padding:4px;font-size:13px}
+.bk .report-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);justify-self:start;padding:4px;font-size:14px}
 .bk .report-link svg{width:16px;height:16px}
 .public-review{border-top:1px solid var(--edge);padding-top:16px}
 .public-review blockquote{margin:0;border-left:3px solid var(--green);background:var(--bg);padding:12px 16px}
@@ -416,6 +414,7 @@
 }
 @media(max-width:1230px){
   .dash .side-panel{scroll-margin-top:85px}
+  .dash .detail-target{min-width:0;scroll-margin-top:120px}
   .dash .grid:is(.details,.split,.reports,.security,.profilelayout){grid-template-columns:minmax(0,1fr)}
   .dash .messenger{grid-template-columns:260px minmax(0,1fr);height:auto;grid-template-rows:600px auto}
   .dash .chatinfo{grid-column:1/-1;border-top:1px solid var(--edge);border-left:0}
@@ -435,7 +434,6 @@
   .dash .side nav{display:flex;overflow:auto;padding:10px 24px 10px 16px;gap:4px;scroll-snap-type:x proximity;scroll-padding-inline:16px;mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
   .dash .side nav .btn{display:none}
   .dash .navlink{scroll-snap-align:center}
-  .dash .navlink.current{box-shadow:none}
   .dash .side nav>*{flex:none;height:42px;margin:0}
   .dash .dash-top{padding:0 16px;gap:12px}
   .dash .dash-brand{width:auto;padding:0;font-size:20px}
@@ -444,7 +442,7 @@
   .dash .dash-top>.grow{display:none}
   .dash .dash-top .profile{margin-left:0;padding-left:12px}
   .dash main{padding:22px 18px 30px}
-  .dash .side-panel{scroll-margin-top:85px}
+  .dash .side-panel{scroll-margin-top:120px}
 }
 @media(max-width:700px){
   .dash .messenger{grid-template-columns:100%;grid-template-rows:minmax(420px,calc(100dvh - 260px)) auto}
@@ -484,7 +482,6 @@
   .dash .date small span{display:none}
   .dash .weekday{padding:8px 2px;font-size:12px}
   .dash .notification{padding:14px;gap:12px}
-  .dash .btn,.dash .link{min-height:40px}
   .dash .waiting .thumb{width:74px;height:56px}
   .dash .tabs{gap:20px;padding-inline:16px 20px}
 }

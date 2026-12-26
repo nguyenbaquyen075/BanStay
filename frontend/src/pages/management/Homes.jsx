@@ -4,7 +4,7 @@ import { formatPrice } from '../../api/client';
 import { management as api } from '../../lib/store';
 import Dialog from '../../components/Dialog';
 import { useAccount } from '../../components/AccountState';
-import { Action, Badge, Collection, Empty, I, Person, Select, Table, Tabs, normalize, money, options, Search, Data, Field, Panel, Timeline, Title, byName, findById, homeStates, useWorkspace } from './shared';
+import { Action, Badge, Collection, Empty, I, Person, Select, Table, Tabs, normalize, money, Search, Data, Field, Panel, Timeline, Title, byName, findById, homeStates, useWorkspace } from './shared';
 
 const review = 'Thay đổi thông tin, ảnh, tiện nghi hoặc loại phòng sẽ đưa homestay về trạng thái chờ duyệt lại và tạm dừng hiển thị trong tìm kiếm.';
 const areasOf = homes => Object.fromEntries(homes.map(h => [h.areaId, h.area]));
@@ -13,12 +13,11 @@ export function Homes(){
   const [params]=useSearchParams();
   const [status,setStatus]=useState(params.get('status')??(admin?'pending':''));
   const [area,setArea]=useState(''),[q,setQ]=useState(''),[sort,setSort]=useState('');
-  const load=useCallback(signal=>Promise.all([api.homes(admin,signal),admin?api.users(signal):[]]),[admin]);
+  const load=useCallback(signal=>api.homes(admin,signal),[admin]);
   const path=base+(admin?'/kiem-duyet/':'/homestay/');
   return <><Title action={!admin&&<Link className="btn primary" to={path+'tao'}><I name="plus"/>Thêm homestay</Link>}>{admin?'Kiểm duyệt homestay':'Homestay của tôi'}</Title>
-    <Data load={load}>{([homes,users],reload)=>{
-      const owners=options(users);
-      const shown=homes.filter(h=>(!status||status===h.status)&&(!area||area===h.areaId)&&normalize([h.name,h.address,h.area,owners[h.ownerId]]).includes(normalize(q)));
+    <Data load={load}>{(homes,reload)=>{
+      const shown=homes.filter(h=>(!status||status===h.status)&&(!area||area===h.areaId)&&normalize([h.name,h.address,h.area,admin?h.ownerName:'']).includes(normalize(q)));
       shown.sort(sort==='rooms'?(a,b)=>b.roomTypes.length-a.roomTypes.length:sort==='desc'?(a,b)=>byName(b,a):byName);
       return <section className="card">
         {admin?<Tabs values={{...homeStates,'':'Tất cả'}} active={status} onChange={setStatus} counts={Object.fromEntries([...Object.keys(homeStates),''].map(k=>[k,homes.filter(h=>!k||h.status===k).length]))}/>:<div className="cardhead between wrap"><h2>Danh sách homestay</h2><div className="row wrap">{Object.keys(homeStates).map(k=><Badge key={k} home status={k}/>)}</div></div>}
@@ -29,7 +28,7 @@ export function Homes(){
         </div>
         <Table rows={shown} empty={admin?'Chưa có homestay ở trạng thái này.':!homes.length?'Thêm homestay đầu tiên để bắt đầu.':null} columns={[
           ['Homestay',h=><Link to={path+h.id}><Person name={h.name} src={h.image||'/images/guide-landscape.svg'}/></Link>],
-          ...(admin?[['Chủ homestay',h=>owners[h.ownerId]]]:[]),
+          ...(admin?[['Chủ homestay',h=>h.ownerName]]:[]),
           ['Khu vực',h=>h.area],['Số loại phòng',h=>h.roomTypes.length],
           ...(!admin?[['Giá tham khảo từ',h=>money(h.price)],['Đánh giá',h=>h.rating==null?'—':h.rating+' ('+h.reviewCount+')']]:[]),
           ['Kiểm duyệt',h=><><Badge home status={h.status}/>{h.reason&&<small className="red">{h.reason}</small>}</>],
@@ -40,7 +39,7 @@ export function Homes(){
     }}</Data></>;
 }
 
-// Tạm ngừng và chính sách lưu ngay, không đưa homestay về chờ duyệt.
+// Công tắc và giờ nhận/trả phòng lưu ngay; đổi nội quy, chính sách huỷ thì phải duyệt lại.
 function BookingSwitch({ home, done, instant = false }) {
   const { notify } = useAccount();
   const [busy, setBusy] = useState(false);
@@ -69,7 +68,10 @@ function PolicyForm({home,done,onToggle}){
     e.preventDefault();
     const v=Object.fromEntries(new FormData(e.currentTarget));
     setBusy(true);setError('');
-    try{await api.settings(home.id,{checkIn:v.checkIn,checkOut:v.checkOut,cancellation:v.cancellation.trim(),rules:v.rules.trim()});notify('Đã lưu chính sách.');done();}
+    try{
+      const saved=await api.settings(home.id,{checkIn:v.checkIn,checkOut:v.checkOut,cancellation:v.cancellation.trim(),rules:v.rules.trim()});
+      notify(home.status==='approved'&&saved.status==='pending'?'Đã lưu và gửi duyệt lại.':'Đã lưu chính sách.');done();
+    }
     catch(err){setError(err.message);}finally{setBusy(false);}
   }
   return <Panel title="Chính sách">
@@ -83,7 +85,7 @@ function PolicyForm({home,done,onToggle}){
     <Field as="textarea" required={false} name="cancellation" label="Chính sách huỷ" maxLength={2000} defaultValue={home.cancellation||''}/>
     <Field as="textarea" required={false} name="rules" label="Quy định" maxLength={2000} defaultValue={home.rules||''}/>
     {error&&<p role="alert" className="notice err">{error}</p>}
-    <div className="row end"><small className="muted">Chính sách lưu ngay, không cần duyệt lại.</small><button className="btn primary" disabled={busy}>{busy?'Đang lưu…':'Lưu thay đổi'}</button></div>
+    <div className="row end"><small className="muted">Đổi nội quy hoặc chính sách huỷ sẽ đưa homestay về chờ duyệt lại; giờ nhận/trả phòng lưu ngay.</small><button className="btn primary" disabled={busy}>{busy?'Đang lưu…':'Lưu thay đổi'}</button></div>
   </form></Panel>;
 }
 
@@ -128,7 +130,7 @@ function HomeForm({ home, areas, cancel, done }) {
           </Field>
         </div>)}
       </div>
-      <div className="row end"><button type={home?'reset':'button'} className="btn" onClick={home?()=>setErrors({}):cancel}>Huỷ</button>
+      <div className="row end"><button type={home?'reset':'button'} className="btn danger" onClick={home?()=>setErrors({}):cancel}>Huỷ</button>
         <button className="btn primary">{label}</button></div>
     </form>
     {values && <Action title={label + '?'} label="Xác nhận" close={() => setValues(null)}
@@ -199,7 +201,7 @@ function Photos({ home, reload }) {
       <button onClick={() => setPhoto(img)}><img src={img.path} alt={'Xem ảnh ' + (i + 1)} /></button>
       <div className="between wrap"><small>{i === 0 ? 'Ảnh bìa' : 'Ảnh ' + (i + 1)}</small>
         {!admin&&<label className="link">Thay ảnh<input hidden disabled={busy} type="file" accept=".jpg,.jpeg,.png,.webp" onChange={e=>upload(e,img.id)}/></label>}
-        {!admin && <button disabled={busy} className="red" onClick={() => setRemove(img)}>Xoá ảnh</button>}</div>
+        {!admin && <button disabled={busy} className="btn mini danger" onClick={() => setRemove(img)}>Xoá ảnh</button>}</div>
     </div>)}</div>
     {photo && <Dialog className="mg-view" title={home.name} close={() => setPhoto(null)}><img src={photo.path} alt={home.name} /></Dialog>}
     {pendingUpload && <Action title={pendingUpload.replace?'Thay ảnh?':'Thêm ảnh?'} label="Xác nhận" close={()=>setPendingUpload(null)}
@@ -236,7 +238,7 @@ function Rooms({ home, reload }) {
       columns={[[ 'Tên phòng', r => <strong>{r.name}</strong> ], ['Sức chứa', r => r.capacity + ' khách'],
         ['Tham khảo/đêm', r => formatPrice(r.price)], ['Số lượng', r => r.quantity],
         ...(!admin ? [['Thao tác', r => <div className="row wrap"><button className="link" onClick={() => setEdit(r)}>Sửa</button>
-          <button className="red" onClick={() => setRemove(r)}>Xoá</button></div>]] : [])]} />
+          <button className="btn mini danger" onClick={() => setRemove(r)}>Xoá</button></div>]] : [])]} />
     {edit && <Action title={edit.id ? 'Sửa loại phòng' : 'Thêm loại phòng'} label="Lưu và gửi duyệt" close={() => setEdit(null)}
       description="Thay đổi loại phòng sẽ đưa homestay về chờ duyệt." validate={validate} done={reload} success="Đã lưu loại phòng và gửi duyệt lại."
       run={v => api.saveRoom(home.id, edit.id, { name: v.name.trim(), price: +v.price, capacity: +v.capacity, quantity: +v.quantity })}>
@@ -263,9 +265,9 @@ export function HomeDetail() {
       const [h, areas, features] = await Promise.all([api.home(id, signal), api.areas(signal), api.amenities(signal)]);
       return { h, areas, features };
     }
-    const [homes, log, users] = await Promise.all([api.homes(true, signal), api.log(signal), api.users(signal)]);
-    const h = findById(homes, id);
-    return { h, log: log.filter(r => r.homestayId === h.id).reverse(), owner: findById(users, h.ownerId) };
+    const h = findById(await api.homes(true, signal), id);
+    const log = await api.log(signal, { home: h.id });
+    return { h, log: log.reverse(), owner: { id: h.ownerId, name: h.ownerName } };
   }, [admin, id]);
   const back=[base+(admin?'/kiem-duyet':'/homestay'),admin?'Kiểm duyệt homestay':'Homestay của tôi'];
   return <Data load={load}>{({h,areas,features,log,owner},retry)=>{

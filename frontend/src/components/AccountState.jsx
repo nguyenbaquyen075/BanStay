@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, startTransition } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { favorites, mergeFavorites, setFavorite, notifications, readNotification, readAllNotifications, management, logout, isStatic } from '../lib/store';
 import { compareKey, comparison, toggleComparison } from '../lib/stayLists';
@@ -66,7 +66,7 @@ export function AccountProvider({children}){
       try{ localStorage.setItem(key,JSON.stringify(next)); }catch{notify('Không lưu được trên trình duyệt này.',true);}
       return;
     }
-    if(changing.current.has(h.id)||savedList.loading)return;
+    if(changing.current.has(h.id)||savedList.loading||savedList.refreshing)return;
     if(savedList.error){savedList.retry();return notify(savedList.error.message,true);}
     changing.current.add(h.id);
     const add=!savedList.data.some(item=>item.id===h.id);
@@ -111,7 +111,11 @@ export function AccountMenu({dashboard=false}){
   const {base,notify}=useAccount();
   const navigate=useNavigate();
   async function signOut(){
-    try{await logout();setUser(null);navigate('/');}
+    try{
+      await logout();
+      // Cùng transition với navigate, nếu không Protected kịp chuyển sang /dang-nhap.
+      startTransition(()=>setUser(null));navigate('/');
+    }
     catch(err){if(!isStatic)setUser(null);notify(err.message,true);}
   }
   const guest=user.role==='guest';

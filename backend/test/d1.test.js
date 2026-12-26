@@ -1,4 +1,5 @@
 import './env.js';
+import './clock.js';
 import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -28,7 +29,7 @@ async function call(url, method = 'GET', who, body, code = 200) {
 const login = async (user, password = 'Demo1234', code = 200) =>
   (await call('/auth/login', 'POST', null, { email: user + '@example.test', password }, code)).data
     ?.token;
-const stay = { roomTypeId: 2, checkIn: '2031-03-01', checkOut: '2031-03-03', guests: 2 };
+const stay = { roomTypeId: 2, checkIn: '2027-03-01', checkOut: '2027-03-03', guests: 2 };
 
 before(async () => {
   initialize(db);
@@ -95,10 +96,10 @@ test('D1-05 – Yêu cầu có SĐT, ghi chú; sửa khi chờ; khoá sửa sau 
   assert.equal(seen.guestPhone, '0987654321');
   assert.equal(seen.note, 'Đến muộn');
   await call('/bookings/' + b.id, 'PATCH', 'guest2', { guests: 1 }, 403);
-  await call('/bookings/' + b.id, 'PATCH', 'guest1', { checkIn: '2031-03-05', checkOut: '2031-03-04' }, 400);
+  await call('/bookings/' + b.id, 'PATCH', 'guest1', { checkIn: '2027-03-05', checkOut: '2027-03-04' }, 400);
   await call('/bookings/' + b.id, 'PATCH', 'guest1', { roomTypeId: 3 }, 400);
-  const { data: edited } = await call('/bookings/' + b.id, 'PATCH', 'guest1', { checkOut: '2031-03-04', guests: 1 });
-  assert.equal(edited.checkOut, '2031-03-04');
+  const { data: edited } = await call('/bookings/' + b.id, 'PATCH', 'guest1', { checkOut: '2027-03-04', guests: 1 });
+  assert.equal(edited.checkOut, '2027-03-04');
   assert.equal(edited.note, 'Đến muộn');
   const { data: cleared } = await call('/bookings/' + b.id, 'PATCH', 'guest1', { note: '' });
   assert.equal(cleared.note, null);
@@ -116,7 +117,7 @@ test('D1-05 – Yêu cầu có SĐT, ghi chú; sửa khi chờ; khoá sửa sau 
 });
 
 test('D1-06 – Đánh giá chỉ sau kỳ lưu trú, một lần, chủ phản hồi, admin ẩn', async () => {
-  const { data: future } = await call('/bookings', 'POST', 'guest1', { ...stay, checkIn: '2031-05-01', checkOut: '2031-05-02' }, 201);
+  const { data: future } = await call('/bookings', 'POST', 'guest1', { ...stay, checkIn: '2027-05-01', checkOut: '2027-05-02' }, 201);
   await call(`/bookings/${future.id}/status`, 'PATCH', 'owner1', { status: 'accepted' });
   await call(`/bookings/${future.id}/review`, 'POST', 'guest1', { rating: 5, comment: 'Tốt' }, 403);
 
@@ -148,7 +149,7 @@ test('D1-06 – Đánh giá chỉ sau kỳ lưu trú, một lần, chủ phản 
 
 test('D1-07 – Thông báo đúng người nhận, không đọc được của người khác', async () => {
   const before = (await call('/me/notifications', 'GET', 'owner1')).unread;
-  const { data: b } = await call('/bookings', 'POST', 'guest2', { ...stay, checkIn: '2031-07-01', checkOut: '2031-07-02' }, 201);
+  const { data: b } = await call('/bookings', 'POST', 'guest2', { ...stay, checkIn: '2027-07-01', checkOut: '2027-07-02' }, 201);
   const owner = await call('/me/notifications', 'GET', 'owner1');
   assert.equal(owner.unread, before + 1);
   assert.match(owner.data[0].title, new RegExp('#' + b.id));

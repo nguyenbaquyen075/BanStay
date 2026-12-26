@@ -61,7 +61,8 @@ export default function StayCard({ home: h, selection, saved, toggle, selected, 
       onFocus={() => onHighlight?.(h.slug)} onBlur={() => onHighlight?.(null)}>
       <div className="home-card__media">
         <Link to={link} className="home-card__cover">
-          <img src={h.image} alt={h.name} />
+          <img src={h.image} alt={h.areaPhoto ? 'Ảnh khu vực ' + h.area : h.name} />
+          {h.areaPhoto && <small className="area-photo">Ảnh khu vực</small>}
         </Link>
         <CompareButton home={h} />
         <button className="dd-heart" aria-pressed={saved}

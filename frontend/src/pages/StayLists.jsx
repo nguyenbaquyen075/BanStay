@@ -31,7 +31,7 @@ export function RecentlyViewed({ compact = false }) {
   }
   const more = <Link className="link" to="/tai-khoan/da-xem">Xem tất cả</Link>;
   return <>
-    {!compact && <Title action={recentlyViewed(userId).length > 0 && <button className="btn" onClick={clear}>Xoá lịch sử</button>}>Đã xem gần đây</Title>}
+    {!compact && <Title action={recentlyViewed(userId).length > 0 && <button className="btn danger" onClick={clear}>Xoá lịch sử</button>}>Đã xem gần đây</Title>}
     <section className="card">
       {compact && <div className="cardhead between wrap"><h2>Đã xem gần đây</h2>{more}</div>}
       <State resource={resource}>{homes => homes.length ?
@@ -52,7 +52,7 @@ export function CompareBar() {
   if (!compared.length || !/^\/(homestay\/?|homestays\/[^/]+\/?)?$/.test(pathname)) return null;
   return <div className="compare-bar">
     <span aria-live="polite">Đã chọn {compared.length}/3</span>
-    <Link className="green" to="/so-sanh">So sánh</Link>
+    <Link className="bk-secondary" to="/so-sanh">So sánh</Link>
     <button aria-label="Xoá danh sách so sánh" title="Xoá danh sách" onClick={() => compare()}><Icon name="x" size={18}/></button>
   </div>;
 }
