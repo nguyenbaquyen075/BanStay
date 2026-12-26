@@ -32,7 +32,7 @@ Các danh sách ghi “phân trang” nhận `page` (1–10.000, mặc định 1
 | `GET /health` | — | Công khai | Trả trực tiếp `{"status":"ok"}` |
 | `POST /auth/register` | `{name,email,password,role?}` | Công khai | 201, phiên mới. Vai trò mặc định `guest`, được chọn `owner`, không được tự cấp `admin` |
 | `POST /auth/login` | `{email,password}` | Công khai | Phiên mới |
-| `GET /auth/me` | — | Đã đăng nhập | Người dùng hiện tại |
+| `GET /auth/me` | — | Đã đăng nhập | Người dùng hiện tại, có `createdAt` là ngày tạo tài khoản |
 | `POST /auth/logout` | — | Đã đăng nhập | `{success:true}`, phiên hiện tại bị thu hồi |
 
 Phiên có `{token,expiresAt,user}`. `expiresAt` tính bằng mili giây từ Unix epoch. Người dùng có `{id,name,email,role,isDemo,locked,phone,avatar}` (`phone`, `avatar` là `null` khi chưa đặt). Mật khẩu và bản băm không có trong phản hồi. Khi đăng ký, tên dài 1–100 ký tự, email hợp lệ tối đa 254 ký tự, mật khẩu dài 8–128 ký tự và còn ít nhất 8 ký tự sau khi loại khoảng trắng ở hai đầu.
@@ -134,7 +134,7 @@ Chỉ hai thành viên là khách và đúng chủ của homestay được xem h
 | `PATCH /conversations/:id/messages` | `{lastId}` | Thành viên | Đánh dấu đã đọc đến ID tin thuộc hội thoại, không lùi mốc. Trả `{success:true}` |
 | `POST /conversations/:id/messages` | `{content}`, 1–2.000 ký tự, không chỉ gồm khoảng trắng | Thành viên | 201, tin nhắn mới |
 
-Hội thoại có `{id,guestId,guestName,ownerId,ownerName,homestayId,homestayName,isDemo,unread,slug,image}`; riêng `GET /conversations` có thêm `lastMessage`, `POST /conversations` không trả trường này. `slug,image` là `null` khi nhà không còn công khai. `lastMessage` là tin cuối (tin bị ẩn chỉ còn thông báo) hoặc `null`. Trường `unread` đếm tin từ người kia sau mốc đọc của người đang đăng nhập. Mở danh sách không đổi mốc này. Tin nhắn có `{id,conversationId,senderId,content,hidden,createdAt}`; `hidden` là `1` khi tin bị quản trị ẩn (`content` chỉ còn thông báo), ngược lại là `0`. Máy chủ xác định người gửi từ phiên.
+Hội thoại có `{id,guestId,guestName,ownerId,ownerName,homestayId,homestayName,isDemo,unread,slug,areaId,image}`; riêng `GET /conversations` có thêm `lastMessage`, `POST /conversations` không trả trường này. `slug,image` là `null` khi nhà không còn công khai. `lastMessage` là tin cuối (tin bị ẩn chỉ còn thông báo) hoặc `null`. Trường `unread` đếm tin từ người kia sau mốc đọc của người đang đăng nhập. Mở danh sách không đổi mốc này. Tin nhắn có `{id,conversationId,senderId,content,hidden,createdAt}`; `hidden` là `1` khi tin bị quản trị ẩn (`content` chỉ còn thông báo), ngược lại là `0`. Máy chủ xác định người gửi từ phiên.
 
 ## Quản lý của chủ nhà
 
@@ -202,7 +202,7 @@ Giao diện bắt buộc nhập lý do khi từ chối homestay hoặc yêu cầ
 | `GET/DELETE /me/recent`, `PUT /me/recent/:homestayId` | Đã đăng nhập | Không | 12 homestay công khai xem gần nhất, mới nhất đứng đầu, kèm `viewedAt`; `DELETE` xoá toàn bộ lịch sử |
 | `GET/PUT/DELETE /me/favorites[/:homestayId]`, `POST /me/favorites/merge` | Đã đăng nhập | `{slugs}` khi gộp | Chỉ thêm được nhà công khai. Nhà đã lưu không còn công khai trả `{id,unavailable:true}` |
 | `GET /me/notifications`, `PATCH /me/notifications/:id/read`, `POST /me/notifications/read-all` | Đã đăng nhập | — | Trả `{data,unread}` |
-| `GET/POST /me/reports` | Đã đăng nhập | `{targetType,targetId,reason,description?}` | Chống báo cáo trùng. `description` là chuỗi tối đa 1.000 ký tự |
+| `GET/POST /me/reports` | Đã đăng nhập | `{targetType,targetId,reason,description?}` | Chống báo cáo trùng. GET trả thêm `targetName` (tên homestay, hoặc người gửi nếu là tin nhắn). `description` là chuỗi tối đa 1.000 ký tự |
 
 ## Chủ nhà: chặn ngày, tạm ngừng, mẫu trả lời (D2)
 

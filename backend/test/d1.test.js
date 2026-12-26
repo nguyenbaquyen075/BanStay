@@ -185,6 +185,9 @@ test('D1-08 – Yêu thích lưu trên máy chủ và gộp từ trình duyệt'
 test('D1-09 – Báo cáo vi phạm: chống trùng, tin nhắn chỉ người trong hội thoại', async () => {
   await call('/me/reports', 'POST', 'guest1', { targetType: 'homestay', targetId: 3, reason: 'spam' }, 201);
   await call('/me/reports', 'POST', 'guest1', { targetType: 'homestay', targetId: 3, reason: 'spam' }, 400);
+  const { data: mine } = await call('/me/reports', 'GET', 'guest1');
+  assert.ok(mine[0].targetName.length > 0 && !/^\d+$/.test(mine[0].targetName), 'Báo cáo đã gửi phải có tên nội dung');
+  assert.match((await call('/auth/me', 'GET', 'guest1')).data.createdAt, /^\d{4}-\d\d-\d\d/);
   await call('/me/reports', 'POST', 'guest1', { targetType: 'homestay', targetId: 3, reason: 'khac' }, 400);
   const msg = db
     .prepare(
