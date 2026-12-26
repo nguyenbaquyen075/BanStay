@@ -2,6 +2,7 @@ import homes from '../src/data/homestays.json' with { type: 'json' };
 import { hashPassword } from '../src/password.js';
 import { transaction } from '../src/db.js';
 import { todayVN } from '../src/stay.js';
+import { GUESTS, personName, seedActivity } from './activity.js';
 
 const messages = [
   'Chào anh chị, nhà mình còn phòng cho hai người không?',
@@ -10,7 +11,8 @@ const messages = [
   'Bạn gửi yêu cầu trên BanStay để mình kiểm tra lịch nhé.',
 ];
 
-export async function seed(db) {
+// activity: thay bộ mẫu nhỏ cố định (dùng cho kiểm thử) bằng hoạt động nhiều tháng như web đã chạy.
+export async function seed(db, { activity = false } = {}) {
   // Tài khoản thử (kể cả admin) dùng mật khẩu công khai nên không được tạo trên máy thật.
   if (process.env.NODE_ENV === 'production')
     throw Error('Từ chối nạp dữ liệu giả lập khi NODE_ENV=production (tài khoản thử dùng mật khẩu công khai).');
@@ -22,18 +24,20 @@ export async function seed(db) {
     return state % max;
   };
   const users = [];
+  let shared;
   for (const [role, count, label] of [
     ['admin', 1, 'Quản trị'],
     ['owner', 5, 'Chủ nhà'],
-    ['guest', 15, 'Khách'],
+    ['guest', activity ? GUESTS : 15, 'Khách'],
   ]) {
     for (let i = 1; i <= count; i++) {
       const username = role === 'admin' ? role : role + i;
       const salt = Buffer.from('demo-banstay-' + username).toString('hex');
       users.push([
-        label + ' ' + i + ' (giả lập)',
+        activity ? personName(role, i - 1) : label + ' ' + i + ' (giả lập)',
         username + '@example.test',
-        await hashPassword('Demo1234', salt),
+        // Khách từ 16 trở đi dùng chung một hash để nạp nhanh; mật khẩu thử vốn công khai.
+        i > 15 ? (shared ??= await hashPassword('Demo1234', salt)) : await hashPassword('Demo1234', salt),
         role,
       ]);
     }
@@ -100,8 +104,13 @@ export async function seed(db) {
         id: room(t.name, t.capacity, t.price, t.quantity ?? 2 + random(3)),
         capacity: t.capacity,
       }));
-      return { id, owner, rooms };
+      return { id, owner, rooms, name: h.name, photo: Boolean(h.image), instantBook: h.instantBook ?? false };
     });
+    if (activity) {
+      const types = db.prepare('SELECT id,capacity,price,quantity FROM room_types WHERE homestay_id=?');
+      for (const home of listings) home.rooms = types.all(home.id);
+      return seedActivity(db, { ids, listings });
+    }
     // Mọi mốc tính theo ngày nạp dữ liệu để yêu cầu chờ luôn ở tương lai, kỳ đã ở luôn ở quá khứ.
     const today = Date.parse(todayVN());
     const fromToday = (days) => new Date(today + days * 86400000).toISOString().slice(0, 10);

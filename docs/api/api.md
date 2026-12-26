@@ -199,6 +199,7 @@ Giao diện bắt buộc nhập lý do khi từ chối homestay hoặc yêu cầ
 | `GET /reviews/mine` | Chủ | — | Đánh giá các nhà của mình |
 | `PATCH /reviews/:id` | Khách | `{rating?,comment?}` | Trong 7 ngày |
 | `PUT /reviews/:id/reply` | Chủ | `{reply}` | Chỉ chủ của homestay |
+| `GET/DELETE /me/recent`, `PUT /me/recent/:homestayId` | Đã đăng nhập | Không | 12 homestay công khai xem gần nhất, mới nhất đứng đầu, kèm `viewedAt`; `DELETE` xoá toàn bộ lịch sử |
 | `GET/PUT/DELETE /me/favorites[/:homestayId]`, `POST /me/favorites/merge` | Đã đăng nhập | `{slugs}` khi gộp | Chỉ thêm được nhà công khai. Nhà đã lưu không còn công khai trả `{id,unavailable:true}` |
 | `GET /me/notifications`, `PATCH /me/notifications/:id/read`, `POST /me/notifications/read-all` | Đã đăng nhập | — | Trả `{data,unread}` |
 | `GET/POST /me/reports` | Đã đăng nhập | `{targetType,targetId,reason,description?}` | Chống báo cáo trùng. `description` là chuỗi tối đa 1.000 ký tự |
