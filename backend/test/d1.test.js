@@ -169,6 +169,17 @@ test('D1-08 – Yêu thích lưu trên máy chủ và gộp từ trình duyệt'
   await call('/me/favorites/5', 'DELETE', 'guest4');
   assert.ok(!(await call('/me/favorites', 'GET', 'guest4')).data.some((h) => h.id === 5));
   await call('/me/favorites/9999', 'PUT', 'guest4', undefined, 404);
+  // Đã xem gần đây: mới nhất đứng đầu, không trùng, không lẫn tài khoản khác, bỏ nhà không công khai.
+  const recent = async (who) => (await call('/me/recent', 'GET', who)).data.map((h) => h.id);
+  for (const key of [2, 3, 2]) {
+    await call('/me/recent/' + key, 'PUT', 'guest4');
+    await new Promise((done) => setTimeout(done, 5));
+  }
+  assert.deepEqual(await recent('guest4'), [2, 3]);
+  assert.deepEqual(await recent('guest1'), []);
+  await call('/me/recent/9999', 'PUT', 'guest4', undefined, 404);
+  await call('/me/recent', 'DELETE', 'guest4');
+  assert.deepEqual(await recent('guest4'), []);
 });
 
 test('D1-09 – Báo cáo vi phạm: chống trùng, tin nhắn chỉ người trong hội thoại', async () => {

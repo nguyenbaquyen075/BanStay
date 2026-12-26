@@ -157,6 +157,13 @@ CREATE TABLE IF NOT EXISTS favorites (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY(user_id,homestay_id)
 ) STRICT;
+-- v7: homestay khách đã xem, mỗi nhà một dòng, giữ lần xem mới nhất.
+CREATE TABLE IF NOT EXISTS recent_views (
+  user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
+  homestay_id INTEGER NOT NULL REFERENCES homestays ON DELETE CASCADE,
+  viewed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f','now')),
+  PRIMARY KEY(user_id,homestay_id)
+) STRICT;
 CREATE TABLE IF NOT EXISTS reviews (
   id INTEGER PRIMARY KEY,
   booking_id INTEGER NOT NULL UNIQUE REFERENCES booking_requests,
@@ -314,5 +321,5 @@ WHEN NEW.rooms > (SELECT quantity FROM room_types WHERE id=NEW.room_type_id) OR 
     AND occupied+NEW.rooms>(SELECT quantity FROM room_types WHERE id=NEW.room_type_id))
 BEGIN SELECT RAISE(ABORT,'overblocking'); END;
 -- v6: booking_requests.price (giá mỗi đêm lúc đặt) được thêm trong src/db.js vì SQLite không có ADD COLUMN IF NOT EXISTS.
-PRAGMA user_version=6;
+PRAGMA user_version=7;
 COMMIT;

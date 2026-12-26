@@ -39,6 +39,27 @@ router.delete('/favorites/:homestayId', (req, res) => {
   res.json({ data: { homestayId: key, favorite: false } });
 });
 
+// Homestay đã xem gần đây, lưu theo tài khoản nên đổi máy vẫn còn.
+router.get('/recent', (req, res) => {
+  const views = req.db
+    .prepare(`SELECT v.homestay_id id,v.viewed_at viewedAt FROM recent_views v JOIN homestays h ON h.id=v.homestay_id
+      WHERE v.user_id=? AND ${publicHome} ORDER BY v.viewed_at DESC LIMIT 12`)
+    .all(req.user.id);
+  const homes = new Map(listings(req.db, req.user, { ids: views.map((v) => v.id) }).map((home) => [home.id, home]));
+  res.json({ data: views.map(({ id: key, viewedAt }) => ({ ...homes.get(key), viewedAt })) });
+});
+router.put('/recent/:homestayId', (req, res) => {
+  const key = id(req.params.homestayId);
+  found(req.db.prepare(`SELECT 1 FROM homestays h WHERE id=? AND ${publicHome}`).get(key));
+  req.db.prepare(`INSERT INTO recent_views(user_id,homestay_id) VALUES(?,?)
+    ON CONFLICT DO UPDATE SET viewed_at=excluded.viewed_at`).run(req.user.id, key);
+  res.json({ data: { homestayId: key } });
+});
+router.delete('/recent', (req, res) => {
+  req.db.prepare('DELETE FROM recent_views WHERE user_id=?').run(req.user.id);
+  res.json({ data: { success: true } });
+});
+
 router.get('/notifications', (req, res) => {
   const limit = req.query.limit ? integer(Number(req.query.limit), 100) : 30;
   const data = req.db
