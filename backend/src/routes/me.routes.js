@@ -124,7 +124,12 @@ router.post('/reports', (req, res) => {
 router.get('/reports', (req, res) => {
   const data = req.db
     .prepare(
-      `SELECT id,target_type targetType,target_id targetId,reason,description,status,resolution,created_at createdAt
+      `SELECT id,target_type targetType,target_id targetId,reason,description,status,resolution,created_at createdAt,
+    CASE target_type
+      WHEN 'homestay' THEN (SELECT name FROM homestays WHERE id=target_id)
+      WHEN 'review' THEN (SELECT h.name FROM reviews v JOIN booking_requests b ON b.id=v.booking_id
+        JOIN room_types t ON t.id=b.room_type_id JOIN homestays h ON h.id=t.homestay_id WHERE v.id=target_id)
+      ELSE (SELECT u.name FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=target_id) END targetName
     FROM reports WHERE reporter_id=? ORDER BY id DESC`,
     )
     .all(req.user.id);

@@ -12,7 +12,8 @@ import { notify } from '../notify.js';
 const digest = (token) => createHmac('sha256', config.secret).update(token).digest('hex');
 const columns = `u.id,u.name,u.email,u.role,u.is_demo AS isDemo,u.locked,
   (SELECT phone FROM user_profiles WHERE user_id=u.id) phone,
-  (SELECT avatar FROM user_profiles WHERE user_id=u.id) avatar`;
+  (SELECT avatar FROM user_profiles WHERE user_id=u.id) avatar,
+  (SELECT created_at FROM user_creation WHERE user_id=u.id) createdAt`;
 const FAIL_LIMIT = 5;
 const IP_FAIL_LIMIT = 20;
 const ACCOUNT_FAIL_LIMIT = 30;
