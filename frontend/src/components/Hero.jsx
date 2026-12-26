@@ -12,6 +12,10 @@ const bedroom = { image: '/images/demo/phong-ngu.webp' };
 function StaySearch({ areas, onSearch, initial, compact }) {
   const [dates, setDates] = useState({ checkIn: isDate(initial.checkIn) ? initial.checkIn : '', checkOut: isDate(initial.checkOut) ? initial.checkOut : '' });
   const [error, setError] = useState(searchError(initial));
+  // Số khách ngoài 1–10 (từ URL) vẫn phải hiện đúng, không âm thầm thành 1.
+  const guests = +initial.guests || 2;
+  const guestOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  if (Number.isSafeInteger(guests) && guests > 10) guestOptions.push(guests);
   function submit(e) {
     e.preventDefault();
     const fields = Object.fromEntries(new FormData(e.currentTarget));
@@ -59,8 +63,8 @@ function StaySearch({ areas, onSearch, initial, compact }) {
         <Icon name="users" />
         <span>
           Số khách
-          <select name="guests" aria-label="Số khách" defaultValue={initial.guests || '2'}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+          <select name="guests" aria-label="Số khách" defaultValue={String(guests)}>
+            {guestOptions.map((n) => (
               <option key={n} value={n}>
                 {n} khách
               </option>
