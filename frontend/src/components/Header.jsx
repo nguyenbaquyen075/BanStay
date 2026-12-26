@@ -26,7 +26,7 @@ export function Brand() {
 }
 
 export default function Header({ open }) {
-  const { pathname, search, hash } = useLocation();
+  const { pathname } = useLocation();
   const { user } = useSession();
   const {unread}=useAccount();
   const header = useRef(null);
@@ -67,8 +67,7 @@ export default function Header({ open }) {
           </Link>}
           {user ? <><span className="dash public-bell"><Bell/></span><AccountMenu/></> : <>
             <button title="Yêu thích" aria-label="Yêu thích" onClick={() => open('Yêu thích')}><Icon name="heart" /></button>
-            <Link className="top-login bk-link" aria-label="Đăng nhập" to="/dang-nhap"
-              state={pathname === '/' ? null : { from: pathname + search + hash }}>
+            <Link className="top-login bk-link" aria-label="Đăng nhập" to="/dang-nhap">
               <Icon name="user" /><span>Đăng nhập</span>
             </Link>
           </>}

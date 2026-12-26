@@ -127,6 +127,14 @@ test('Đăng nhập từ trang chủ vào tài khoản, vẫn xem được trang
   assert.equal(el('#location').textContent, '/');
 });
 
+test('Bấm Đăng nhập trên thanh đầu trang ở trang công khai vẫn vào tổng quan', async () => {
+  (await show('/homestay', '.top-login')).click();
+  const card = await waitFor(() => el('.auth-demo button:enabled'));
+  card.click();
+  await waitFor(() => el('.dashboard'));
+  assert.equal(el('#location').textContent, '/tai-khoan');
+});
+
 test('Đăng ký chủ homestay từ trang đặt chỗ sẽ vào trang quản lý', async () => {
   (await show('/dat-cho', '.auth-page a[href="/dang-ky"]')).click();
   const input = await waitFor(() => el('input[name=role][value=owner]'));
