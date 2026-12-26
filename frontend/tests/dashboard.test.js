@@ -16,7 +16,7 @@ const login=(id,password=demoPassword)=>demo.login({email:id+'@banstay.example',
 test('Demo – Đánh giá theo kỳ ở, phản hồi, ẩn và hiện lại có phân quyền',async t=>{
   const db=database(t);
   await login('khach1');
-  const key='banstay.demo.v1';
+  const key='banstay.demo.v2';
   const seed=JSON.parse(db.get(key));
   const booking=seed.requests.find(r=>r.status==='accepted');
   const fields={rating:5,comment:'Rất sạch'};

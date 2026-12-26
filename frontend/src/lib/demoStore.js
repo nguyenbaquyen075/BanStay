@@ -9,7 +9,9 @@ import catalogHomes from '../../../backend/src/data/homestays.json' with { type:
 import areas from '../../../backend/src/data/areas.json' with { type: 'json' };
 
 export { canCancel, statuses, areas as demoAreas };
-const key = 'banstay.demo.v1';
+// Tăng số bản khi đổi danh mục mẫu để trình duyệt cũ nạp lại dữ liệu.
+const key = 'banstay.demo.v2';
+const oldKey = 'banstay.demo.v1';
 const now = () => new Date().toISOString();
 function fail(message, field) {
   const error = new Error(message);
@@ -61,6 +63,7 @@ function read() {
   if (!raw) {
     const db = seed();
     save(db);
+    try { localStorage.removeItem(oldKey); } catch { /* Bản cũ còn lại không ảnh hưởng. */ }
     return db;
   }
   try {
