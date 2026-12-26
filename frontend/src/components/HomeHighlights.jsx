@@ -73,9 +73,9 @@ export function Chips({ label, options, value, onChange }) {
 export function AreaGrid({ areas, homes }) {
   const tiles = useMemo(() => [...areas].sort((a, b) => b.count - a.count).map(area => {
     const inArea = homes.filter(home => home.areaId === area.id);
-    const cover = inArea.find(home => home.image);
+    const cover = inArea.find(home => home.image && !home.areaPhoto) || inArea[0];
     const prices = inArea.map(home => home.price).filter(Number.isFinite);
-    return { ...area, cover, faces: inArea.filter(home => home.image).slice(0, 3), from: prices.length ? Math.min(...prices) : null };
+    return { ...area, cover, faces: inArea.filter(home => home.image && !home.areaPhoto).slice(0, 3), from: prices.length ? Math.min(...prices) : null };
   }), [areas, homes]);
   return <div className="hl-areas">{tiles.map(area =>
     <article className="hl-area hl-reveal" key={area.id}>
@@ -91,7 +91,7 @@ export function AreaGrid({ areas, homes }) {
           </Link>)}</span>{area.count} homestay</p>
         {area.from != null && <p className="hl-area-price">Từ <b>{formatNumber(area.from)} đ</b> / đêm</p>}
       </div>
-      {area.cover && <PhotoCredit photo={{ credit: area.cover.sourceName || 'MIA.vn', creditUrl: area.cover.source }} />}
+      {area.cover && !area.cover.areaPhoto && <PhotoCredit photo={{ credit: area.cover.sourceName || 'MIA.vn', creditUrl: area.cover.source }} />}
     </article>
   )}</div>;
 }

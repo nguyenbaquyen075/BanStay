@@ -70,7 +70,9 @@ test('TC01 – Dữ liệu giả lập nhất quán và thống kê', async () =
   assert.ok(db.prepare('SELECT * FROM homestays').all().every(
     (h) => h.is_demo && h.hotline.startsWith('0000') && h.email.endsWith('@example.test'),
   ));
-  assert.equal(stats.counts.room_types, 26);
+  assert.equal(stats.counts.room_types, 66);
+  // Mọi nhà đều có nguồn thật, giá theo nguồn và không lộ liên hệ thật.
+  assert.ok((await get('/homestays')).every((h) => h.source?.startsWith('https://') && h.price > 0));
   assert.equal(stats.counts.messages, 60);
   assert.deepEqual(stats.bookings, { accepted: 27, cancelled: 15, pending: 15, rejected: 15 });
   assert.equal(db.prepare('SELECT min(available) AS n FROM availability').get().n, 0);
@@ -83,7 +85,7 @@ test('TC01 – Dữ liệu giả lập nhất quán và thống kê', async () =
       .get().n,
     0,
   );
-  assert.equal((await get('/homestays')).length, 13);
+  assert.equal((await get('/homestays')).length, 39);
 });
 test('TC02 – Tìm không có kết quả', async () => {
   assert.deepEqual(await get('/homestays?minPrice=99999999'), []);
@@ -142,7 +144,8 @@ test('TC06 – Hai worker, hai kết nối SQLite cùng xác nhận phòng cuố
 
 test('TC06b – Hai khách gửi đồng thời cho phòng cuối có xác nhận tức thì', async () => {
   const home = (await get('/homestays?instantBook=true'))[0];
-  const room = home.roomTypes.find(r => r.quantity === 1);
+  const room = home.roomTypes.at(-1);
+  db.prepare('UPDATE room_types SET quantity=1 WHERE id=?').run(room.id);
   const input = { ...stay, roomTypeId: room.id, checkIn: '2027-03-10', checkOut: '2027-03-12' };
   const responses = await raceBookings(['guest2', 'guest3'].map(user => ({ stay: input, token: tokens[user] })));
   assert.deepEqual(responses.map(r => r.code).sort(), [201, 409]);
@@ -174,7 +177,7 @@ test('TC07 – Khách sửa nhà, thiếu phiên, chủ khác sửa loại phòn
   await get('/admin/stats', 'guest1', 403);
 });
 test('TC08 – Chủ A không duyệt yêu cầu của chủ B', async () => {
-  const b = await book('guest2', { roomTypeId: 3 });
+  const b = await book('guest2', { roomTypeId: 4 });
   await status(b.id, 'accepted', 'owner1', 403);
   await status(b.id, 'rejected', 'owner2');
   await status(b.id, 'cancelled', 'guest2', 409);
@@ -274,7 +277,7 @@ test('TC15 – Liên hệ riêng theo đúng khách, đúng nhà và trạng th�
   const owner = (await login('owner3')).token;
   tokens.owner3 = owner;
   await checkContact('owner3', true);
-  const b = await book('guest2', { roomTypeId: 5 });
+  const b = await book('guest2', { roomTypeId: 7 });
   await checkContact('guest2', false);
   await status(b.id, 'accepted', 'owner3');
   await checkContact('guest2', true);
@@ -371,7 +374,7 @@ test('TC20 – Tính đỉnh theo đêm, không cộng các lượt nối tiếp
     await status(b.id, 'accepted');
   }
   await book('guest2', { roomTypeId, checkIn: '2027-05-01', checkOut: '2027-05-03' }, 409);
-  assert.equal(statistics(db).counts.homestays, 13);
+  assert.equal(statistics(db).counts.homestays, 39);
 });
 
 test('TC21 – Nhiều phòng và điều chỉnh số lượng khi đã có khách', async () => {

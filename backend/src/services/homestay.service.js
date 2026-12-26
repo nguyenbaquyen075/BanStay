@@ -154,14 +154,14 @@ export function listings(db, user, { filters, slug, ownerId, id, ids, status, ma
       user && (user.role === 'admin' || user.id === h.owner_id || h.allowed)
         ? { hotline: h.hotline, email: h.email }
         : {};
-    const { distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation, rules, paused, instantBook } =
+    const { distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation, rules, paused, instantBook, source, sourceName } =
       JSON.parse(h.details);
     result.push({
       distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation, rules: rules ?? null,
       paused: Boolean(paused),
       instantBook: Boolean(instantBook),
-      source: null,
-      sourceName: h.is_demo ? 'Dữ liệu giả lập' : null,
+      source: source ?? null,
+      sourceName: sourceName ?? (h.is_demo ? 'Dữ liệu giả lập' : null),
       id: h.id,
       slug: h.slug,
       name: h.name,

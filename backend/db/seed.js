@@ -47,7 +47,7 @@ export async function seed(db) {
       );
     const listings = homes.map((h, i) => {
       const owner = ids.owner[i % ids.owner.length];
-      const { distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation } = h;
+      const { distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation, source, sourceName } = h;
       const details = JSON.stringify({
         distance,
         instantBook: h.instantBook ?? false,
@@ -58,6 +58,8 @@ export async function seed(db) {
         lng,
         coordsApprox,
         cancellation,
+        source,
+        sourceName,
       });
       const id = insert(
         `INSERT INTO homestays(owner_id,slug,name,area_id,address,description,hotline,email,status,details,is_demo)
@@ -67,12 +69,12 @@ export async function seed(db) {
         h.name,
         h.areaId,
         h.address,
-        'Dữ liệu giả lập — ' + h.description,
+        h.description,
         String(i + 1).padStart(10, '0'),
         `nha${i + 1}@example.test`,
         details,
       );
-      for (const path of [h.image, ...h.gallery])
+      for (const path of [h.image, ...h.gallery].filter(Boolean))
         insert('INSERT INTO images(homestay_id,path) VALUES(?,?)', id, path);
       for (const name of h.amenities)
         insert(
@@ -89,10 +91,15 @@ export async function seed(db) {
           price,
           quantity,
         );
-      const rooms = [
-        room('Phòng đôi', 2, h.price, 2 + random(3)),
-        room('Phòng gia đình', h.maxGuests, h.priceTo || h.price + 350000, 1),
+      // Hạng phòng lấy theo nguồn; số phòng nguồn không ghi thì giả lập.
+      const types = h.rooms ?? [
+        { name: 'Phòng đôi', capacity: 2, price: h.price },
+        { name: 'Phòng gia đình', capacity: h.maxGuests, price: h.priceTo || h.price + 350000, quantity: 1 },
       ];
+      const rooms = types.map((t) => ({
+        id: room(t.name, t.capacity, t.price, t.quantity ?? 2 + random(3)),
+        capacity: t.capacity,
+      }));
       return { id, owner, rooms };
     });
     // Mọi mốc tính theo ngày nạp dữ liệu để yêu cầu chờ luôn ở tương lai, kỳ đã ở luôn ở quá khứ.
@@ -105,14 +112,15 @@ export async function seed(db) {
       const guest = ids.guest[i % 15];
       const start = 4 * Math.floor(i / 4);
       const status = ['accepted', 'pending', 'rejected', 'cancelled'][i % 4];
+      const room = home.rooms[random(home.rooms.length)];
       const booking = insert(
         `INSERT INTO booking_requests(guest_id,room_type_id,check_in,check_out,guests,rooms,created_at,is_demo)
         VALUES(?,?,?,?,?,1,?,1)`,
         guest,
-        home.rooms[random(2)],
+        room.id,
         day(start),
         day(start + 1 + random(3)),
-        1 + random(2),
+        Math.min(room.capacity, 1 + random(2)),
         timestamp(i, 0),
       );
       insert(
@@ -171,7 +179,7 @@ export async function seed(db) {
       const booking = insert(
         `INSERT INTO booking_requests(guest_id,room_type_id,check_in,check_out,guests,rooms,created_at,is_demo)
         VALUES(?,?,?,?,1,1,?,1)`,
-        guest, home.rooms[0], past(i), past(i, 2),
+        guest, home.rooms[0].id, past(i), past(i, 2),
         timestamp(i, 30),
       );
       insert("INSERT INTO booking_status_history VALUES(NULL,?,?,NULL,'pending',?)", booking, guest, timestamp(i, 30));
@@ -205,7 +213,7 @@ export async function seed(db) {
       ['homestay', listings[1].id, 'sai_thong_tin', 'Ảnh không giống thực tế.', 'new'],
       ['homestay', listings[4].id, 'spam', null, 'processing'],
       ['review', 1, 'ngon_tu', 'Đánh giá có từ ngữ không phù hợp.', 'new'],
-      ['homestay', listings[7].id, 'lua_dao', 'Yêu cầu chuyển khoản ngoài hệ thống.', 'resolved'],
+      ['homestay', listings[7].id, 'sai_thong_tin', 'Giờ nhận phòng khác với trang.', 'resolved'],
       ['review', 2, 'khac', 'Không phải người đã ở.', 'dismissed'],
     ];
     reportRows.forEach(([type, target, reason, description, status], i) =>

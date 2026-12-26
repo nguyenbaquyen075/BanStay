@@ -1,4 +1,5 @@
 export { canCancel, statuses } from './booking.js';
+import { withPhoto } from './areaPhoto.js';
 
 const base = (import.meta.env?.VITE_API_URL || '/api').replace(/\/$/, '');
 const tokenKey = 'banstay.session.token';
@@ -72,7 +73,7 @@ function publicHome({ hotline, email, phone, roomTypes, ...home }) {
   const rooms = roomTypes.map(room => ({
     ...room, id: String(room.id), slug: home.slug, maxGuests: room.capacity, amenities: home.amenities,
   }));
-  return { ...home, image: home.image || '/images/guide-landscape.svg', rooms, roomId: rooms[0]?.id };
+  return { ...withPhoto(home), rooms, roomId: rooms[0]?.id };
 }
 
 export async function search(params = {}, signal) {
@@ -113,7 +114,7 @@ function booking({ contact, history, ...item }) {
   return {
     ...item, roomId: String(item.roomTypeId), name: item.homestayName, nights,
     // Nhà còn công khai mà chưa có ảnh thì dùng ảnh minh hoạ chung.
-    ...(item.area && { image: item.image || '/images/guide-landscape.svg' }),
+    ...(item.area && { image: withPhoto(item).image }),
     total: item.price == null ? null : item.price * nights * item.rooms,
     history: history.map(change => ({ status: change.toStatus, at: utc(change.changedAt), ...(change.reason && { reason: change.reason }), ...(change.actorName && { actorName: change.actorName }) })),
     ...(item.status === 'accepted' && contact && { ownerEmail: contact.email, hotline: contact.hotline }),
