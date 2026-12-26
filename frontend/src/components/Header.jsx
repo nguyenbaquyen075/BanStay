@@ -45,7 +45,7 @@ export default function Header({ open }) {
   }, []);
 
   const isHomestay = /^\/homestay\/?$/.test(pathname) || pathname.startsWith('/homestays/');
-  const isTour = pathname.startsWith('/tour/');
+  const isExperience = /^\/trai-nghiem\/?$/.test(pathname) || pathname.startsWith('/trai-nghiem/') || pathname.startsWith('/tour/');
   return (
     <header ref={header} className="top">
       <div className="top-inner">
@@ -55,8 +55,8 @@ export default function Header({ open }) {
           <Link to="/homestay" className={isHomestay ? 'active' : undefined}
             aria-current={isHomestay ? (pathname.startsWith('/homestays/') ? 'location' : 'page') : undefined}>Homestay</Link>
           <NavLink to="/diem-den">Điểm đến</NavLink>
-          <NavLink to="/trai-nghiem" className={({ isActive }) => isActive || isTour ? 'active' : undefined}
-            aria-current={isTour ? 'location' : 'page'}>Trải nghiệm</NavLink>
+          <Link to="/trai-nghiem" className={isExperience ? 'active' : undefined}
+            aria-current={isExperience ? (/^\/trai-nghiem\/?$/.test(pathname) ? 'page' : 'location') : undefined}>Trải nghiệm</Link>
         </nav>
         <div className="actions">
           {(!user || user.role === 'guest') && <Link className="bk-link" to="/yeu-cau" aria-label="Yêu cầu của tôi" title="Yêu cầu của tôi">
