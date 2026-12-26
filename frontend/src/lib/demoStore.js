@@ -895,6 +895,12 @@ export async function resetPassword(token,password) {
   if(!u)fail('Đường dẫn đặt lại đã hết hạn hoặc đã được dùng.');
   return setPassword(u,password,token);
 }
+export async function recentViews(){
+  const u=actor(read()),homes=publicHomes();
+  return recentlyViewed(u.id).map(slug=>homes.find(h=>h.slug===slug)).filter(Boolean);
+}
+export async function recordView(slug){recordVisit(actor(read()).id,slug);}
+export async function clearViews(){clearVisits(actor(read()).id);}
 export async function favorites(){
   const u=actor(read()),homes=publicHomes();
   return (u.favorites||[]).map(key=>homes.find(h=>h.slug===key)||{id:key,unavailable:true});
