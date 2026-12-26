@@ -3956,3 +3956,17 @@ main.journal.requests-page { max-width: 820px; }
     .hl-banner-areas a:hover { animation: icon-hop .36s ease-out; }
   }
 }
+
+/* Nhãn khi nhà chưa có ảnh riêng. */
+.home-card__cover .area-photo, .journal-print .area-photo {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 1;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(20 32 28 / 78%);
+  color: #fff;
+  font-size: 12px;
+}
+.journal-print .area-photo { left: 18px; top: auto; bottom: 18px; }

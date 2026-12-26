@@ -105,14 +105,15 @@ function StayDetail({ h, params, saved, toggle }) {
         </div>
         <div className="bk-row"><p><Icon name="pin" size={18} /> {[h.area, h.distance].filter(Boolean).join(' · ')}</p><ReportButton type="homestay" id={h.id}/></div>
         <div className="journal-print">
-          <img className="detail-cover" src={photo || h.image} alt={h.name} />
+          <img className="detail-cover" src={photo || h.image} alt={h.areaPhoto ? 'Ảnh khu vực ' + h.area : h.name} />
+          {h.areaPhoto && <small className="area-photo">Ảnh khu vực, chưa có ảnh của homestay</small>}
           <GuideStamp />
         </div>
         <div className="detail-thumbs">{photos.map((src, i) =>
           <button key={src} aria-label={'Xem ảnh ' + (i + 1)} aria-pressed={src === (photo || h.image)} onClick={() => setPhoto(src)}>
             <img src={src} alt="" />
           </button>)}</div>
-        <p className="detail-source">Dữ liệu giả lập, thông tin cơ sở chưa được xác minh.
+        <p className="detail-source">Tên, địa chỉ và giá tham khảo từ nguồn công khai, chưa được cơ sở xác nhận. Số phòng trống, liên hệ và giao dịch là dữ liệu giả lập.
           {h.source && h.sourceName && <> Nguồn tham khảo <a href={h.source} target="_blank" rel="noreferrer">{h.sourceName}</a>.</>}</p>
       </section>
       <StayBooking home={h} booking={booking} />

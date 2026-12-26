@@ -541,13 +541,13 @@ test('Banner homestay tính giá trên toàn bộ kết quả và đổi theo kh
   const banner = el('.catalog-banner');
   assert.ok(el('.catalog-banner + .catalog-search + .catalog-areas'));
   assert.equal(banner.querySelector('h1').textContent, 'Homestay ở Hà Giang');
-  assert.equal(banner.querySelector('p').textContent, '13 homestay · giá tham khảo từ 70.000đ/đêm · dữ liệu giả lập');
+  assert.equal(banner.querySelector('p').textContent, '39 homestay · giá tham khảo từ 100.000đ/đêm · dữ liệu giả lập');
   assert.equal(banner.querySelector('img').alt, '');
   assert.ok(banner.querySelector('.photo-credit button'));
-  button('Đồng Văn 2').click();
-  await waitFor(() => el('.result-head h2')?.textContent === '2 homestay');
+  button('Đồng Văn 3').click();
+  await waitFor(() => el('.result-head h2')?.textContent === '3 homestay');
   assert.equal(banner.querySelector('h1').textContent, 'Homestay ở Đồng Văn');
-  assert.equal(banner.querySelector('p').textContent, '2 homestay · giá tham khảo từ 100.000đ/đêm · dữ liệu giả lập');
+  assert.equal(banner.querySelector('p').textContent, '3 homestay · giá tham khảo từ 100.000đ/đêm · dữ liệu giả lập');
 });
 
 test('Trang kết quả có banner riêng và dùng chung bộ lọc khu vực với thanh tìm và bản đồ', async () => {
@@ -559,10 +559,10 @@ test('Trang kết quả có banner riêng và dùng chung bộ lọc khu vực v
   assert.equal(el('.hero, .stay-hero, .stay-stats, .result-head mark'), null);
   assert.equal(el('.catalog-search .green').textContent.trim(), 'Tìm');
   assert.equal(el('.catalog-banner nav a').pathname, '/');
-  assert.equal(el('.result-head h2').textContent, '2 homestay');
+  assert.equal(el('.result-head h2').textContent, '3 homestay');
   const chips = [...document.querySelectorAll('.catalog-areas button')];
   assert.deepEqual(chips.map(chip => chip.textContent), [
-    'Tất cả 13', 'TP Hà Giang 3', 'Yên Minh 1', 'Du Già 2', 'Đồng Văn 2', 'Lũng Cú 3', 'Mèo Vạc 2',
+    'Tất cả 39', 'TP Hà Giang 15', 'Quản Bạ 3', 'Yên Minh 2', 'Du Già 3', 'Đồng Văn 3', 'Lũng Cú 10', 'Mèo Vạc 3',
   ]);
   chips.at(-1).click();
   await waitFor(() => el('.nearby-notice')?.textContent.includes('Chưa có homestay'));
@@ -708,7 +708,7 @@ test('Trang chủ – Bỏ tất cả bộ lọc xoá cả khoảng giá và đi
 
 test('Danh sách demo – kết hợp điểm du lịch với khu vực, bỏ chọn để khôi phục sắp xếp', async () => {
   await show('/homestay?near=pho-co-dong-van&sort=price_desc', '.nearby-notice');
-  assert.match(el('.nearby-notice').textContent, /2 homestay trong 5 km quanh Phố cổ Đồng Văn/);
+  assert.match(el('.nearby-notice').textContent, /3 homestay trong 5 km quanh Phố cổ Đồng Văn/);
   assert.match(el('.home-card__distance').textContent, /0,2 km.*khoảng cách ước tính/);
   assert.equal(el('.sort select').value, 'nearest');
   const area = [...document.querySelectorAll('.filters label')].find(label => label.textContent.includes('Mèo Vạc'));
@@ -723,7 +723,7 @@ test('Danh sách demo – kết hợp điểm du lịch với khu vực, bỏ ch
   await waitFor(() => !el('.nearby-notice'));
   assert.equal(el('.filter-chip').textContent.trim(), 'Mèo Vạc');
   assert.equal(el('.sort select').value, 'price_desc');
-  assert.equal(document.querySelectorAll('.home-card').length, 2);
+  assert.equal(document.querySelectorAll('.home-card').length, 3);
   assert.equal(el('.home-card__distance'), null);
 });
 
@@ -733,9 +733,9 @@ test('Liên kết gan chọn điểm đến hoặc trải nghiệm và bỏ riê
     ['kham-pha-cho-phien-dong-van', 'Khám phá chợ phiên Đồng Văn'],
   ]) {
     await show('/homestay?gan=' + slug + '&sort=price_desc', '.nearby-notice');
-    assert.equal(el('.nearby-notice strong').textContent, '2 homestay trong 5 km quanh ' + name);
+    assert.equal(el('.nearby-notice strong').textContent, '3 homestay trong 5 km quanh ' + name);
     assert.equal(el('.sort select').value, 'nearest');
-    assert.equal(document.querySelectorAll('.home-card__distance').length, 2);
+    assert.equal(document.querySelectorAll('.home-card__distance').length, 3);
     el('#ket-qua').scrollIntoView = () => {};
     button('Trong 5 km quanh ' + name).click();
     await waitFor(() => el('#location').textContent === '/homestay?sort=price_desc');
@@ -786,7 +786,7 @@ test('Mỗi thẻ có liên kết chi tiết và homestay riêng, giữ đúng l
       el('.hl-bars .is-lua').click();
       await waitFor(() => el('.hl-season-card.is-lua .hl-season-stays'));
       const stays = [...document.querySelectorAll('.hl-season-stays a')];
-      assert.deepEqual(stays.map(a => a.pathname), ['/homestays/lang-tay-homestay', '/homestays/mr-hung-homestay', '/homestays/kikis-house']);
+      assert.deepEqual(stays.map(a => a.pathname), ['/homestays/lang-tay-homestay', '/homestays/ban-tha-homestay', '/homestays/ha-thanh-homestay']);
       assert.notEqual(stays[0].pathname, springStay);
       for (const stay of stays) {
         assert.match(stay.textContent, /km · Từ [\d.]+đ/);
@@ -806,7 +806,7 @@ test('Mỗi thẻ có liên kết chi tiết và homestay riêng, giữ đúng l
 
 test('Chi tiết dẫn tới đúng danh sách, phân biệt gợi ý ngoài 5 km', async () => {
   const link = await show('/diem-den/cot-co-lung-cu', '.nearby-all');
-  assert.equal(link.textContent, 'Xem tất cả 3 homestay trong 5 km');
+  assert.equal(link.textContent, 'Xem tất cả 10 homestay trong 5 km');
   assert.ok(el('.place-nearby .instant-badge'));
   assert.match(el('.place-nearby small').textContent, /km đường chim bay/);
   assert.ok(el('.nearby-price strong'));
@@ -820,15 +820,15 @@ test('Chi tiết dẫn tới đúng danh sách, phân biệt gợi ý ngoài 5 k
   assert.equal(fallback.getAttribute('href'), '/homestay?gan=mua-vang-hoang-su-phi');
 });
 
-test('Mini Cột cờ Lũng Cú dẫn thẳng đến đúng nhà và chỉ báo một nhà khác trong bán kính', async () => {
+test('Mini Cột cờ Lũng Cú dẫn thẳng đến đúng nhà và báo số nhà khác trong bán kính', async () => {
   const card = await show('/diem-den', '[data-place="cot-co-lung-cu"]:has(.nearby-mini)');
   const minis = [...card.querySelectorAll('.nearby-mini')];
-  assert.deepEqual(minis.map(a => a.pathname), ['/homestays/long-co-tran', '/homestays/cuc-bac-homestay']);
+  assert.deepEqual(minis.map(a => a.pathname), ['/homestays/long-co-tran', '/homestays/lolo-eco-house']);
   assert.ok(minis[0].querySelector('[aria-label="Xác nhận tức thì"]'));
   assert.equal(minis[1].querySelector('.instant-bolt'), null);
-  assert.equal(card.querySelector('.nearby-more').textContent, '+1 homestay khác →');
+  assert.equal(card.querySelector('.nearby-more').textContent, '+8 homestay khác →');
   minis[1].click();
-  await waitFor(() => el('#location').textContent === '/homestays/cuc-bac-homestay');
+  await waitFor(() => el('#location').textContent === '/homestays/lolo-eco-house');
 });
 
 test('Chi tiết dùng chung một lần tải cho gợi ý đầu trang và cột bên', async t => {

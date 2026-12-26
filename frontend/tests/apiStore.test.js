@@ -139,7 +139,7 @@ test('Chỉ dùng liên hệ của chi tiết accepted, kể cả khi danh mục
     ? { data: requests } : { data: [{ ...home, ...contact }], pagination });
   const items = await listMyRequests();
   assert.deepEqual(calls.map(c => c.url), ['/api/bookings']);
-  assert.equal(items[0].image, '/images/guide-landscape.svg');
+  assert.equal(items[0].image, '/images/places/anh-cao-nguyen-da-dong-van.webp');
   assert.equal(items[0].ownerEmail, contact.email);
   assert.equal(items[0].hotline, contact.hotline);
   assert.equal(items[0].total, 900000);

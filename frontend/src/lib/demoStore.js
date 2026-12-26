@@ -3,6 +3,7 @@
 import { accounts, demoPassword, properties, seedRooms } from './demoFixture.js';
 import { canCancel, statuses, dateError, guestErrors, normalizePhone, phoneError, quote, shiftDate, stayLimitError, todayVN, validEmail } from './booking.js';
 
+import { withPhoto } from './areaPhoto.js';
 import { bookingPage, filterBookings, matchText, paginate, vnDay } from './listing.js';
 import catalogHomes from '../../../backend/src/data/homestays.json' with { type: 'json' };
 import areas from '../../../backend/src/data/areas.json' with { type: 'json' };
@@ -25,6 +26,8 @@ function seed() {
     const home = properties[index === 4 ? 0 : index];
     const types = rooms.filter(r => r.slug === home.slug);
     const room = status === 'accepted' ? types.at(-1) : types[0];
+    // Để bản demo có sẵn một kỳ hết phòng.
+    if (status === 'accepted') room.quantity = 1;
     const checkIn = shiftDate(todayVN(), 5 + index * 3);
     const history = [{ status: 'pending', at: past(120 + index * 60) }];
     if (status !== 'pending') history.push({ status, at: past(90 + index * 60) });
@@ -359,7 +362,7 @@ export function publicHomes() {
   const db = read();
   return db.properties.filter(h => listed(db, h)).map(h => {
     const { hotline, email, phone, reason, ownerName, roomTypes, images, ...home } = managedHome(db, h);
-    return { ...home, image: home.image || '/images/guide-landscape.svg' };
+    return withPhoto(home);
   });
 }
 function saveEdit(db, h) {

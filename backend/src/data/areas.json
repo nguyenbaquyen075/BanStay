@@ -1,26 +1,37 @@
 [
   {
     "id": "tp-ha-giang",
-    "name": "TP Hà Giang"
+    "name": "TP Hà Giang",
+    "image": "/images/places/anh-tp-ha-giang.webp"
+  },
+  {
+    "id": "quan-ba",
+    "name": "Quản Bạ",
+    "image": "/images/places/anh-nui-doi-quan-ba.webp"
   },
   {
     "id": "yen-minh",
-    "name": "Yên Minh"
+    "name": "Yên Minh",
+    "image": "/images/places/anh-nha-san-ban-lang.webp"
   },
   {
     "id": "du-gia",
-    "name": "Du Già"
+    "name": "Du Già",
+    "image": "/images/places/anh-thac-du-gia.webp"
   },
   {
     "id": "dong-van",
-    "name": "Đồng Văn"
+    "name": "Đồng Văn",
+    "image": "/images/places/anh-cao-nguyen-da-dong-van.webp"
   },
   {
     "id": "lung-cu",
-    "name": "Lũng Cú"
+    "name": "Lũng Cú",
+    "image": "/images/places/anh-lang-lo-lo-chai.webp"
   },
   {
     "id": "meo-vac",
-    "name": "Mèo Vạc"
+    "name": "Mèo Vạc",
+    "image": "/images/places/anh-deo-ma-pi-leng.webp"
   }
 ]
