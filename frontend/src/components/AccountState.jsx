@@ -106,9 +106,14 @@ function Menu({label,children,className=''}) {
     {label}<div onClick={e=>{if(e.target.closest('a,button[data-close]'))ref.current.open=false;}}>{children}</div>
   </details>;
 }
+const menuLinks={
+  guest:[['','grid','Tổng quan'],['/yeu-cau','document','Yêu cầu đặt chỗ'],['/tin-nhan','chat','Tin nhắn']],
+  owner:[['','grid','Tổng quan'],['/yeu-cau','document','Yêu cầu đặt chỗ'],['/lich-phong','calendar','Lịch phòng'],['/homestay','home','Homestay của tôi'],['/tin-nhan','chat','Tin nhắn']],
+  admin:[['','grid','Tổng quan'],['/kiem-duyet','shield','Kiểm duyệt homestay'],['/nguoi-dung','users','Người dùng'],['/yeu-cau','document','Yêu cầu đặt chỗ'],['/bao-cao-vi-pham','flag','Báo cáo vi phạm']],
+};
 export function AccountMenu({dashboard=false}){
   const {user,setUser}=useSession();
-  const {base,notify}=useAccount();
+  const {base,notify,alerts,unread}=useAccount();
   const navigate=useNavigate();
   async function signOut(){
     try{
@@ -118,18 +123,29 @@ export function AccountMenu({dashboard=false}){
     }
     catch(err){if(!isStatic)setUser(null);notify(err.message,true);}
   }
-  const guest=user.role==='guest';
-  return <Menu label={<summary aria-label="Menu tài khoản" className={dashboard?'profile':'top-login'}>
+  const counts={'/tin-nhan':unread.data,'/thong-bao':alerts.data?.unread};
+  const groups=[
+    ['',menuLinks[user.role]],
+    ['',[['/yeu-thich','heart','Yêu thích'],['/thong-bao','bell','Thông báo']]],
+    ['Cài đặt',[[user.role==='guest'?'/ho-so':'/tai-khoan','user','Hồ sơ cá nhân'],['/bao-mat','lock','Mật khẩu và bảo mật']]],
+  ];
+  return <Menu className="user-menu" label={<summary aria-label="Menu tài khoản" className={dashboard?'profile':'top-login'}>
     <Avatar name={user.name} src={user.avatar}/><span><b>{user.name}</b>{dashboard&&<small>{roles[user.role]}</small>}</span><Icon name="chevron" size={16}/>
   </summary>}>
-    <strong>{user.name}</strong>
-    <Link to={base}>{guest?'Tài khoản của tôi':user.role==='owner'?'Trang quản lý':'Quản trị'}</Link>
-    <Link to={base+(guest?'/ho-so':'/tai-khoan')}>Hồ sơ</Link>
-    <Link to={base+'/yeu-cau'}>Yêu cầu đặt chỗ</Link>
-    {user.role!=='admin'&&<Link to={base+'/tin-nhan'}>Tin nhắn</Link>}
-    <Link to={base+'/yeu-thich'}>Yêu thích</Link>
-    <Link to={base+'/thong-bao'}>Thông báo</Link>
-    <Link to="/">Trang chủ</Link><button className="sign-out" data-close onClick={signOut}>Đăng xuất</button>
+    <div className="user-menu-head">
+      <Avatar name={user.name} src={user.avatar}/>
+      <div><strong>{user.name}</strong><span>{roles[user.role]}</span><small>{user.email}</small></div>
+    </div>
+    {groups.map(([title,links],i)=><div className="user-menu-group" key={i}>
+      {title&&<span className="user-menu-title">{title}</span>}
+      {links.map(([path,icon,name])=><Link key={path} to={base+path} aria-label={counts[path]>0?`${name} · ${counts[path]} chưa đọc`:undefined}>
+        <Icon name={icon}/>{name}{counts[path]>0&&<span className="user-menu-count">{counts[path]}</span>}
+      </Link>)}
+    </div>)}
+    <div className="user-menu-group">
+      {dashboard&&<Link to="/"><Icon name="home"/>Trang chủ</Link>}
+      <button className="sign-out" data-close onClick={signOut}><Icon name="logout"/>Đăng xuất</button>
+    </div>
   </Menu>;
 }
 const icons={booking:'document',message:'chat',security:'lock',review:'star',moderation:'shield'};

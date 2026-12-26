@@ -315,7 +315,7 @@
 .dash .profilephoto{justify-items:center}
 .dash .profile b{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:210px}
 .dash .account-menu>div{background:var(--paper);white-space:normal}
-.dash .account-menu>div button:not(.btn){padding:10px 12px}
+.dash .alert-menu>div button:not(.btn){padding:10px 12px}
 .dash .account-menu>div .mark-all{padding:0 10px}
 .dash .alert-menu>div{width:min(410px,94vw);padding:0;right:-24px}
 .dash .alert-menu>div>.between{padding:14px 16px;gap:6px}

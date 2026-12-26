@@ -3540,9 +3540,22 @@ main.journal, .places.journal {
   border: 1px solid #ede4d3; border-radius: 14px; box-shadow: 0 12px 32px #11261d30;
 }
 .account-menu > div > * { font: inherit; padding: 10px 12px; text-align: left; border-radius: 8px; }
-.account-menu > div > button.sign-out { margin-top: 6px; border-top: 1px solid var(--edge); border-radius: 0 0 8px 8px; color: #b42318; }
 .account-menu > div strong { white-space: normal; overflow-wrap: anywhere; font-weight: 700; }
 .account-menu > div :is(a, button):is(:hover, :focus-visible) { background: var(--bg); color: var(--mint-ink); }
+.user-menu > div { width: min(288px, calc(100vw - 24px)); max-height: 82dvh; padding: 0; }
+.user-menu > div > * { padding: 6px; border-radius: 0; }
+.user-menu > div > .user-menu-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--bg); }
+.account-menu.user-menu .user-menu-head .avatar { flex: none; width: 44px; height: 44px; background: var(--green); color: white; font-size: 15px; }
+.user-menu-head > div { display: grid; min-width: 0; line-height: 1.4; }
+.user-menu-head strong { font-size: 15px; }
+.user-menu-head span { color: var(--mint-ink); font-size: 13px; font-weight: 600; }
+.user-menu-head small { overflow-wrap: anywhere; color: var(--muted); font-size: 12px; }
+.user-menu-group { display: grid; border-top: 1px solid var(--edge); }
+.account-menu .user-menu-group > :is(a, button) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--dark); font: inherit; font-weight: 500; text-align: left; }
+.user-menu-title { padding: 8px 10px 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.user-menu-group svg { flex: none; color: var(--green); }
+.user-menu-count { margin-left: auto; min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--sun); color: #412e03; font-size: 12px; font-weight: 600; text-align: center; }
+.account-menu .user-menu-group > .sign-out, .user-menu-group > .sign-out svg { color: #b42318; }
 .account-menu > div button.sign-out:is(:hover, :focus-visible) { background: var(--danger-soft); color: var(--danger-ink); }
 @media (min-width: 821px) and (max-width: 1050px) {
   .top .actions > .bk-link:not(.top-login) span { display: none; }
