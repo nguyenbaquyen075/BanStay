@@ -103,7 +103,7 @@ export function Security(){
         <p className="notice">Các thiết bị khác sẽ bị đăng xuất sau khi bạn đổi mật khẩu.</p><button className="btn primary">Đổi mật khẩu</button>
       </form></section>
       <section className="card"><div className="between cardhead wrap"><h2>Lịch sử đăng nhập</h2><small>20 lần gần nhất</small></div>
-        <Data load={loginHistory}>{rows=><Table className="login-history" rows={rows} empty="Chưa có lịch sử đăng nhập." columns={[[ 'Thời gian',r=>time(r.at),'num'],['IP',r=>r.ip||'—'],['Kết quả',r=><Badge status={r.success?'accepted':'rejected'}>{r.success?'Thành công':'Thất bại'}</Badge>]]}/>}</Data>
+        <Data load={loginHistory}>{rows=><Table className="login-history" rows={rows} empty="Chưa có lịch sử đăng nhập." columns={[[ 'Thời gian',r=>time(r.at),'num'],['IP',r=>r.ip?.endsWith('::/64')?'Mạng IPv6 '+r.ip.replace('::/64',''):r.ip||'—'],['Kết quả',r=><Badge status={r.success?'accepted':'rejected'}>{r.success?'Thành công':'Thất bại'}</Badge>]]}/>}</Data>
       </section></div>
     {confirm&&<Action title="Đổi mật khẩu?" label="Xác nhận đổi" description="Bạn sẽ cần mật khẩu mới cho lần đăng nhập sau." run={()=>changePassword(confirm)} success="Đã đổi mật khẩu." close={()=>setConfirm(null)} done={()=>{form.current.reset();setLength(0);changed();}}/>}
   </>;

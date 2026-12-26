@@ -1,8 +1,9 @@
 // Bản demo – dữ liệu giả lập. Các hàm async là ranh giới để thay bằng API.
 // localStorage chỉ mô phỏng phân quyền, không bảo mật trước người có quyền truy cập trình duyệt.
 import { accounts, demoPassword, properties, seedRooms } from './demoFixture.js';
-import { canCancel, statuses, dateError, guestErrors, normalizePhone, phoneError, quote, shiftDate, todayVN, validEmail } from './booking.js';
+import { canCancel, statuses, dateError, guestErrors, normalizePhone, phoneError, quote, shiftDate, stayLimitError, todayVN, validEmail } from './booking.js';
 
+import { bookingPage, filterBookings, matchText, paginate, vnDay } from './listing.js';
 import catalogHomes from '../../../backend/src/data/homestays.json' with { type: 'json' };
 import areas from '../../../backend/src/data/areas.json' with { type: 'json' };
 
@@ -153,7 +154,7 @@ function roomCalendar(room, requests) {
 
 export async function listRooms(slug) {
   const db = read();
-  return db.rooms.filter(r => (!slug || r.slug === slug) && published(property(db, r.slug))).map(r => roomCalendar(r, db.requests));
+  return db.rooms.filter(r => (!slug || r.slug === slug) && listed(db, property(db, r.slug))).map(r => roomCalendar(r, db.requests));
 }
 
 function property(db, slug) {
@@ -169,7 +170,7 @@ export async function createRequest({ slug, roomId, checkIn, checkOut, guests, r
   const db = read();
   const user = actor(db, 'guest');
   const home = property(db, slug);
-  if (!published(home)) fail('Homestay chưa được duyệt.');
+  if (!listed(db, home)) fail('Homestay chưa được duyệt.');
   if (home.paused) conflict('Homestay đang tạm ngừng nhận yêu cầu đặt chỗ.');
   const room = db.rooms.find(r => r.slug === slug && r.id === roomId);
   const available = room && inventory(db, room, checkIn, checkOut).available;
@@ -196,9 +197,9 @@ export async function createRequest({ slug, roomId, checkIn, checkOut, guests, r
   return guestRequest(db, request);
 }
 
-function recordDecision(db, request, status, reason) {
+function recordDecision(db, request, status, reason, actorId) {
   request.status = status;
-  request.history.push({ status, at: now(), reason });
+  request.history.push({ status, at: now(), reason, actorId });
   notify(db, request.guestId, 'booking', 'Yêu cầu #' + request.id + ' · ' + statuses[status], '/tai-khoan/yeu-cau/' + request.id);
 }
 
@@ -222,6 +223,7 @@ export async function cancelRequest(requestId, reason) {
   const request = db.requests.find(r => r.id === requestId && r.guestId === user.id);
   if (!request) fail('Bạn không có quyền huỷ yêu cầu này.');
   if (!canCancel(request.status)) fail('Chỉ có thể huỷ yêu cầu đang chờ hoặc đã chấp nhận.');
+  if (!canCancel(request.status, request.checkIn)) fail('Đã đến ngày nhận phòng nên không thể huỷ yêu cầu.');
   request.status = 'cancelled';
   request.history.push({ status: request.status, at: now(), reason });
   notify(db,request.ownerId,'booking','Khách đã huỷ yêu cầu #'+request.id,'/quan-ly/yeu-cau/'+request.id);
@@ -234,8 +236,10 @@ function threadInfo(db, thread, user) {
   const home = property(db, thread.slug);
   const { name, image } = managedHome(db, home);
   const otherId = user.id === thread.guestId ? thread.ownerId : thread.guestId;
-  return { ...thread, homestayId:home.slug, messages:thread.messages.map((m,i)=>({...m,id:i+1,reportId:thread.id+'-'+(i+1)})), slug: published(home) ? thread.slug : undefined, name, image, unread: unreadCount(thread, user.id), other: db.users.find(u => u.id === otherId).name };
+  return { ...thread, homestayId:home.slug, messages:threadMessages(thread).slice(-1), slug: published(home) ? thread.slug : undefined, name, image, unread: unreadCount(thread, user.id), other: db.users.find(u => u.id === otherId).name };
 }
+
+const threadMessages = thread => thread.messages.map((m,i)=>({...m,id:i+1,reportId:thread.id+'-'+(i+1)}));
 
 export async function listConversations() {
   const db = read();
@@ -258,10 +262,13 @@ export async function openConversation(slug) {
   return threadInfo(db, thread, user);
 }
 
-export async function listMessages(threadId) {
-  const thread = (await listConversations()).find(t => t.id === threadId);
+export async function listMessages(threadId, signal, { page = 1, limit = 50 } = {}) {
+  const db = read();
+  const user = actor(db);
+  const thread = db.conversations.find(t => t.id === threadId && participates(t, user));
   if (!thread) fail('Bạn không có quyền xem hội thoại này.');
-  return thread.messages;
+  const result = paginate(threadMessages(thread).reverse(), { page, limit });
+  return { ...result, data: result.data.reverse() };
 }
 
 export async function sendMessage(threadId, text) {
@@ -299,6 +306,30 @@ export async function roomsForDates(home,{checkIn,checkOut}) {
 
 // Bổ sung dữ liệu cho phiên demo cũ, giữ nguyên thay đổi đã lưu.
 const published = home => (home.status ?? 'approved') === 'approved';
+// Công khai = đã duyệt và chủ nhà không bị khoá.
+const listed = (db, home) => published(home) && !db.users.find(u => u.id === home.ownerId)?.locked;
+// Khi nhà bị ẩn/từ chối: từ chối yêu cầu đang chờ, giữ yêu cầu đã nhận và báo các bên.
+function unlist(db, h, status, actorId) {
+  const reason = {
+    hidden: 'Homestay tạm ẩn bởi quản trị viên',
+    rejected: 'Homestay bị quản trị viên từ chối',
+    locked: 'Tài khoản chủ homestay đã bị khóa',
+  }[status];
+  const rows = db.requests.filter(r => r.slug === h.slug);
+  for (const r of rows.filter(r => r.status === 'pending')) recordDecision(db, r, 'rejected', reason, actorId);
+  const kept = rows.filter(r => r.status === 'accepted' && r.checkOut > todayVN());
+  for (const r of kept) notify(db, r.guestId, 'booking', `${reason}. Yêu cầu #${r.id} đã chấp nhận vẫn được giữ.`, '/tai-khoan/yeu-cau/' + r.id);
+  if (kept.length) notify(db, h.ownerId, 'booking', `${h.name ?? managedHome(db, h).name}: còn ${kept.length} yêu cầu đã chấp nhận, bạn vẫn cần đón khách.`, '/quan-ly/yeu-cau');
+}
+function setLock(db, admin, u, locked) {
+  if (!!u.locked === locked) return;
+  if (locked && u.role === 'admin') fail('Không thể khoá tài khoản quản trị viên.');
+  u.locked = locked;
+  (u.history ??= []).push({ id: id(), actorName: admin.name, actorId: admin.id, locked, changedAt: now() });
+  if (locked) for (const h of db.properties.filter(h => h.ownerId === u.id)) unlist(db, h, 'locked', admin.id);
+}
+const countedReviews = (db, slug) => (db.reviews || []).filter(v => v.homestayId === slug && !v.hidden &&
+  db.requests.some(r => r.id === v.bookingId && r.status === 'accepted'));
 const features = [...new Set(catalogHomes.flatMap(h => h.amenities))].map((name, i) => ({ id: i + 1, name }));
 const find = (rows, key) => rows.find(row => row.id === key) || fail('Không tìm thấy dữ liệu.');
 const owned = (db, slug) => {
@@ -312,8 +343,9 @@ function managedHome(db, h) {
     .map((path, i) => ({ id: h.slug + '-' + i, path }));
   const amenities = h.amenities ?? seed?.amenities ?? [];
   const roomTypes = db.rooms.filter(r => r.slug === h.slug).map(r => ({ ...r, capacity: r.maxGuests }));
-  const reviews=(db.reviews||[]).filter(v=>v.homestayId===h.slug&&!v.hidden);
+  const reviews=countedReviews(db,h.slug);
   return {
+    ownerName: db.users.find(u => u.id === h.ownerId)?.name,
     ...seed, ...h, instantBook: h.instantBook ?? false, rating:average(reviews), reviewCount:reviews.length, id: h.slug, status: h.status ?? 'approved', area: areas.find(a => a.id === (h.areaId ?? seed?.areaId))?.name,
     hotline: h.hotline ?? '', email: h.email ?? find(db.users, h.ownerId).email,
     images, image: images[0]?.path ?? null, gallery: images.slice(1).map(i => i.path),
@@ -325,8 +357,8 @@ function managedHome(db, h) {
 }
 export function publicHomes() {
   const db = read();
-  return db.properties.filter(published).map(h => {
-    const { hotline, email, phone, reason, roomTypes, images, ...home } = managedHome(db, h);
+  return db.properties.filter(h => listed(db, h)).map(h => {
+    const { hotline, email, phone, reason, ownerName, roomTypes, images, ...home } = managedHome(db, h);
     return { ...home, image: home.image || '/images/guide-landscape.svg' };
   });
 }
@@ -357,9 +389,9 @@ function requestInfo(db, r) {
   const review = db.reviews?.find(v=>v.bookingId===r.id);
   return { ...r, review,reviewId:review?.id, canReview:r.status==='accepted' && !review && r.checkOut<=todayVN(),
     guestPhone:r.guest.phone, note:r.guest.note, rooms: r.rooms||1, roomTypeId: r.roomId, homestayId: r.slug, homestayName: h.name,
-    guestName: find(db.users,r.guestId).name, createdAt: r.history[0].at,
+    guestName: find(db.users,r.guestId).name, ownerName: db.users.find(u => u.id === r.ownerId)?.name, createdAt: r.history[0].at,
     history: r.history.map(({ status, at, reason }, index) => {
-      const actorId = ['accepted', 'rejected'].includes(status) ? r.ownerId : r.guestId;
+      const actorId = r.history[index].actorId ?? (['accepted', 'rejected'].includes(status) ? r.ownerId : r.guestId);
       return { actorId, actorName: find(db.users, actorId).name, changedAt: at, fromStatus: r.history[index - 1]?.status ?? null, toStatus: status, reason };
     }) };
 }
@@ -506,12 +538,14 @@ export const management = {
     save(db);
     return row;
   },
-  async bookings(admin) {
+  async bookings(admin, signal, params) {
     const db = read();
     const user = actor(db, admin ? 'admin' : undefined);
     if(!admin && user.role==='admin')fail('Bạn không có quyền xem yêu cầu này.');
-    return db.requests.filter(r => admin || (user.role === 'owner' ? r.ownerId : r.guestId) === user.id).map(r => requestInfo(db, r));
+    const rows = db.requests.filter(r => admin || (user.role === 'owner' ? r.ownerId : r.guestId) === user.id).map(r => requestInfo(db, r));
+    return params ? filterBookings(rows, params) : rows;
   },
+  async bookingPage(admin, params) { return bookingPage(await management.bookings(admin), params); },
   async booking(admin, key) { return find(await management.bookings(admin), key); },
   async decide(key, status, reason) {
     const db = read();
@@ -519,6 +553,7 @@ export const management = {
     const h = owned(db, r.slug);
     if (r.status !== 'pending' || !['accepted', 'rejected'].includes(status)) conflict('Trạng thái không hợp lệ.');
     if (status === 'accepted') {
+      if (r.checkIn < todayVN()) fail('Ngày nhận phòng đã qua nên không thể chấp nhận yêu cầu này.');
       if (!published(h)) conflict('Homestay chưa được duyệt.');
       if (inventory(db, find(db.rooms, r.roomId), r.checkIn, r.checkOut).available < (r.rooms||1))
         conflict('Đã đủ phòng cho khoảng ngày này');
@@ -541,7 +576,18 @@ export const management = {
     }, {});
     return { counts: { reports:db.users.reduce((n,u)=>n+(u.reports?.length||0),0) },users: count(db.users, 'role'), homestays: count(db.properties, 'status'), bookings: count(db.requests, 'status') };
   },
-  async users() { return adminDB().users.map(adminUser); },
+  async userPage({ q, role, locked, sort, page, limit } = {}) {
+    const db = adminDB();
+    const all = db.users.map(u => ({ ...adminUser(u),
+      homeCount: db.properties.filter(h => h.ownerId === u.id).length,
+      requestCount: db.requests.filter(r => r.guestId === u.id).length }));
+    const rows = all.filter(u => (!role || u.role === role) && (!locked || String(Number(u.locked)) === String(locked)) && matchText([u.name, u.email], q));
+    if (sort === 'name') rows.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    if (sort === 'recent') rows.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    const counts = { total: all.length, guest: 0, owner: 0, admin: 0, locked: all.filter(u => u.locked).length };
+    for (const u of all) counts[u.role]++;
+    return { ...paginate(rows, { page, limit }), counts };
+  },
   async user(key) {
     const db = adminDB();
     const user = find(db.users, key);
@@ -554,17 +600,27 @@ export const management = {
     const admin = actor(db);
     if (key === admin.id) fail('Không thể tự khoá tài khoản.');
     const u = find(db.users, key);
-    u.locked = locked;
-    (u.history ??= []).push({ id: id(), actorName: admin.name, actorId: admin.id, locked, changedAt: now() });
+    const changed = !!u.locked !== locked;
+    setLock(db, admin, u, locked);
+    // Chỉ ghi khi thật sự đổi, như API; đường xử lý vi phạm đã có nhật ký report.* riêng nên không ghi ở đây.
+    if (changed) audit(db, admin, locked ? 'user.lock' : 'user.unlock', 'user', key, u.email);
     save(db);
     return adminUser(u);
   },
-  async log() { return adminDB().log ?? []; },
+  async log(signal, { q, status, actor: by, home, from, to } = {}) {
+    return (adminDB().log ?? []).filter(r => (!home || r.homestayId === home) && (!status || r.status === status) && (!by || String(r.actorId) === String(by)) &&
+      (!from || vnDay(r.changedAt) >= from) && (!to || vnDay(r.changedAt) <= to) && matchText([r.actorName, r.homestayName, r.reason], q));
+  },
+  async logPage(params = {}) {
+    const actors = [...new Map((adminDB().log ?? []).map(r => [r.actorId, { id: r.actorId, name: r.actorName }])).values()];
+    return { ...paginate(await management.log(undefined, params), params), actors };
+  },
   async moderate(key, status, reason) {
     const db = adminDB();
     const h = property(db, key);
     const admin = actor(db);
     if (!['approved', 'rejected', 'hidden'].includes(status)) fail('Trạng thái không hợp lệ.');
+    if (status !== 'approved' && ['approved', 'pending'].includes(h.status ?? 'approved')) unlist(db, h, status, admin.id);
     Object.assign(h, { status, reason });
     notify(db,h.ownerId,'moderation','Kết quả kiểm duyệt · '+h.name+(reason?' · '+reason:''),'/quan-ly/homestay/'+key);
     (db.log ??= []).unshift({ id: id(), actorId: admin.id, actorName: admin.name, homestayId: key,
@@ -607,7 +663,10 @@ export const management = {
     for (const k of ['checkIn', 'checkOut']) if (fields[k] !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(fields[k])) fail('Giờ phải có dạng HH:MM.');
     for (const k of ['paused', 'instantBook'])
       if (fields[k] !== undefined && typeof fields[k] !== 'boolean') fail(`Trường ${k} phải là true hoặc false.`);
+    const old = managedHome(db, h);
+    const changed = ['rules', 'cancellation'].some(k => fields[k] !== undefined && fields[k] !== (old[k] ?? ''));
     for (const k of ['paused', 'instantBook', 'checkIn', 'checkOut', 'rules', 'cancellation']) if (fields[k] !== undefined) h[k] = fields[k];
+    if (changed && old.status === 'approved') h.status = 'pending';
     save(db);
     return managedHome(db, h);
   },
@@ -644,7 +703,7 @@ export const management = {
     if (!['guest', 'owner', 'admin'].includes(role)) fail('Vai trò không hợp lệ.');
     const u = find(db.users, key);
     if (u.role === 'owner' && db.properties.some(h => h.ownerId === key)) conflict('Chủ homestay còn homestay nên không thể đổi vai trò.');
-    if (u.role === 'guest' && (db.requests.some(r => r.guestId === key && canCancel(r.status)) || db.conversations.some(c => c.guestId === key)))
+    if (u.role === 'guest' && (db.requests.some(r => r.guestId === key && ['pending', 'accepted'].includes(r.status) && r.checkOut > todayVN()) || db.conversations.some(c => c.guestId === key)))
       conflict('Khách còn yêu cầu đặt chỗ hoặc hội thoại nên không thể đổi vai trò.');
     audit(db, admin, 'user.role', 'user', key, `${u.email}: ${u.role} → ${role}`);
     u.role = role;
@@ -661,16 +720,22 @@ export const management = {
     // shortcut: bản demo tĩnh không có phiên trên máy chủ, chỉ ghi nhật ký.
     return { id: key, sessions: 0 };
   },
-  async audit({ action, from, to } = {}) {
-    return (adminDB().audit ?? []).filter(r => (!action || r.action.startsWith(action)) &&
-      (!from || r.createdAt >= from) && (!to || r.createdAt.slice(0, 10) <= to));
+  async auditAll({ q, action, from, to } = {}) {
+    return (adminDB().audit ?? []).filter(r => (!action || r.action === action) &&
+      (!from || vnDay(r.createdAt) >= from) && (!to || vnDay(r.createdAt) <= to) && matchText([r.actorName, r.detail, r.ip], q));
   },
-  async violations() {
-    const db = adminDB();
-    return db.users.flatMap(u => (u.reports || []).map(r => violationInfo(db, u, r))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  async audit(params = {}) {
+    return paginate(await management.auditAll(params), params);
+  },
+  async violations({ status, type, reason, page, limit } = {}) {
+    const all = allViolations();
+    const rows = all.filter(r => (!status || r.status === status) && (!type || r.targetType === type) && (!reason || r.reason === reason));
+    const counts = {};
+    for (const r of all) counts[r.status] = (counts[r.status] || 0) + 1;
+    return { ...paginate(rows, { page, limit }), counts };
   },
   async violation(key) {
-    const rows = await management.violations();
+    const rows = allViolations();
     const row = find(rows, key);
     return { ...row, related: rows.filter(r => r.id !== key && r.targetType === row.targetType && r.targetId === row.targetId) };
   },
@@ -687,14 +752,17 @@ export const management = {
     if (status !== 'processing' && !resolution) fail('Cần ghi kết quả xử lý.');
     const target = violationInfo(db, owner, report).target;
     if (action === 'hide') {
-      if (report.targetType === 'homestay') Object.assign(property(db, report.targetId), { status: 'hidden', reason: resolution });
+      if (report.targetType === 'homestay') {
+        const h = property(db, report.targetId);
+        if (['approved', 'pending'].includes(h.status ?? 'approved')) unlist(db, h, 'hidden', admin.id);
+        Object.assign(h, { status: 'hidden', reason: resolution });
+      }
       else if (report.targetType === 'review') Object.assign(find(db.reviews || [], report.targetId), { hidden: 1, hiddenReason: resolution });
       else (db.hiddenMessages ??= []).push(report.targetId);
     }
     if (action === 'lock' && target?.ownerId) {
       const u = find(db.users, target.ownerId);
-      if (u.role === 'admin') fail('Không thể khoá tài khoản quản trị viên.');
-      u.locked = true;
+      setLock(db, admin, u, true);
     }
     Object.assign(report, { status, resolution: resolution || null, handledAt: now(), handlerName: admin.name });
     notify(db, owner.id, 'report', `Báo cáo đã ${({ processing: 'được tiếp nhận', resolved: 'được xử lý', dismissed: 'bị bác bỏ' })[status]}${resolution ? ': ' + resolution : ''}.`, '/tai-khoan/bao-cao');
@@ -727,6 +795,10 @@ export const management = {
   async createBackup() { adminDB(); fail('Bản demo tĩnh lưu dữ liệu trong trình duyệt nên không tạo được bản sao lưu máy chủ.'); },
   async downloadBackup() { fail('Bản demo tĩnh không có bản sao lưu máy chủ.'); },
 };
+function allViolations() {
+  const db = adminDB();
+  return db.users.flatMap(u => (u.reports || []).map(r => violationInfo(db, u, r))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
 function audit(db, actorUser, action, targetType, targetId, detail) {
   (db.audit ??= []).unshift({ id: id(), actorId: actorUser.id, actorName: actorUser.name, action, targetType, targetId, detail, ip: '', createdAt: now() });
 }
@@ -822,12 +894,12 @@ export async function favorites(){
 }
 export async function mergeFavorites(slugs){
   const db=read(),u=actor(db);
-  u.favorites=[...new Set([...(u.favorites||[]),...slugs.filter(s=>db.properties.some(h=>h.slug===s))])];
+  u.favorites=[...new Set([...(u.favorites||[]),...slugs.filter(s=>db.properties.some(h=>h.slug===s&&listed(db,h)))])];
   save(db);return {success:true};
 }
 export async function setFavorite(key,active){
   const db=read(),u=actor(db);
-  if(active&&!published(property(db,key)))fail('Không tìm thấy homestay.');
+  if(active&&!listed(db,property(db,key)))fail('Không tìm thấy homestay.');
   u.favorites=(u.favorites||[]).filter(s=>s!==key);
   if(active)u.favorites.unshift(key);
   save(db);return {homestayId:key,favorite:active};
@@ -858,15 +930,19 @@ export async function editRequest(key,fields){
   if(r.guestId!==u.id)fail('Bạn không có quyền sửa yêu cầu này.');
   if(r.status!=='pending')conflict('Chỉ sửa được yêu cầu đang chờ xử lý.');
   const {roomTypeId=r.roomId,checkIn=r.checkIn,checkOut=r.checkOut,guests=r.guests,rooms=r.rooms||1,phone=r.guest.phone,note=r.guest.note}=fields;
-  const room=find(db.rooms,roomTypeId);
-  if(room.slug!==r.slug||!published(property(db,r.slug))) fail('Chỉ chọn loại phòng của cùng homestay đã duyệt.');
-  const error=dateError({checkIn,checkOut});if(error)fail(error);
   checkPhone(phone);
-  if(!Number.isInteger(guests)||!Number.isInteger(rooms)||rooms<1||guests<1||guests>room.maxGuests*rooms||rooms>room.quantity)fail('Số phòng hoặc số khách vượt sức chứa.');
-  if(inventory(db,room,checkIn,checkOut).available<rooms)conflict('Không còn đủ phòng trong thời gian này.');
-  ensureNotDuplicate(db,u.id,roomTypeId,checkIn,checkOut,key);
-  const nights=(Date.parse(checkOut)-Date.parse(checkIn))/86400000;
-  Object.assign(r,{roomId:room.id,roomName:room.name,checkIn,checkOut,guests,rooms,nights,price:room.price,total:room.price*nights*rooms});
+  // Chỉ sửa SĐT/ghi chú thì không kiểm tra lại ngày và phòng.
+  if(roomTypeId!==r.roomId||checkIn!==r.checkIn||checkOut!==r.checkOut||guests!==r.guests||rooms!==(r.rooms||1)){
+    const room=find(db.rooms,roomTypeId);
+    if(room.slug!==r.slug||!listed(db,property(db,r.slug))) fail('Chỉ chọn loại phòng của cùng homestay đã duyệt.');
+    const error=dateError({checkIn,checkOut})||stayLimitError(checkIn,checkOut);if(error)fail(error);
+    if(!Number.isInteger(guests)||!Number.isInteger(rooms)||rooms<1||guests<1||guests>room.maxGuests*rooms||rooms>room.quantity)fail('Số phòng hoặc số khách vượt sức chứa.');
+    if(inventory(db,room,checkIn,checkOut).available<rooms)conflict('Không còn đủ phòng trong thời gian này.');
+    ensureNotDuplicate(db,u.id,roomTypeId,checkIn,checkOut,key);
+    const price=roomTypeId!==r.roomId||checkIn!==r.checkIn||checkOut!==r.checkOut?room.price:r.price;
+    const nights=(Date.parse(checkOut)-Date.parse(checkIn))/86400000;
+    Object.assign(r,{roomId:room.id,roomName:room.name,checkIn,checkOut,guests,rooms,nights,price,total:price*nights*rooms});
+  }
   Object.assign(r.guest,{phone:normalizePhone(phone),note});
   r.history.push({status:'pending',at:now(),reason:'Khách sửa yêu cầu'});
   notify(db,r.ownerId,'booking','Khách đã sửa yêu cầu #'+key,'/quan-ly/yeu-cau/'+key);
@@ -887,13 +963,19 @@ export async function createReview(key,fields){
   save(db);return v;
 }
 export async function homeReviews(key){
-  const data=(read().reviews||[]).filter(v=>v.homestayId===key&&!v.hidden).map(({hiddenReason,...v})=>v);
+  const db=read(),home=db.properties.find(h=>h.slug===key);
+  const data=(home&&listed(db,home)?countedReviews(db,key):[]).map(({hiddenReason,guestId,bookingId,...v})=>v);
   return {data,summary:{average:average(data),count:data.length}};
 }
 export async function ownerReviews(){
   const db=read(),u=actor(db,'owner');return (db.reviews||[]).filter(v=>v.ownerId===u.id);
 }
-export async function adminReviews(){return adminDB().reviews||[];}
+export async function adminReviews({view,home,rating,q,page,limit}={}){
+  const all=adminDB().reviews||[];
+  const rows=all.filter(r=>(!view||(view==='reported'?r.reportCount>0:!!r.hidden))&&(!home||String(r.homestayId)===String(home))&&(!rating||r.rating===+rating)&&matchText([r.homestayName,r.guestName,r.comment],q));
+  return {...paginate(rows,{page,limit}),counts:{total:all.length,reported:all.filter(r=>r.reportCount>0).length,hidden:all.filter(r=>r.hidden).length},
+    homes:[...new Map(all.map(r=>[r.homestayId,{id:r.homestayId,name:r.homestayName}])).values()]};
+}
 export async function editReview(key,fields){
   const db=read(),v=find(db.reviews||[],key);
   if(actor(db,'guest').id!==v.guestId)fail('Bạn không có quyền sửa đánh giá.');

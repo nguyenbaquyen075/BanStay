@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Dialog from '../../components/Dialog';
 import Icon from '../../components/Icon';
@@ -80,6 +80,8 @@ export function Table({rows,columns,selected,choose,empty,emptyIcon,className=''
 }
 export function Pages({page,setPage,count,size=8}){
   const pages=Math.ceil(count/size);
+  // Lọc hoặc xử lý xong làm trang hiện tại không còn dòng nào thì lùi về trang cuối.
+  useEffect(()=>{if(count&&page>pages)setPage(pages);},[count,page,pages]);
   if(!count)return null;
   return <div className="pagination wrap"><span>Hiển thị {(page-1)*size+1}–{Math.min(page*size,count)} trong {count} kết quả</span><div className="row tight">
     <button className="btn square" aria-label="Trang trước" disabled={page<=1} onClick={()=>setPage(page-1)}><I name="left"/></button>
@@ -94,6 +96,13 @@ export function Collection({rows,search,placeholder,filters=[],sorts,columns,emp
     {filters.map(([key,label,choices])=><Select key={key} label={label} value={filter[key]||''} choices={choices} onChange={v=>setFilter({...filter,[key]:v})}/>)}
     <Select label="Sắp xếp" all={false} value={sort} choices={sorts.map(s=>s[0])} onChange={setSort}/></div>
     <Table rows={matched} columns={columns} empty={!rows.length?empty:null}/></div>;
+}
+// Danh sách phân trang từ máy chủ: đổi bộ lọc vẫn giữ trang cũ cho tới khi có dữ liệu mới, ô tìm kiếm không mất focus.
+export function usePaged(fetch, params) {
+  const key = JSON.stringify(params);
+  const resource = useResource(useCallback(signal => fetch(JSON.parse(key), signal), [fetch, key]));
+  const data = resource.data ?? resource.previousData;
+  return { ...resource, data, loading: !data && resource.loading };
 }
 export function Field({ label, name, error, as: Control = 'input', ...props }) {
   return <label className="mg-field">{label}

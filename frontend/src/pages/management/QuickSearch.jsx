@@ -5,19 +5,21 @@ import { management as api } from '../../lib/store';
 import { I, normalize, useWorkspace } from './shared';
 
 async function results(query, {admin,guest,base}, signal){
+  // Chủ nhà và quản trị tìm ở máy chủ; khách lọc trên yêu cầu của chính mình.
+  const top={q:query,limit:5};
   const [requests,homes,users,chats]=await Promise.all([
-    api.bookings(admin,signal),guest?[]:api.homes(admin,signal),
-    admin?api.users(signal):[],admin?[]:api.conversations(signal),
+    guest?api.bookings(false,signal):api.bookingPage(admin,top,signal).then(r=>r.data),guest?[]:api.homes(admin,signal),
+    admin?api.userPage(top,signal).then(r=>r.data):[],admin?[]:api.conversations(signal),
   ]);
   const rows=[];
-  function add(group,icon,items,label,path){
+  function add(group,icon,items,label,path,filtered){
     const matches=items.map(item=>({group,icon,label:label(item),to:base+path(item)}))
-      .filter(row=>normalize(row.label).includes(query));
+      .filter(row=>filtered||normalize(row.label).includes(query));
     rows.push(...matches.slice(0,5));
   }
-  add('Yêu cầu','document',requests,r=>'#'+r.id+' · '+r.guestName+' · '+r.homestayName,r=>'/yeu-cau/'+r.id);
+  add('Yêu cầu','document',requests,r=>'#'+r.id+' · '+r.guestName+' · '+r.homestayName,r=>'/yeu-cau/'+r.id,!guest);
   add('Homestay','home',homes,h=>h.name,h=>(admin?'/kiem-duyet/':'/homestay/')+h.id);
-  add('Người dùng','user',users,u=>u.name+' · '+u.email,u=>'/nguoi-dung/'+u.id);
+  add('Người dùng','user',users,u=>u.name+' · '+u.email,u=>'/nguoi-dung/'+u.id,true);
   add('Hội thoại','chat',chats,t=>(guest?t.ownerName:t.guestName)+' · '+t.homestayName,t=>'/tin-nhan?c='+t.id);
   return rows;
 }

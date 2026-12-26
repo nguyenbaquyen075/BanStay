@@ -99,23 +99,22 @@ export async function listRooms(slug, signal) {
   return (await allHomes({}, signal)).flatMap(home => home.rooms);
 }
 
-// API chi tiết chỉ có số lượng gốc. Tìm theo ngày trả về các loại còn phòng.
+// API chi tiết chỉ có số lượng gốc, số phòng trống theo ngày lấy riêng cho đúng nhà này.
 export async function roomsForDates(home, { checkIn, checkOut }, signal) {
-  const homes = await allHomes({ area: home.areaId, checkIn, checkOut }, signal);
-  const matches = homes.find(h => h.id === home.id)?.rooms || [];
+  const { data } = await catalog('/homestays/' + encode(home.slug) + '/availability', { checkIn, checkOut }, signal);
   return home.rooms.map(room => ({
-    ...room, available: matches.find(r => r.id === room.id)?.available ?? 0,
+    ...room, available: data.find(r => String(r.id) === room.id)?.available ?? 0,
   }));
 }
 
 const utc = value => value.includes('T') ? value : value.replace(' ', 'T') + 'Z';
-function booking({ contact, history, ...item }, home) {
-  const roomId = String(item.roomTypeId);
-  const price = item.price ?? home?.rooms.find(r => r.id === roomId)?.price;
+function booking({ contact, history, ...item }) {
   const nights = (Date.parse(item.checkOut) - Date.parse(item.checkIn)) / 86400000;
   return {
-    ...item, roomId, name: item.homestayName, image: home?.image, area: home?.area, nights, price,
-    total: price == null ? null : price * nights * item.rooms,
+    ...item, roomId: String(item.roomTypeId), name: item.homestayName, nights,
+    // Nhà còn công khai mà chưa có ảnh thì dùng ảnh minh hoạ chung.
+    ...(item.area && { image: item.image || '/images/guide-landscape.svg' }),
+    total: item.price == null ? null : item.price * nights * item.rooms,
     history: history.map(change => ({ status: change.toStatus, at: utc(change.changedAt), ...(change.reason && { reason: change.reason }), ...(change.actorName && { actorName: change.actorName }) })),
     ...(item.status === 'accepted' && contact && { ownerEmail: contact.email, hotline: contact.hotline }),
   };
@@ -135,13 +134,7 @@ export const cancelRequest = (id, reason) => updateRequestStatus(id, 'cancelled'
 
 export async function listMyRequests(signal) {
   const { data } = await request('/bookings', { signal });
-  if (!data.length) return [];
-  // Lịch sử và liên hệ chỉ có ở chi tiết. Nhà tạm ẩn vẫn có thể có yêu cầu.
-  const [homes, details] = await Promise.all([
-    allHomes({}, signal),
-    Promise.all(data.map(item => request('/bookings/' + encode(item.id), { signal }))),
-  ]);
-  return details.map(({ data }) => booking(data, homes.find(home => home.id === data.homestayId)));
+  return data.map(booking);
 }
 
 function message({ content, createdAt, ...item }) {
@@ -149,23 +142,22 @@ function message({ content, createdAt, ...item }) {
 }
 const messagePath = id => '/conversations/' + encode(id) + '/messages';
 
-export async function listMessages(id, signal) {
-  const { data } = await request(messagePath(id), { signal });
-  return data.map(message);
+// Trang 1 là các tin mới nhất, trang sau cũ hơn.
+export async function listMessages(id, signal, params) {
+  const result = await request(messagePath(id), { signal, params });
+  return { ...result, data: result.data.map(message) };
 }
 
 export async function listConversations(signal, user) {
   const { data } = await request('/conversations', { signal });
   if (!data.length) return [];
-  const [homes, actor, messages] = await Promise.all([
-    allHomes({}, signal), user ?? currentUser(signal),
-    Promise.all(data.map(t => listMessages(t.id, signal))),
-  ]);
-  return data.map((thread, index) => {
-    const home = homes.find(h => h.id === thread.homestayId);
-    return { ...thread, name: thread.homestayName, slug: home?.slug, image: home?.image,
-      other: actor.id === thread.guestId ? thread.ownerName : thread.guestName, messages: messages[index] };
-  });
+  const actor = user ?? await currentUser(signal);
+  return data.map(({ lastMessage, image, slug, ...thread }) => ({
+    ...thread, name: thread.homestayName,
+    ...(slug && { slug, image: image || '/images/guide-landscape.svg' }),
+    other: actor.id === thread.guestId ? thread.ownerName : thread.guestName,
+    messages: lastMessage ? [message(lastMessage)] : [],
+  }));
 }
 
 export async function openConversation(slug, signal) {
@@ -184,6 +176,16 @@ const write = (method, path, body) => request(path, { method, body }).then(r => 
 export const markRead = (id, lastId) => write('PATCH', messagePath(id), { lastId });
 const ownerHome = id => '/owner/homestays/' + encode(id);
 const ownerRoom = id => '/owner/room-types/' + encode(id);
+// Màn hình tổng hợp và xuất CSV cần đủ mọi dòng nên đi hết các trang.
+// shortcut: phân trang theo offset, có dòng mới chen giữa hai lần gọi thì lệch một dòng; dữ liệu lớn thì thêm API tổng hợp ở máy chủ.
+async function allPages(path, params, signal) {
+  const query = { ...params, limit: 200 };
+  const { data, total, limit } = await request(path, { params: query, signal });
+  for (let page = 2; page <= Math.ceil(total / limit); page++)
+    data.push(...(await request(path, { params: { ...query, page }, signal })).data);
+  return data;
+}
+const paged = (path, params, signal) => request(path, { params, signal });
 const decisions = (status, reason) => reason ? { status, reason } : { status };
 
 export const management = {
@@ -206,7 +208,8 @@ export const management = {
   deleteImage: id => write('DELETE', '/owner/images/' + encode(id)),
   availability: (id, checkIn, checkOut, signal) =>
     readData(ownerRoom(id) + '/availability', signal, { checkIn, checkOut }),
-  bookings: (admin, signal) => readData(admin ? '/admin/bookings' : '/bookings', signal),
+  bookings: (admin, signal, params) => allPages(admin ? '/admin/bookings' : '/bookings', params, signal),
+  bookingPage: (admin, params, signal) => paged(admin ? '/admin/bookings' : '/bookings', params, signal),
   booking: (admin, id, signal) => readData((admin ? '/admin/bookings/' : '/bookings/') + encode(id), signal),
   decide: (id, status, reason) => write('PATCH', '/bookings/' + encode(id) + '/status', decisions(status, reason)),
   bookingConversation: id => write('POST', '/owner/bookings/' + encode(id) + '/conversation'),
@@ -215,10 +218,11 @@ export const management = {
   createAnnouncement: fields => write('POST', '/admin/announcements', fields),
   unread: async signal => (await readData('/conversations', signal)).reduce((n, c) => n + c.unread, 0),
   stats: signal => readData('/admin/stats', signal),
-  users: signal => readData('/admin/users', signal),
+  userPage: (params, signal) => paged('/admin/users', params, signal),
   user: (id, signal) => readData('/admin/users/' + encode(id), signal),
   lock: (id, locked) => write('PATCH', '/admin/users/' + encode(id) + '/lock', { locked }),
-  log: signal => readData('/admin/moderation', signal),
+  log: (signal, params) => allPages('/admin/moderation', params, signal),
+  logPage: (params, signal) => paged('/admin/moderation', params, signal),
   moderate: (id, status, reason) => write('PATCH', '/admin/homestays/' + encode(id) + '/status', decisions(status, reason)),
   blocks: (roomId, signal) => readData(ownerRoom(roomId) + '/blocks', signal),
   addBlock: (roomId, { startDate, endDate, rooms, reason, note }) =>
@@ -231,8 +235,9 @@ export const management = {
   deleteQuickReply: id => write('DELETE', '/owner/quick-replies/' + encode(id)),
   setRole: (id, role) => write('PATCH', '/admin/users/' + encode(id) + '/role', { role }),
   forceLogout: id => write('POST', '/admin/users/' + encode(id) + '/logout'),
-  audit: (params, signal) => request('/admin/audit', { params: { limit: 200, ...params }, signal }).then(r => r.data),
-  violations: signal => readData('/admin/reports', signal),
+  audit: (params, signal) => paged('/admin/audit', params, signal),
+  auditAll: (params, signal) => allPages('/admin/audit', params, signal),
+  violations: (params, signal) => paged('/admin/reports', params, signal),
   violation: (id, signal) => readData('/admin/reports/' + encode(id), signal),
   handleViolation: (id, { status, action, resolution }) => write('PATCH', '/admin/reports/' + encode(id), { status, action, resolution }),
   saveAmenity: (id, { name, category }) => id ? write('PATCH', '/admin/amenities/' + encode(id), { name, category })
@@ -266,7 +271,7 @@ export const editReview = (id, { rating, comment }) => write('PATCH', '/reviews/
 export const homeReviews = (id, signal) => request('/reviews/homestay/' + encode(id), { signal });
 export const ownerReviews = signal => readData('/reviews/mine', signal);
 export const replyReview = (id, reply) => write('PUT', '/reviews/' + encode(id) + '/reply', { reply });
-export const adminReviews = signal => readData('/admin/reviews', signal);
+export const adminReviews = (params, signal) => request('/admin/reviews', { params, signal });
 export const moderateReview = (id, hidden, reason) => write('PATCH', '/admin/reviews/' + encode(id), { hidden, reason });
 export const favorites = signal => readData('/me/favorites', signal);
 export const setFavorite = (id, active) => write(active ? 'PUT' : 'DELETE', '/me/favorites/' + encode(id));

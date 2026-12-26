@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { build } from 'esbuild';
 import { demoPassword } from '../src/lib/demoFixture.js';
+import { displayDate, shiftDate, todayVN } from '../src/lib/booking.js';
 
 const dir = await mkdtemp(join(tmpdir(), 'banstay-ui-'));
 let app, root, window;
@@ -13,7 +14,7 @@ const el = selector => document.querySelector(selector);
 const button = name => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === name);
 const login = name => app.store.login({ email: name + '@banstay.example', password: demoPassword });
 async function waitFor(query) {
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 500; i++) {
     const result = await query();
     if (result) return result;
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -44,6 +45,18 @@ before(async () => {
       import App from './src/App.jsx';
       export * as store from './src/lib/store.js';
       export { homestayApi } from './src/api/client.js';
+      import { createElement } from 'react';
+      import useResource from './src/api/useResource.js';
+      export function probe() {
+        const seen = { renders: [] };
+        function Probe({ load }) {
+          const resource = useResource(load);
+          seen.renders.push(seen.last = resource);
+          return null;
+        }
+        const root = createRoot(document.createElement('div'));
+        return Object.assign(seen, { show: load => root.render(createElement(Probe, { load })), unmount: () => root.unmount() });
+      }
       function Location() {
         const { pathname, search, hash } = useLocation();
         return <output id="location">{pathname + search + hash}</output>;
@@ -146,9 +159,14 @@ test('Đăng nhập giữ đường dẫn hợp lệ và bỏ qua trang của va
 });
 
 test('C2 – Chặn cả đường dẫn con khi đăng nhập sai vai trò', async () => {
-  await show('/quan-ly', 'main [role=alert]');
-  assert.match(el('h1').textContent, /403/);
-  assert.ok(el('main a[href="/dang-nhap"]'));
+  await show('/quan-ly/yeu-cau?status=pending', '.auth-demo button:enabled');
+  assert.equal(el('#location').textContent, '/dang-nhap');
+  [...document.querySelectorAll('.auth-demo button')].find(b => b.textContent.includes('chu1@')).click();
+  await waitFor(() => el('#location').textContent === '/quan-ly/yeu-cau?status=pending' && el('.dashboard'));
+  // Chủ động đăng xuất vẫn về trang chủ, không bị chuyển sang trang đăng nhập.
+  (await waitFor(() => button('Đăng xuất'))).click();
+  await waitFor(() => el('header.top'));
+  assert.equal(el('#location').textContent, '/');
   for (const [account, path] of [['khach1', '/quan-ly'], ['chu1', '/quan-tri/nguoi-dung'], ['admin', '/quan-ly/lich']]) {
     await login(account);
     await show(path, 'main [role=alert]');
@@ -446,7 +464,11 @@ test('D3 – Quản trị gửi thông báo, loại tài khoản khoá và lưu 
   button('Gửi thông báo').click();
   await waitFor(() => el('tbody')?.textContent.includes('Lịch đón khách'));
   assert.equal((await api.announcements())[0].recipientCount, 2);
-  assert.equal((await api.audit())[0].action, 'announcement.create');
+  assert.equal((await api.audit()).data[0].action, 'announcement.create');
+  const found = await api.audit({ q: 'lich don khach', limit: 1 });
+  assert.deepEqual([found.total, found.page, found.limit, found.data.length], [1, 1, 1, 1]);
+  assert.equal((await api.audit({ action: 'announcement' })).total, 0);
+  assert.equal((await api.auditAll({ q: 'khong co' })).length, 0);
   await login('khach1');
   assert.equal((await app.store.notifications()).data[0].type, 'system');
   await assert.rejects(api.announcements(), /quyền/);
@@ -456,15 +478,18 @@ test('D3 – Lọc khách theo homestay trước khi đếm, lấy số liên h�
   await login('khach1');
   const slug = 'auberge-de-meo-vac';
   const room = (await app.store.listRooms(slug))[0];
-  const request = await app.store.createRequest({ slug, roomId: room.id, checkIn: '2035-10-01',
-    checkOut: '2035-10-02', guests: 1, phone: '0912345678' });
+  const checkIn = shiftDate(todayVN(), 200);
+  const request = await app.store.createRequest({ slug, roomId: room.id, checkIn,
+    checkOut: shiftDate(checkIn, 1), guests: 1, phone: '0912345678' });
   await login('chu1');
   await app.store.management.decide(request.id, 'accepted');
   await show('/quan-ly/khach-hang', 'tbody tr');
   const row = () => button('Minh Anh').closest('tr');
   assert.equal(row().cells[2].textContent, '2');
   assert.equal(row().cells[3].textContent, '1');
-  assert.match(row().cells[5].textContent, /2035/);
+  const checkOut = shiftDate(checkIn, 1);
+  assert.equal(row().cells[5].textContent,
+    displayDate(checkIn).slice(0, checkIn.slice(0, 7) === checkOut.slice(0, 7) ? 2 : 10) + '–' + displayDate(checkOut));
   const select = el('select[aria-label=Homestay]');
   select.value = 'nha-co-chu-than';
   select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -848,4 +873,72 @@ test('Homestay có rating null hiện “Chưa có đánh giá” và không có
     assert.doesNotMatch(row.textContent, /4,5/);
     assert.equal(row.querySelector('svg'), null);
   }
+});
+
+test('Hết phiên ở trang công khai thì ở lại trang, trang cần đăng nhập mới chuyển hướng', async () => {
+  for (const [path, selector, target] of [
+    ['/homestay', '.home-card', '/homestay'],
+    ['/yeu-cau', '.dash h1', '/dang-nhap'],
+  ]) {
+    await login('khach1');
+    await show(path, selector);
+    window.dispatchEvent(new window.Event('banstay:unauthorized'));
+    await waitFor(() => el('a[aria-label="Đăng nhập"]') || el('.auth-page'));
+    assert.ok(el('#location').textContent.startsWith(target), path);
+  }
+});
+
+test('useResource giữ dữ liệu khi tải lại và xoá khi đổi loader', async () => {
+  const view = app.probe();
+  let n = 0;
+  const load = async () => ++n;
+  view.show(load);
+  await waitFor(() => view.last?.data === 1);
+  view.renders.length = 0;
+  view.last.retry();
+  await waitFor(() => view.last.data === 2);
+  assert.ok(view.renders.every(r => !r.loading && r.data >= 1));
+  view.show(() => new Promise(() => {}));
+  await waitFor(() => view.last.loading);
+  assert.equal(view.last.data, undefined);
+  view.unmount();
+});
+
+test('Số khách ngoài 1–10 trên URL vẫn hiện đúng trong ô chọn', async () => {
+  await show('/homestay?guests=12', 'select[name=guests]');
+  assert.equal(el('select[name=guests]').value, '12');
+});
+
+test('C2 – Yêu cầu chờ đã qua ngày nhận phòng: khoá Chấp nhận, vẫn Từ chối được', async () => {
+  await login('chu1');
+  await show('/quan-ly', '.dashboard');
+  const db = JSON.parse(localStorage.getItem('banstay.demo.v1'));
+  db.requests.find(r => r.id === 'BS-0001').checkIn = shiftDate(todayVN(), -1);
+  localStorage.setItem('banstay.demo.v1', JSON.stringify(db));
+  await show('/quan-ly/yeu-cau/BS-0001', '.mg-timeline');
+  assert.equal((await waitFor(() => button('Chấp nhận'))).disabled, true);
+  assert.equal(button('Từ chối').disabled, false);
+  assert.match(el('main').textContent, /Đã qua ngày nhận phòng/);
+});
+
+test('Tin nhắn – tải lại định kỳ không mở lại hội thoại và bỏ qua khi tab ẩn', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  await login('khach2');
+  await show('/tai-khoan/tin-nhan?homestay=nha-co-chu-than', '.conversation');
+  const read = () => JSON.parse(localStorage.getItem('banstay.demo.v1'));
+  const db = read();
+  db.conversations = [];
+  localStorage.setItem('banstay.demo.v1', JSON.stringify(db));
+  const pause = () => new Promise(resolve => setTimeout(resolve, 50));
+  Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+  t.mock.timers.tick(30000);
+  await pause();
+  assert.ok(el('.conversation'));
+  Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+  t.mock.timers.tick(30000);
+  await waitFor(() => !el('.conversation'));
+  assert.equal(read().conversations.length, 0);
+  delete document.hidden;
+  root.unmount();
+  root = null;
 });

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkoutUrl, guestErrors, matchRooms, quote, searchError, shiftDate, todayVN } from '../src/lib/booking.js';
+import { canCancel, checkoutUrl, guestErrors, matchRooms, quote, searchError, shiftDate, stayLimitError, todayVN } from '../src/lib/booking.js';
 import { accounts, demoPassword } from '../src/lib/demoFixture.js';
-import { cancelRequest, createRequest, currentUser, listConversations, listMyRequests, listRooms,
+import { cancelRequest, createRequest, currentUser, editRequest, publicHomes, listConversations, listMessages, listMyRequests, listRooms,
   login, logout, management, notifications, openConversation, register, search, sendMessage, statuses } from '../src/lib/demoStore.js';
 import staticApi from '../src/api/staticApi.js';
 import homes from '../../backend/src/data/homestays.json' with { type: 'json' };
@@ -187,7 +187,10 @@ test('Hội thoại riêng theo khách và homestay, chỉ hai người tham gia
   await signIn(thread.ownerId);
   await sendMessage(thread.id, 'Xin chào');
   await signIn('khach3');
-  assert.deepEqual((await listConversations())[0].messages.map(m => m.text), ['Hỏi phòng', 'Xin chào']);
+  const [latest] = await listConversations();
+  // Danh sách chỉ mang tin cuối, nội dung đầy đủ tải theo trang.
+  assert.deepEqual(latest.messages.map(m => m.text), ['Xin chào']);
+  assert.deepEqual((await listMessages(latest.id)).data.map(m => m.text), ['Hỏi phòng', 'Xin chào']);
 });
 
 test('Đăng ký và đăng nhập, không cho tự cấp quản trị hoặc đặt chỗ sai vai trò', async t => {
@@ -271,6 +274,16 @@ test('Demo – Xác nhận tức thì theo cài đặt của đúng chủ, báo 
   assert.equal(pending.ownerEmail, undefined);
 });
 
+test('Demo – Đổi nội quy hoặc chính sách huỷ đưa nhà đã duyệt về chờ duyệt', async t => {
+  storage(t);
+  const { slug } = await selection();
+  await signIn('chu1');
+  const before = await management.settings(slug, {});
+  const same = { checkIn: '15:00', rules: before.rules ?? '', cancellation: before.cancellation ?? '' };
+  assert.equal((await management.settings(slug, same)).status, 'approved');
+  assert.equal((await management.settings(slug, { rules: 'Không hút thuốc.' })).status, 'pending');
+});
+
 test('Demo – Xác nhận tức thì tính cả ngày bị chặn giữa kỳ, huỷ trả phòng ngay', async t => {
   storage(t);
   const details = await selection();
@@ -290,4 +303,103 @@ test('Demo – Xác nhận tức thì tính cả ngày bị chặn giữa kỳ, 
   assert.equal((await listMyRequests())[0].ownerEmail, undefined);
   await signIn('khach2');
   assert.equal((await createRequest(details)).status, 'accepted');
+});
+
+test('Giới hạn 30 đêm và nhận phòng trong 365 ngày khi đặt chỗ', async t => {
+  const room = { quantity: 1, maxGuests: 4, price: 100 };
+  const today = todayVN();
+  const pick = (from, nights) => ({ checkIn: shiftDate(today, from), checkOut: shiftDate(today, from + nights), guests: 2 });
+  assert.equal(quote(room, pick(0, 30)).nights, 30);
+  assert.equal(quote(room, pick(365, 1)).nights, 1);
+  assert.match(quote(room, pick(0, 31)).error, /tối đa 30 đêm/);
+  assert.match(quote(room, pick(366, 1)).error, /quá 365 ngày/);
+  assert.equal(stayLimitError('2026-12-27', '2027-01-26', '2026-12-27'), undefined);
+  storage(t);
+  await signIn('khach1');
+  const details = await selection();
+  await assert.rejects(createRequest({ ...details, checkOut: shiftDate(details.checkIn, 31) }), /tối đa 30 đêm/);
+});
+
+test('Demo – giá chốt lúc đặt, không huỷ/nhận quá ngày, ẩn nhà và khoá chủ', async t => {
+  const box = storage(t);
+  const today = todayVN();
+  assert.equal(canCancel('accepted', today), false);
+  assert.equal(canCancel('accepted', shiftDate(today, 1)), true);
+  assert.equal(canCancel('pending', today), true);
+  const details = await selection();
+  const change = edit => {
+    const db = JSON.parse(box.getItem('banstay.demo.v1'));
+    edit(db);
+    box.setItem('banstay.demo.v1', JSON.stringify(db));
+  };
+  await signIn('khach2');
+  const made = await createRequest(details);
+  change(db => { db.rooms.find(r => r.id === details.roomId).price += 1000; });
+  assert.equal((await editRequest(made.id, { note: 'x' })).total, made.total);
+  const moved = await editRequest(made.id, { checkOut: shiftDate(details.checkOut, 1) });
+  assert.equal(moved.price, made.price + 1000);
+
+  change(db => { Object.assign(db.requests.find(r => r.id === made.id), { checkIn: shiftDate(today, -1) }); });
+  assert.equal((await editRequest(made.id, { note: 'trễ' })).note, 'trễ');
+  await signIn('chu1');
+  await assert.rejects(management.decide(made.id, 'accepted'), /đã qua/);
+  await signIn('admin');
+  await management.moderate(details.slug, 'hidden');
+  await signIn('khach2');
+  const after = (await listMyRequests()).find(r => r.id === made.id);
+  assert.equal(after.status, 'rejected');
+  assert.equal(after.history.at(-1).reason, 'Homestay tạm ẩn bởi quản trị viên');
+
+  await signIn('admin');
+  await management.moderate(details.slug, 'approved');
+  change(db => { db.users.find(u => u.id === db.properties.find(h => h.slug === details.slug).ownerId).locked = true; });
+  assert.ok(!publicHomes().some(h => h.slug === details.slug));
+  await signIn('khach2');
+  await assert.rejects(createRequest(details), /chưa được duyệt/);
+});
+
+test('Khoá chủ nhà trong demo từ chối yêu cầu chờ, báo khách; không khoá được quản trị viên', async t => {
+  const mock = storage(t);
+  const read = () => JSON.parse(mock.getItem('banstay.demo.v1'));
+  const reason = 'Tài khoản chủ homestay đã bị khóa';
+  await signIn('admin');
+  const db = read();
+  const pending = db.requests.find(r => r.status === 'pending');
+  const owned = r => r.ownerId === pending.ownerId;
+  const accepted = db.requests.filter(r => owned(r) && r.status === 'accepted').length;
+  await management.lock(pending.ownerId, true);
+  const after = read();
+  assert.ok(after.requests.filter(owned).every(r => r.status !== 'pending'));
+  assert.equal(after.requests.filter(r => owned(r) && r.status === 'accepted').length, accepted);
+  assert.equal(after.requests.find(r => r.id === pending.id).history.at(-1).reason, reason);
+  assert.deepEqual(after.audit.slice(0, 1).map(a => [a.action, a.targetId]), [['user.lock', pending.ownerId]]);
+  assert.ok(after.users.find(u => u.id === pending.guestId).notifications.some(n => n.title.includes(pending.id)));
+  after.users.push({ ...after.users.find(u => u.id === 'admin'), id: 'admin2', email: 'admin2@banstay.example' });
+  mock.setItem('banstay.demo.v1', JSON.stringify(after));
+  await assert.rejects(management.lock('admin2', true), { message: 'Không thể khoá tài khoản quản trị viên.' });
+
+  // Khoá từ màn hình xử lý vi phạm đi cùng đường.
+  const data = read();
+  const other = data.users.find(u => u.role === 'owner' && u.id !== pending.ownerId);
+  const home = data.properties.find(h => h.ownerId === other.id);
+  data.requests.push({ ...pending, id: 'BS-LOCK', ownerId: other.id, slug: home.slug, status: 'pending', history: [] });
+  data.users.find(u => u.id === 'khach1').reports = [{ id: 'r1', targetType: 'homestay', targetId: home.slug, status: 'new', createdAt: new Date().toISOString() }];
+  mock.setItem('banstay.demo.v1', JSON.stringify(data));
+  await management.handleViolation('r1', { status: 'resolved', action: 'lock', resolution: 'Vi phạm' });
+  const locked = read();
+  assert.equal(locked.requests.find(r => r.id === 'BS-LOCK').status, 'rejected');
+  assert.equal(locked.users.find(u => u.id === other.id).history.length, 1);
+  assert.equal(locked.audit.filter(a => a.targetId === other.id && a.action === 'user.lock').length, 0);
+});
+
+test('Số nhà theo khu vực trong demo bỏ nhà chưa có loại phòng', async t => {
+  const mock = storage(t);
+  const counts = async () => (await staticApi({ url: '/areas' })).data.data;
+  const before = await counts();
+  const db = JSON.parse(mock.getItem('banstay.demo.v1'));
+  const slug = homes[0].slug;
+  db.rooms = db.rooms.filter(r => r.slug !== slug);
+  mock.setItem('banstay.demo.v1', JSON.stringify(db));
+  const area = list => list.find(a => a.id === homes[0].areaId).count;
+  assert.equal(area(await counts()), area(before) - 1);
 });

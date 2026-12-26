@@ -2,8 +2,8 @@ import { useCallback, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { roles } from '../../components/AccountState';
 import { management as api } from '../../lib/store';
-import { countBy, exportCSV } from '../../lib/dashboard';
-import { Action, Badge, Data, Empty, Field, I, Pages, Panel, Person, Search, Select, Table, Tabs, Timeline, Title, byName, date, homeStates, normalize, time, useWorkspace } from './shared';
+import { exportCSV } from '../../lib/dashboard';
+import { Action, Badge, Data, Empty, Field, I, Pages, Panel, Person, Search, Select, State, Table, Tabs, Timeline, Title, date, homeStates, normalize, options, time, usePaged, useWorkspace } from './shared';
 import { reasons, reportStates, reportTone } from './Account';
 import { useAccount } from '../../components/AccountState';
 
@@ -23,7 +23,7 @@ function UserDetail({id,reload:reloadList}){
       <hr/><h3>Lịch sử khoá tài khoản</h3>
       {u.history.length?<Timeline rows={[...u.history].reverse()} render={r=>r.locked?'Khoá tài khoản':'Mở khoá tài khoản'}/>:<p className="muted sm">Chưa ghi nhận lần khoá hoặc mở khoá nào.</p>}
       <hr/><h3>Lịch sử đăng nhập</h3>
-      {u.logins?.length?<div className="stack tight">{u.logins.slice(0,5).map(l=><div className="between sm" key={l.id}><span>{time(new Date(l.at).toISOString())} · {l.ip||'—'}</span><Badge status={l.success?'accepted':'rejected'}>{l.success?'Thành công':'Thất bại'}</Badge></div>)}</div>:<p className="muted sm">Chưa có lần đăng nhập nào.</p>}
+      {u.logins?.length?<div className="stack tight">{u.logins.slice(0,5).map(l=><div className="between sm" key={l.id}><span>{time(new Date(l.at).toISOString())} · {l.ip?.endsWith('::/64')?'Mạng IPv6 '+l.ip.replace('::/64',''):l.ip||'—'}</span><Badge status={l.success?'accepted':'rejected'}>{l.success?'Thành công':'Thất bại'}</Badge></div>)}</div>:<p className="muted sm">Chưa có lần đăng nhập nào.</p>}
       {u.id!==user.id&&<div className="row wrap"><button className={'btn '+(u.locked?'primary':'danger')} onClick={()=>setOpen(true)}>{label}</button>
         <button className="btn" onClick={()=>setDialog('role')}>Đổi vai trò</button>
         <button className="btn" onClick={()=>setDialog('logout')}>Buộc đăng xuất</button></div>}
@@ -39,7 +39,6 @@ function UserDetail({id,reload:reloadList}){
     </section>;
   }}</Data>;
 }
-const loadUsers=signal=>Promise.all([api.users(signal),api.homes(true,signal),api.bookings(true,signal)]);
 function useDetailSelection(initialId) {
   const [selected, setSelected] = useState(initialId);
   const panel = useRef(null);
@@ -59,30 +58,26 @@ export function Users(){
   const {selected,setSelected,choose,panel}=useDetailSelection(id);
   const [page,setPage]=useState(1),[q,setQ]=useState(''),[role,setRole]=useState(''),[state,setState]=useState(''),[sort,setSort]=useState('');
   const update=set=>v=>{set(v);setPage(1);setSelected(null);};
-  return <><Title>Người dùng</Title><Data load={loadUsers}>{([users,homes,requests],reload)=>{
-    const filtered=users.filter(u=>(!role||role===u.role)&&(!state||String(Number(u.locked))===state)&&normalize([u.name,u.email]).includes(normalize(q)));
-    if(sort==='name')filtered.sort(byName);
-    if(sort==='recent')filtered.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
-    const index=filtered.findIndex(u=>String(u.id)===String(selected));
-    const active=index<0?page:Math.floor(index/8)+1;
-    const shown=filtered.slice((active-1)*8,active*8);
-    const chosen=filtered[index]||shown[0];
+  const users=usePaged(api.userPage,{q,role,locked:state,sort,page,limit:8});
+  return <><Title>Người dùng</Title><State resource={users}>{({data:shown,total,counts,page:active},reload)=>{
+    // Người dùng mở bằng đường dẫn có thể không nằm trong trang đang xem.
+    const chosen=selected??shown[0]?.id;
     return <><section className="card">
-      <Tabs values={{'':'Tất cả',...roles}} counts={{'':users.length,...countBy(users,'role')}} active={role} onChange={update(setRole)}/>
+      <Tabs values={{'':'Tất cả',...roles}} counts={{'':counts.total,...counts}} active={role} onChange={update(setRole)}/>
       <div className="filter"><Search placeholder="Tìm tên hoặc email" value={q} onChange={update(setQ)}/>
       <Select label="Vai trò" choices={roles} value={role} onChange={update(setRole)}/>
       <Select label="Trạng thái" choices={{0:'Hoạt động',1:'Đã khoá'}} value={state} onChange={update(setState)}/>
       <Select label="Sắp xếp" choices={{'':'Theo mã',name:'Tên A–Z',recent:'Mới nhất'}} all={false} value={sort} onChange={update(setSort)}/></div>
     </section>
-    <div className="grid details"><section className="card"><Table rows={shown} selected={chosen?.id} choose={choose} className="users compact"
+    <div className="grid details"><section className="card"><Table rows={shown} selected={shown.find(u=>String(u.id)===String(chosen))?.id} choose={choose} className="users compact"
       columns={[[ 'Tên và email',u=><button className="user-link" onClick={()=>choose(u)}><Person name={u.name} sub={u.email}/>{user.id===u.id&&<small>Tài khoản của bạn</small>}</button>],
-        ['Vai trò',u=>roles[u.role]],['Homestay / Yêu cầu',u=>u.role==='owner'?homes.filter(h=>h.ownerId===u.id).length+' homestay':u.role==='guest'?requests.filter(r=>r.guestId===u.id).length+' yêu cầu':'—'],
+        ['Vai trò',u=>roles[u.role]],['Homestay / Yêu cầu',u=>u.role==='owner'?u.homeCount+' homestay':u.role==='guest'?u.requestCount+' yêu cầu':'—'],
         ['Ngày tạo',u=>date(u.createdAt),'num'],['Trạng thái',u=><LockState account={u}/>]]}/>
-      <Pages count={filtered.length} page={active} setPage={n=>{setPage(n);setSelected(null);}}/></section>
+      <Pages count={total} page={active} setPage={n=>{setPage(n);setSelected(null);}}/></section>
       <div ref={panel} tabIndex={-1} className="detail-target">
-        {chosen&&<UserDetail key={chosen.id} id={chosen.id} reload={reload}/>}
+        {chosen!=null&&<UserDetail key={chosen} id={chosen} reload={reload}/>}
       </div></div></>;
-  }}</Data></>;
+  }}</State></>;
 }
 const actions={'announcement.create':'Gửi thông báo hệ thống','auth.login':'Đăng nhập','auth.login_failed':'Đăng nhập thất bại','auth.password':'Đổi mật khẩu','auth.reset':'Đặt lại mật khẩu',
   'user.lock':'Khoá tài khoản','user.unlock':'Mở khoá tài khoản','user.role':'Đổi vai trò','user.logout':'Buộc đăng xuất',
@@ -90,17 +85,24 @@ const actions={'announcement.create':'Gửi thông báo hệ thống','auth.logi
   'review.hide':'Ẩn đánh giá','review.show':'Hiện đánh giá','report.processing':'Nhận xử lý báo cáo','report.resolved':'Xử lý báo cáo','report.dismissed':'Bác bỏ báo cáo',
   'catalog.create':'Thêm danh mục','catalog.update':'Sửa danh mục','catalog.delete':'Xoá danh mục','backup.create':'Tạo bản sao lưu','backup.download':'Tải bản sao lưu'};
 function SystemLog(){
+  const {notify}=useAccount();
   const [q,setQ]=useState(''),[action,setAction]=useState(''),[from,setFrom]=useState(''),[to,setTo]=useState('');
-  const load=useCallback(signal=>api.audit({action,from,to},signal),[action,from,to]);
-  return <Data load={load}>{rows=>{
-    const shown=rows.filter(r=>normalize([r.actorName,r.detail,r.ip,actions[r.action]]).includes(normalize(q)));
-    const columns=[['Thời gian',r=>time(r.createdAt),'num'],['Người thực hiện',r=>r.actorName||'—'],['Hành động',r=>actions[r.action]||r.action],['Đối tượng',r=>r.detail||(r.targetType?r.targetType+' #'+r.targetId:'—')],['IP',r=>r.ip||'—']];
-    return <><div className="filter"><Search value={q} onChange={setQ} placeholder="Tìm người, nội dung, IP"/>
-      <Select label="Hành động" choices={actions} value={action} onChange={setAction}/>
-      <input aria-label="Từ ngày" type="date" value={from} onChange={e=>setFrom(e.target.value)}/><input aria-label="Đến ngày" type="date" min={from} value={to} onChange={e=>setTo(e.target.value)}/>
-      <button className="btn" disabled={!shown.length} onClick={()=>exportCSV('nhat-ky-he-thong',[columns.map(c=>c[0]),...shown.map(r=>columns.map(c=>c[1](r)))])}><I name="download"/>Xuất CSV</button></div>
-      <Table rows={shown} empty="Chưa có hoạt động nào." columns={columns}/></>;
-  }}</Data>;
+  const [page,setPage]=useState(1);
+  const update=set=>v=>{set(v);setPage(1);};
+  const query={q,action,from,to};
+  const log=usePaged(api.audit,{...query,page,limit:8});
+  const columns=[['Thời gian',r=>time(r.createdAt),'num'],['Người thực hiện',r=>r.actorName||'—'],['Hành động',r=>actions[r.action]||r.action],['Đối tượng',r=>r.detail||(r.targetType?r.targetType+' #'+r.targetId:'—')],['IP',r=>r.ip||'—']];
+  async function download(){
+    try{const rows=await api.auditAll(query);exportCSV('nhat-ky-he-thong',[columns.map(c=>c[0]),...rows.map(r=>columns.map(c=>c[1](r)))]);}
+    catch(e){notify(e.message,true);}
+  }
+  return <State resource={log}>{({data:rows,total,page:active})=><>
+    <div className="filter"><Search value={q} onChange={update(setQ)} placeholder="Tìm người, đối tượng, IP"/>
+      <Select label="Hành động" choices={actions} value={action} onChange={update(setAction)}/>
+      <input aria-label="Từ ngày" type="date" value={from} onChange={e=>update(setFrom)(e.target.value)}/><input aria-label="Đến ngày" type="date" min={from} value={to} onChange={e=>update(setTo)(e.target.value)}/>
+      <button className="btn" disabled={!total} onClick={download}><I name="download"/>Xuất CSV</button></div>
+    <Table rows={rows} empty="Chưa có hoạt động nào." columns={columns}/>
+    <Pages count={total} page={active} setPage={setPage}/></>}</State>;
 }
 export function ModerationLog(){
   const [tab,setTab]=useState('moderation');
@@ -109,22 +111,27 @@ export function ModerationLog(){
 }
 function LogTabs({tab,setTab}){return <Tabs values={{moderation:'Kiểm duyệt',system:'Hoạt động hệ thống'}} active={tab} onChange={setTab}/>;}
 function Moderation({tabs}){
+  const {notify}=useAccount();
   const [q,setQ]=useState(''),[status,setStatus]=useState(''),[actor,setActor]=useState(''),[from,setFrom]=useState(''),[to,setTo]=useState('');
-  return <Data load={api.log}>{log=>{
-    const rows=log.filter(r=>{
-      const day=new Date(r.changedAt.includes('T')?r.changedAt:r.changedAt.replace(' ','T')+'Z').toLocaleDateString('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'});
-      return (!from||day>=from)&&(!to||day<=to)&&(!status||r.status===status)&&(!actor||String(r.actorId)===actor)&&normalize([r.actorName,r.homestayName,r.reason]).includes(normalize(q));
-    });
-    const columns=[['Thời gian',r=>time(r.changedAt),'num'],['Người thực hiện',r=>r.actorName],['Hành động',r=>homeStates[r.status]],['Đối tượng',r=>r.homestayName],['Lý do',r=>r.reason||'—']];
-    return <><Title action={<button className="btn" disabled={!rows.length} onClick={()=>exportCSV('nhat-ky',[columns.map(c=>c[0]),...rows.map(r=>columns.map(c=>c[1](r)))])}><I name="download"/>Xuất CSV</button>}>Nhật ký</Title>
-      <section className="card">{tabs}
-        <div className="filter"><Search value={q} onChange={setQ} placeholder="Tìm nhà, người duyệt, lý do"/>
-          <Select label="Người dùng" choices={Object.fromEntries(log.map(r=>[r.actorId,r.actorName]))} value={actor} onChange={setActor}/>
-          <Select label="Hành động" choices={{approved:'Đã duyệt',hidden:'Đã ẩn',rejected:'Bị từ chối'}} value={status} onChange={setStatus}/>
-          <input aria-label="Từ ngày" type="date" value={from} onChange={e=>setFrom(e.target.value)}/><input aria-label="Đến ngày" type="date" min={from} value={to} onChange={e=>setTo(e.target.value)}/>
-        </div><Table rows={rows} columns={[columns[0],['Người thực hiện',r=><Person name={r.actorName}/>],['Hành động',r=><Badge home status={r.status}/>],['Đối tượng',r=>r.homestayId?<Link className="link" to={'/quan-tri/kiem-duyet/'+r.homestayId}>{r.homestayName}</Link>:r.homestayName],columns[4]]}/>
-      </section></>;
-  }}</Data>;
+  const [page,setPage]=useState(1);
+  const update=set=>v=>{set(v);setPage(1);};
+  const query={q,status,actor,from,to};
+  const log=usePaged(api.logPage,{...query,page,limit:8});
+  const columns=[['Thời gian',r=>time(r.changedAt),'num'],['Người thực hiện',r=>r.actorName],['Hành động',r=>homeStates[r.status]],['Đối tượng',r=>r.homestayName],['Lý do',r=>r.reason||'—']];
+  async function download(){
+    try{const rows=await api.log(undefined,query);exportCSV('nhat-ky',[columns.map(c=>c[0]),...rows.map(r=>columns.map(c=>c[1](r)))]);}
+    catch(e){notify(e.message,true);}
+  }
+  return <State resource={log}>{({data:rows,total,actors,page:active})=><>
+    <Title action={<button className="btn" disabled={!total} onClick={download}><I name="download"/>Xuất CSV</button>}>Nhật ký</Title>
+    <section className="card">{tabs}
+      <div className="filter"><Search value={q} onChange={update(setQ)} placeholder="Tìm nhà, người duyệt, lý do"/>
+        <Select label="Người dùng" choices={options(actors)} value={actor} onChange={update(setActor)}/>
+        <Select label="Hành động" choices={{approved:'Đã duyệt',hidden:'Đã ẩn',rejected:'Bị từ chối'}} value={status} onChange={update(setStatus)}/>
+        <input aria-label="Từ ngày" type="date" value={from} onChange={e=>update(setFrom)(e.target.value)}/><input aria-label="Đến ngày" type="date" min={from} value={to} onChange={e=>update(setTo)(e.target.value)}/>
+      </div><Table rows={rows} columns={[columns[0],['Người thực hiện',r=><Person name={r.actorName}/>],['Hành động',r=><Badge home status={r.status}/>],['Đối tượng',r=>r.homestayId?<Link className="link" to={'/quan-tri/kiem-duyet/'+r.homestayId}>{r.homestayName}</Link>:r.homestayName],columns[4]]}/>
+      <Pages count={total} page={active} setPage={setPage}/>
+    </section></>}</State>;
 }
 const loadCatalog=signal=>Promise.all([api.areas(signal),api.amenities(signal),api.homes(true,signal)]);
 const amenityGroups=['Dịch vụ','Sinh hoạt','Ẩm thực'];
@@ -182,19 +189,21 @@ function Violation({id,reload}){
   }}</Data>;
 }
 export function Violations(){
-  const [tab,setTab]=useState(''),[type,setType]=useState(''),[reason,setReason]=useState('');
+  const [tab,setTab]=useState(''),[type,setType]=useState(''),[reason,setReason]=useState(''),[page,setPage]=useState(1);
   const {selected,setSelected,choose,panel}=useDetailSelection(null);
-  return <><Title>Báo cáo vi phạm</Title><Data load={api.violations}>{(rows,reload)=>{
-    const shown=rows.filter(r=>(!tab||r.status===tab)&&(!type||r.targetType===type)&&(!reason||r.reason===reason));
+  const update=set=>v=>{set(v);setPage(1);setSelected(null);};
+  const reports=usePaged(api.violations,{status:tab,type,reason,page,limit:8});
+  return <><Title>Báo cáo vi phạm</Title><State resource={reports}>{({data:shown,total,counts,page:active},reload)=>{
     const chosen=shown.find(r=>r.id===selected)||shown[0];
     return <div className="grid details"><section className="card">
-      <Tabs values={{'':'Tất cả',...reportStates}} counts={{'':rows.length,...countBy(rows,'status')}} active={tab} onChange={v=>{setTab(v);setSelected(null);}}/>
-      <div className="filter"><Select label="Loại" choices={targetNames} value={type} onChange={setType}/><Select label="Lý do" choices={reasons} value={reason} onChange={setReason}/></div>
+      <Tabs values={{'':'Tất cả',...reportStates}} counts={{'':Object.values(counts).reduce((a,b)=>a+b,0),...counts}} active={tab} onChange={update(setTab)}/>
+      <div className="filter"><Select label="Loại" choices={targetNames} value={type} onChange={update(setType)}/><Select label="Lý do" choices={reasons} value={reason} onChange={update(setReason)}/></div>
       <Table rows={shown} selected={chosen?.id} choose={choose} empty="Không có báo cáo nào." columns={[[ 'Loại',r=>targetNames[r.targetType],'num'],
         ['Nội dung',r=><button type="button" className="user-link" onClick={()=>choose(r)} aria-label={'Xem báo cáo #'+r.id}><strong>{r.target?.title||'#'+r.targetId}</strong><small className="clamp">{r.target?.content?.slice(0,60)}</small></button>],['Người báo cáo',r=>r.reporterName],
-        ['Lý do',r=>reasons[r.reason]],['Ngày',r=>date(r.createdAt),'num'],['Trạng thái',r=><Badge status={reportTone[r.status]}>{reportStates[r.status]}</Badge>]]}/></section>
+        ['Lý do',r=>reasons[r.reason]],['Ngày',r=>date(r.createdAt),'num'],['Trạng thái',r=><Badge status={reportTone[r.status]}>{reportStates[r.status]}</Badge>]]}/>
+      <Pages count={total} page={active} setPage={n=>{setPage(n);setSelected(null);}}/></section>
       <div ref={panel} tabIndex={-1} className="detail-target">{chosen?<Violation key={chosen.id} id={chosen.id} reload={reload}/>:<Panel title="Chi tiết báo cáo"><Empty>Chọn một báo cáo để xem.</Empty></Panel>}</div></div>;
-  }}</Data></>;
+  }}</State></>;
 }
 const size=n=>n<1024*1024?(n/1024).toLocaleString('vi-VN',{maximumFractionDigits:1})+' KB':(n/1048576).toLocaleString('vi-VN',{maximumFractionDigits:1})+' MB';
 export function Backup(){

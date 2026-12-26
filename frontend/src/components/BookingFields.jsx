@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import useResource from '../api/useResource';
 import { roomsForDates } from '../lib/store';
-import { dateError, isDate, quote, shiftDate, soldOut, todayVN } from '../lib/booking';
+import { MAX_ADVANCE_DAYS, MAX_NIGHTS, dateError, isDate, quote, shiftDate, soldOut, todayVN } from '../lib/booking';
 import { formatPrice } from '../api/client';
 import Icon from './Icon';
 
@@ -44,11 +44,12 @@ export default function BookingFields({ booking }) {
     </label>
     <div className="od-fields">
       <label>Ngày nhận phòng
-        <input required type="date" min={first} max="9999-12-30" value={isDate(checkIn) ? checkIn : ''}
+        <input required type="date" min={first} max={shiftDate(first, MAX_ADVANCE_DAYS)} value={isDate(checkIn) ? checkIn : ''}
           onChange={e => change({ checkIn: e.target.value })} />
       </label>
       <label>Ngày trả phòng
         <input required type="date" min={shiftDate(checkIn >= first ? checkIn : first, 1)}
+          max={shiftDate(checkIn >= first ? checkIn : first, MAX_NIGHTS)}
           value={isDate(checkOut) ? checkOut : ''} onChange={e => change({ checkOut: e.target.value })} />
       </label>
       <label>Số khách{room && ' (tối đa ' + room.maxGuests * selection.rooms + ')'}
