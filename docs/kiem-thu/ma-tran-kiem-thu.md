@@ -8,7 +8,7 @@ Trong bảng, các số nhà, loại phòng, hội thoại và yêu cầu là ID
 
 | Mã ca | Mô tả | Đầu vào hoặc thao tác | Kết quả mong đợi | Kết quả thực tế |
 |---|---|---|---|---|
-| TC01 | Toàn vẹn seed | Đọc thống kê, kiểm tra khóa ngoại, số phòng và người gửi | Đủ dữ liệu, đúng quan hệ, không âm phòng | Đạt. 21 người, 13 nhà, 26 loại phòng, 60 yêu cầu, 15 hội thoại, 60 tin. Không có lỗi khóa ngoại hay người gửi sai. |
+| TC01 | Toàn vẹn seed | Đọc thống kê, kiểm tra khóa ngoại, số phòng và người gửi | Đủ dữ liệu, đúng quan hệ, không âm phòng | Đạt. 21 người, 39 nhà, 66 loại phòng, 60 yêu cầu, 15 hội thoại, 60 tin. Không có lỗi khóa ngoại hay người gửi sai. |
 | TC02 | Tìm không có kết quả | `minPrice=99999999` | 200, danh sách rỗng | Đạt. Nhận `[]`. |
 | TC03 | Ngày lưu trú sai | 30/02/2030, thiếu ngày trả, hai ngày bằng nhau, trả trước nhận | Từ chối cả tìm kiếm và tạo yêu cầu sai | Đạt. Cả bốn trường hợp trả 400. |
 | TC04 | Vượt sức chứa hoặc số lượng | Loại 2 có 1 phòng cho 4 khách. Gửi 5 khách, 2 phòng hoặc 0 khách. Thử chèn 6 khách bằng SQL. | 400, DB cũng chặn vượt sức chứa | Đạt. Ba lỗi 400, trigger báo `invalid_booking`. |
@@ -75,7 +75,7 @@ Chạy bằng `npm test` trong `backend/` (tệp `test/d1.test.js`, `test/d2.tes
 | D3-05 | Nhắn tin từ yêu cầu | Khách, chủ khác và đúng chủ mở hội thoại hai lần | Đúng quyền, đúng khách và nhà, không tạo trùng | Đạt. 403, 404, đúng chủ nhận cùng ID. |
 | TC27 (v5) | Nâng lược đồ | Khôi phục bản sao v1 và v4, chạy lại khởi tạo | Giữ dữ liệu cũ và tạo bảng announcements | Đạt. user_version bằng 5, kiểm tra toàn vẹn thành công. |
 
-Sau `npm run db:reset` và `npm run db:stats` trên SQLite tạm, seed có 13 homestay, trong đó 3 nhà bật xác nhận tức thì. Có 27 yêu cầu đã chấp nhận, 15 chờ xử lý, 15 bị từ chối và 15 đã huỷ.
+Sau `npm run db:reset` và `npm run db:stats` trên SQLite tạm, seed có 39 homestay, trong đó 3 nhà bật xác nhận tức thì. Có 27 yêu cầu đã chấp nhận, 15 chờ xử lý, 15 bị từ chối và 15 đã huỷ.
 
 ## Kiểm thử giao diện
 

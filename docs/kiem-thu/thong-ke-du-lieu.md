@@ -1,17 +1,17 @@
 # Thống kê dữ liệu giả lập BanStay
 
-Kết quả `npm run db:stats` ngày 17/12/2026 trên DB mới sau `npm run db:init` và `npm run db:seed`, trước khi đăng nhập. [Lược đồ](../../backend/db/schema.sql) và [script seed](../../backend/db/seed.js) dùng dữ liệu cố định cùng hạt giống ngẫu nhiên `20261217`. Dữ liệu phục vụ thử nghiệm đồ án, không phản ánh giao dịch hay tình trạng phòng thực tế.
+Kết quả `npm run db:stats` ngày 26/12/2026 trên DB mới sau `npm run db:init` và `npm run db:seed`, trước khi đăng nhập. [Lược đồ](../../backend/db/schema.sql) và [script seed](../../backend/db/seed.js) dùng dữ liệu cố định cùng hạt giống ngẫu nhiên `20261217`. Dữ liệu phục vụ thử nghiệm đồ án, không phản ánh giao dịch hay tình trạng phòng thực tế.
 
 ## Số bản ghi
 
 | Bảng | Số lượng | Diễn giải |
 |---|---:|---|
 | users | 21 | 15 khách, 5 chủ nhà, 1 quản trị viên |
-| homestays | 13 | 13 approved, 0 pending, 0 rejected, 0 hidden |
-| room_types | 26 | Mỗi nhà có một loại phòng đôi và một loại phòng gia đình |
+| homestays | 39 | 39 approved, 0 pending, 0 rejected, 0 hidden |
+| room_types | 66 | Hạng phòng theo nguồn; 2 nhà nguồn không tả hạng phòng thì dùng phòng đôi và phòng gia đình |
 | amenities | 9 | 3 nhóm tiện nghi |
-| homestay_amenities | 39 | Liên kết nhà với tiện nghi |
-| images | 52 | 13 ảnh chính, 39 ảnh thư viện |
+| homestay_amenities | 108 | Liên kết nhà với tiện nghi |
+| images | 52 | 13 nhà có ảnh riêng; 26 nhà còn lại dùng ảnh khu vực, có ghi nhãn |
 | booking_requests | 72 | 60 yêu cầu (mỗi trạng thái 15) và 12 kỳ ở đã kết thúc để có đánh giá: chấp nhận 27, chờ/từ chối/huỷ mỗi loại 15 |
 | booking_status_history | 129 | Lần tạo và đổi trạng thái của 72 yêu cầu |
 | conversations | 15 | Hội thoại của khách và đúng chủ nhà |
@@ -39,9 +39,9 @@ Kết quả `npm run db:stats` ngày 17/12/2026 trên DB mới sau `npm run db:i
 
 | Giá tham khảo mỗi phòng mỗi đêm | Số loại phòng |
 |---|---:|
-| Dưới 300.000 đồng | 10 |
-| 300.000 đến 700.000 đồng, gồm hai đầu mút | 11 |
-| Trên 700.000 đồng | 5 |
+| Dưới 300.000 đồng | 25 |
+| 300.000 đến 700.000 đồng, gồm hai đầu mút | 19 |
+| Trên 700.000 đồng | 22 |
 
 | Nhóm tiện nghi | Số tiện nghi |
 |---|---:|
@@ -49,7 +49,17 @@ Kết quả `npm run db:stats` ngày 17/12/2026 trên DB mới sau `npm run db:i
 | Sinh hoạt | 4 |
 | Ẩm thực | 2 |
 
-Tên, khu vực và đường dẫn ảnh lấy từ 13 bản ghi trong `src/data/homestays.json`. Số điện thoại được tạo bằng dãy số bắt đầu bằng nhiều số 0. Email dùng miền `example.test`. Nhà, người dùng, yêu cầu và hội thoại mang cờ `is_demo = 1`. Mô tả nhà có tiền tố “Dữ liệu giả lập”.
+### Phần thật và phần giả lập
+
+| Phần | Nguồn |
+|---|---|
+| Tên, địa chỉ, khu vực, tiện nghi, giờ nhận/trả phòng, khoảng giá | Bài viết công khai trên MIA.vn, mỗi nhà lưu một liên kết ở trường `source`, đọc ngày 26/12/2026 |
+| Toạ độ | 13 nhà cũ giữ toạ độ đã có. Nhà mới lấy từ © OpenStreetMap contributors (ODbL); `coordsApprox` là vị trí cấp thôn hoặc đường. 4 nhà không tìm được toạ độ nên không hiện trên bản đồ |
+| Hạng phòng và giá từng hạng | Theo nguồn. Nguồn chỉ ghi khoảng giá thì gán giá thấp nhất và cao nhất cho hạng thấp nhất và cao nhất |
+| Sức chứa | Theo nguồn, hoặc suy từ loại giường: giường tập thể 1 khách, giường đôi 2 khách |
+| Số phòng nguồn không ghi, liên hệ, tài khoản, yêu cầu, tin nhắn, đánh giá, báo cáo | Giả lập |
+
+Giá là giá tham khảo tại thời điểm bài viết (2023 đến 2026), chưa được cơ sở xác nhận. Không lấy số điện thoại, email hay đánh giá thật. Số điện thoại được tạo bằng dãy số bắt đầu bằng nhiều số 0. Email dùng miền `example.test`. Nhà, người dùng, yêu cầu và hội thoại mang cờ `is_demo = 1`. Trang chi tiết ghi rõ phần nào lấy từ nguồn công khai và phần nào giả lập.
 
 ## Đối soát sau sao lưu và khôi phục
 
@@ -65,9 +75,9 @@ GET /api/homestays?area=dong-van&minPrice=100000&maxPrice=700000&guests=2&rooms=
 
 | Chỉ số | Thời gian |
 |---|---:|
-| Trung bình | 0,649 ms |
-| Trung vị (p50) | 0,608 ms |
-| Phân vị 95 (p95) | 0,807 ms |
-| Cao nhất | 1,786 ms |
+| Trung bình | 2,240 ms |
+| Trung vị (p50) | 2,251 ms |
+| Phân vị 95 (p95) | 2,697 ms |
+| Cao nhất | 2,963 ms |
 
-Môi trường chạy chặn mở cổng TCP với `EPERM`. Phép đo sử dụng HTTP trong bộ nhớ, gồm xử lý HTTP, Express, SQLite và đọc phản hồi JSON. Kết quả chưa bao gồm độ trễ mạng, không đại diện cho tải đồng thời hay tốc độ triển khai thực tế. Khi chạy trên máy cho phép mở cổng, script tự dùng HTTP qua `127.0.0.1` với cổng ngẫu nhiên và in chế độ đo.
+Đo qua HTTP trên `127.0.0.1` ngày 26/12/2026 với 39 homestay, gồm xử lý HTTP, Express, SQLite và đọc phản hồi JSON. Kết quả chưa bao gồm độ trễ mạng, không đại diện cho tải đồng thời hay tốc độ triển khai thực tế.
