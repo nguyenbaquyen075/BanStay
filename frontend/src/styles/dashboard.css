@@ -44,33 +44,31 @@
 .dash .bell{position:relative;padding:4px;flex:none;min-width:40px;min-height:40px;display:grid;place-items:center}.dash .bell .ico{width:24px;height:24px}
 .dash .sample{margin-right:24px;color:#e3f2e8;font-size:12px;gap:6px}.dash .sample .ico{width:16px}
 .dash .shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100dvh - 70px)}
-.dash .shell>aside{background:white;border-right:1px solid var(--edge)}
+.dash .shell>aside{background:#0b4526;color:white}
 .dash .side{position:sticky;top:70px;display:flex;flex-direction:column;height:calc(100dvh - 70px);overflow:auto}
 .dash .side nav{padding:0 12px 16px;display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
-.dash .side-group{margin:14px 12px 4px;color:#63716b;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
-.dash .side-toggle{margin:12px 12px 0;padding:8px 13px;color:var(--muted);border-radius:8px;font-size:14px}
-.dash .side-toggle:hover,.dash .side-user:hover{background:var(--soft);color:var(--green)}
-.dash .side-user{border:1px solid var(--edge);border-radius:12px;margin:auto 12px 16px;padding:12px;font-size:13px}
-.dash .side-user b,.dash .side-user small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dash .side-user small{font-size:12px;color:var(--muted)}
-.dash .side-user .side-text{min-width:0}
+.dash .side-group{margin:14px 12px 4px;color:#a9cdb8;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.dash .side-toggle{margin:12px 12px 0;padding:8px 13px;color:#dcebe2;border-radius:8px;font-size:14px}
+.dash .side-toggle:hover{background:#ffffff1a;color:white}
+.dash .side :focus-visible{outline-color:var(--sun);outline-offset:-3px}
 @media(min-width:1001px){
   .dash .side nav{min-height:0;overflow:auto;overscroll-behavior:contain}
-  .dash .side-user,.dash .side-toggle{flex:none}
+  .dash .side-toggle{flex:none}
   .dash .shell.collapsed{grid-template-columns:80px minmax(0,1fr)}
   .dash .collapsed .side :is(.side-text,.side-group){display:none}
-  .dash .collapsed .side :is(.navlink,.side-toggle,.btn,.side-user){padding-inline:0;justify-content:center;position:relative}
+  .dash .collapsed .side :is(.navlink,.side-toggle){padding-inline:0;justify-content:center;position:relative}
   .dash .collapsed .navlink .counter{position:absolute;top:0;right:0;font-size:11px;height:18px;min-width:18px;padding:0 4px}
   .dash .collapsed .side nav{padding-top:12px}
 }
-.dash .navlink{min-height:42px;font-size:13px;border-radius:10px;padding:0 13px;gap:12px;font-weight:500;color:var(--muted);white-space:nowrap}
-.dash .navlink:hover,.dash .navlink.current{background:var(--soft);color:var(--green)}
+.dash .navlink{min-height:42px;font-size:13px;border-radius:10px;padding:0 13px;gap:12px;font-weight:500;color:#dcebe2;white-space:nowrap}
+.dash .navlink:hover{background:#ffffff1a;color:white}
+.dash .navlink.current{background:var(--soft);color:var(--green)}
 .dash .navlink.current{font-weight:600}
 .dash .navlink .ico{width:21px;height:21px}
 .dash .counter{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;background:var(--sun);color:#412e03;border-radius:20px;font:600 12px 'Be Vietnam Pro',Arial,sans-serif}
 .dash .navlink .counter{margin-left:auto}
 .dash hr{border:none;border-top:1px solid var(--edge);margin:0}
-.dash .side nav .btn{margin-bottom:10px}
+.dash .side nav{scrollbar-color:#ffffff4d transparent}
 .dash main{padding:28px 32px 36px;display:flex;flex-direction:column;gap:22px;min-width:0}
 .dash h1,.dash h2,.dash h3{font-weight:700;line-height:1.35;letter-spacing:-.025em}
 .dash h1{font-size:30px}.dash h2{font-size:18px}.dash h3{font-size:15px;letter-spacing:-.01em}
@@ -315,7 +313,7 @@
 .dash .profilephoto{justify-items:center}
 .dash .profile b{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:210px}
 .dash .account-menu>div{background:var(--paper);white-space:normal}
-.dash .account-menu>div button:not(.btn){padding:10px 12px}
+.dash .alert-menu>div button:not(.btn){padding:10px 12px}
 .dash .account-menu>div .mark-all{padding:0 10px}
 .dash .alert-menu>div{width:min(410px,94vw);padding:0;right:-24px}
 .dash .alert-menu>div>.between{padding:14px 16px;gap:6px}
@@ -430,9 +428,8 @@
   .dash .shell{grid-template-columns:minmax(0,1fr);align-content:start}
   .dash .shell>aside{border:0}
   .dash .side{position:static;height:auto;overflow:visible}
-  .dash .side-group,.dash .side-toggle,.dash .side-user,.dash .profile>span:not(.avatar),.dash .profile>svg{display:none}
+  .dash .side-group,.dash .side-toggle,.dash .profile>span:not(.avatar),.dash .profile>svg{display:none}
   .dash .side nav{display:flex;overflow:auto;padding:10px 24px 10px 16px;gap:4px;scroll-snap-type:x proximity;scroll-padding-inline:16px;mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
-  .dash .side nav .btn{display:none}
   .dash .navlink{scroll-snap-align:center}
   .dash .side nav>*{flex:none;height:42px;margin:0}
   .dash .dash-top{padding:0 16px;gap:12px}

@@ -68,11 +68,11 @@ test('Quản lý – Hơn một trang: tổng, số theo trạng thái, chuyển
   const rows = () => document.querySelectorAll('table.req tbody tr');
 
   await login('chu1');
-  const db = JSON.parse(localStorage.getItem('banstay.demo.v1'));
+  const db = JSON.parse(localStorage.getItem('banstay.demo.v2'));
   const base = db.requests.find(r => r.id === 'BS-0001');
   for (let i = 10; i < 40; i++)
     db.requests.push({ ...base, id: 'BS-00' + i, status: 'pending', history: [{ status: 'pending', at: new Date(Date.now() - i * 3600000).toISOString() }] });
-  localStorage.setItem('banstay.demo.v1', JSON.stringify(db));
+  localStorage.setItem('banstay.demo.v2', JSON.stringify(db));
   const all = await app.store.management.bookings(false);
   const first = await app.store.management.bookingPage(false, { limit: 8 });
   assert.equal(first.total, all.length);

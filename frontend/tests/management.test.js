@@ -912,9 +912,9 @@ test('Số khách ngoài 1–10 trên URL vẫn hiện đúng trong ô chọn', 
 test('C2 – Yêu cầu chờ đã qua ngày nhận phòng: khoá Chấp nhận, vẫn Từ chối được', async () => {
   await login('chu1');
   await show('/quan-ly', '.dashboard');
-  const db = JSON.parse(localStorage.getItem('banstay.demo.v1'));
+  const db = JSON.parse(localStorage.getItem('banstay.demo.v2'));
   db.requests.find(r => r.id === 'BS-0001').checkIn = shiftDate(todayVN(), -1);
-  localStorage.setItem('banstay.demo.v1', JSON.stringify(db));
+  localStorage.setItem('banstay.demo.v2', JSON.stringify(db));
   await show('/quan-ly/yeu-cau/BS-0001', '.mg-timeline');
   assert.equal((await waitFor(() => button('Chấp nhận'))).disabled, true);
   assert.equal(button('Từ chối').disabled, false);
@@ -925,10 +925,10 @@ test('Tin nhắn – tải lại định kỳ không mở lại hội thoại v�
   t.mock.timers.enable({ apis: ['setInterval'] });
   await login('khach2');
   await show('/tai-khoan/tin-nhan?homestay=nha-co-chu-than', '.conversation');
-  const read = () => JSON.parse(localStorage.getItem('banstay.demo.v1'));
+  const read = () => JSON.parse(localStorage.getItem('banstay.demo.v2'));
   const db = read();
   db.conversations = [];
-  localStorage.setItem('banstay.demo.v1', JSON.stringify(db));
+  localStorage.setItem('banstay.demo.v2', JSON.stringify(db));
   const pause = () => new Promise(resolve => setTimeout(resolve, 50));
   Object.defineProperty(document, 'hidden', { configurable: true, value: true });
   t.mock.timers.tick(30000);

@@ -19,7 +19,7 @@ function storage(t) {
     else delete globalThis.localStorage;
   });
   const data = new Map();
-  const mock = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const mock = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: mock });
   return mock;
 }
@@ -56,6 +56,14 @@ test('Danh mục tĩnh, phòng mẫu và đường dẫn gửi yêu cầu cùng 
   assert.ok(result.data.data.length);
   assert.ok(result.data.data.every(h => h.areaId === homes[0].areaId && !h.hotline));
   await assert.rejects(staticApi({ url: '/homestays/khong-co' }), e => e.response.status === 404);
+});
+
+test('Trình duyệt còn dữ liệu demo cũ được nạp danh mục mới', async t => {
+  storage(t);
+  localStorage.setItem('banstay.demo.v1', JSON.stringify({ users: [], properties: [], rooms: [], requests: [], conversations: [] }));
+  const { data } = await staticApi({ url: '/homestays', params: { guests: 2, rooms: 'auto' } });
+  assert.equal(data.pagination.total, homes.length);
+  assert.equal(localStorage.getItem('banstay.demo.v1'), null);
 });
 
 test('Khoảng giá và sức chứa phải khớp cùng một loại phòng', async t => {
@@ -329,9 +337,9 @@ test('Demo – giá chốt lúc đặt, không huỷ/nhận quá ngày, ẩn nh�
   assert.equal(canCancel('pending', today), true);
   const details = await selection();
   const change = edit => {
-    const db = JSON.parse(box.getItem('banstay.demo.v1'));
+    const db = JSON.parse(box.getItem('banstay.demo.v2'));
     edit(db);
-    box.setItem('banstay.demo.v1', JSON.stringify(db));
+    box.setItem('banstay.demo.v2', JSON.stringify(db));
   };
   await signIn('khach2');
   const made = await createRequest(details);
@@ -361,7 +369,7 @@ test('Demo – giá chốt lúc đặt, không huỷ/nhận quá ngày, ẩn nh�
 
 test('Khoá chủ nhà trong demo từ chối yêu cầu chờ, báo khách; không khoá được quản trị viên', async t => {
   const mock = storage(t);
-  const read = () => JSON.parse(mock.getItem('banstay.demo.v1'));
+  const read = () => JSON.parse(mock.getItem('banstay.demo.v2'));
   const reason = 'Tài khoản chủ homestay đã bị khóa';
   await signIn('admin');
   const db = read();
@@ -376,7 +384,7 @@ test('Khoá chủ nhà trong demo từ chối yêu cầu chờ, báo khách; kh�
   assert.deepEqual(after.audit.slice(0, 1).map(a => [a.action, a.targetId]), [['user.lock', pending.ownerId]]);
   assert.ok(after.users.find(u => u.id === pending.guestId).notifications.some(n => n.title.includes(pending.id)));
   after.users.push({ ...after.users.find(u => u.id === 'admin'), id: 'admin2', email: 'admin2@banstay.example' });
-  mock.setItem('banstay.demo.v1', JSON.stringify(after));
+  mock.setItem('banstay.demo.v2', JSON.stringify(after));
   await assert.rejects(management.lock('admin2', true), { message: 'Không thể khoá tài khoản quản trị viên.' });
 
   // Khoá từ màn hình xử lý vi phạm đi cùng đường.
@@ -385,7 +393,7 @@ test('Khoá chủ nhà trong demo từ chối yêu cầu chờ, báo khách; kh�
   const home = data.properties.find(h => h.ownerId === other.id);
   data.requests.push({ ...pending, id: 'BS-LOCK', ownerId: other.id, slug: home.slug, status: 'pending', history: [] });
   data.users.find(u => u.id === 'khach1').reports = [{ id: 'r1', targetType: 'homestay', targetId: home.slug, status: 'new', createdAt: new Date().toISOString() }];
-  mock.setItem('banstay.demo.v1', JSON.stringify(data));
+  mock.setItem('banstay.demo.v2', JSON.stringify(data));
   await management.handleViolation('r1', { status: 'resolved', action: 'lock', resolution: 'Vi phạm' });
   const locked = read();
   assert.equal(locked.requests.find(r => r.id === 'BS-LOCK').status, 'rejected');
@@ -397,10 +405,10 @@ test('Số nhà theo khu vực trong demo bỏ nhà chưa có loại phòng', as
   const mock = storage(t);
   const counts = async () => (await staticApi({ url: '/areas' })).data.data;
   const before = await counts();
-  const db = JSON.parse(mock.getItem('banstay.demo.v1'));
+  const db = JSON.parse(mock.getItem('banstay.demo.v2'));
   const slug = homes[0].slug;
   db.rooms = db.rooms.filter(r => r.slug !== slug);
-  mock.setItem('banstay.demo.v1', JSON.stringify(db));
+  mock.setItem('banstay.demo.v2', JSON.stringify(db));
   const area = list => list.find(a => a.id === homes[0].areaId).count;
   assert.equal(area(await counts()), area(before) - 1);
 });
