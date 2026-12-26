@@ -61,10 +61,11 @@ export function CatalogBanner({ label, title, region, postcard, photos = slides,
 export function PostcardBanner({ label, title, postcard, photos, flight = false, badge, intro, children }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
   const count = photos.length;
   const current = photos[index];
   useEffect(() => {
-    if (paused) return;
+    if (paused || stopped) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let timer;
     function schedule() {
@@ -74,7 +75,7 @@ export function PostcardBanner({ label, title, postcard, photos, flight = false,
     schedule();
     motion.addEventListener('change', schedule);
     return () => { clearInterval(timer); motion.removeEventListener('change', schedule); };
-  }, [count, paused]);
+  }, [count, paused, stopped]);
 
   return <section className="dd-banner" aria-label={label}
     onMouseEnter={() => setPaused(true)}
@@ -101,6 +102,8 @@ export function PostcardBanner({ label, title, postcard, photos, flight = false,
       <span><Icon name="pin" />{current.name}</span>
       <button aria-label="Ảnh trước" onClick={() => setIndex((index + count - 1) % count)}><Icon name="chevron" /></button>
       <button aria-label="Ảnh tiếp theo" onClick={() => setIndex((index + 1) % count)}><Icon name="chevron" /></button>
+      <button type="button" className="dd-pause" aria-label={stopped ? 'Tiếp tục' : 'Tạm dừng'} title={stopped ? 'Tiếp tục' : 'Tạm dừng'}
+        onClick={() => setStopped(!stopped)}><span aria-hidden="true">{stopped ? '▶' : '❚❚'}</span></button>
     </div>
   </section>;
 }
