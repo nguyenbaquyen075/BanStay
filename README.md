@@ -86,6 +86,6 @@ Chạy từ thư mục gốc sau khi cài phụ thuộc cho cả hai ứng dụn
 
 ## Dữ liệu và nguồn ảnh
 
-Giá, số phòng, thông tin liên hệ và giao dịch đều là dữ liệu giả lập. Bản demo không thu tiền, đặt phòng thật hay gửi yêu cầu tới cơ sở lưu trú bên ngoài.
+Tên, địa chỉ, hạng phòng và giá tham khảo của 39 homestay lấy từ bài viết công khai trên MIA.vn, toạ độ nhà mới từ © OpenStreetMap contributors (ODbL), chưa được cơ sở xác nhận. Số phòng nguồn không ghi, thông tin liên hệ, đánh giá và giao dịch là dữ liệu giả lập. Xem [phần thật và phần giả lập](docs/kiem-thu/thong-ke-du-lieu.md#phần-thật-và-phần-giả-lập). Bản demo không thu tiền, đặt phòng thật hay gửi yêu cầu tới cơ sở lưu trú bên ngoài.
 
 Dự án sử dụng ảnh do chủ dự án cung cấp và ảnh từ Wikimedia Commons. Xem tác giả, giấy phép và liên kết ảnh gốc trong [danh sách ảnh trình chiếu](frontend/src/components/heroSlides.js) và [dữ liệu điểm đến](backend/src/data/destinations.json) với các ảnh có ghi nguồn.
