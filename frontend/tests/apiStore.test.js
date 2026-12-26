@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   login, logout, register, currentUser, search, getHomestay, roomsForDates, listMyRequests,
-  createRequest, updateRequestStatus, cancelRequest, listConversations, openConversation, sendMessage,
+  createRequest, updateRequestStatus, cancelRequest, listConversations, openConversation, sendMessage, management,
 } from '../src/lib/apiStore.js';
 
 const user = { id: 7, role: 'guest', email: 'guest1@example.test', name: 'Khách 1' };
@@ -113,7 +113,8 @@ test('Gửi đúng các trường đặt phòng, giữ lỗi 400 và 403 từ m�
 test('Tìm theo đúng bộ lọc, chọn loại phòng trả về và kiểm tra lại theo ngày', async t => {
   const { calls } = mockApi(t, ({ url }) => {
     if (url.endsWith(home.slug)) return { data: home };
-    return url.includes('guests=') ? { data: [home], pagination } : { data: [], pagination: { ...pagination, total: 0 } };
+    if (url.includes('/availability')) return { data: [] };
+    return { data: [home], pagination };
   });
   const params = { ...dates, area: home.areaId, instantBook: 'true', guests: '4', minPrice: '0', maxPrice: '500000', sort: 'price_asc' };
   const { data: [result] } = await search(params);
@@ -124,21 +125,21 @@ test('Tìm theo đúng bộ lọc, chọn loại phòng trả về và kiểm tr
   assert.equal(detail.instantBook, true);
   assert.equal(detail.rooms[0].maxGuests, 4);
   assert.equal((await roomsForDates(detail, dates))[0].available, 0);
+  assert.equal(calls.at(-1).url, `/api/homestays/${home.slug}/availability?checkIn=${dates.checkIn}&checkOut=${dates.checkOut}`);
 });
 
 test('Chỉ dùng liên hệ của chi tiết accepted, kể cả khi danh mục có liên hệ', async t => {
   const contact = { email: 'nha1@example.test', hotline: '0000000001' };
   const statuses = ['accepted', 'pending', 'cancelled', 'rejected'];
   const requests = statuses.map((status, index) => ({
-    id: index + 1, homestayId: 1, roomTypeId: 2, rooms: 1, status, ...dates,
+    id: index + 1, homestayId: 1, roomTypeId: 2, rooms: 1, status, price: 450000, area: 'Đồng Văn', image: null,
+    ...dates, contact, history: [{ toStatus: status, changedAt: '2026-12-01 08:00:00' }],
   }));
-  mockApi(t, ({ url }) => {
-    if (url.startsWith('/api/homestays')) return { data: [{ ...home, ...contact }], pagination };
-    if (url === '/api/bookings') return { data: requests };
-    const item = requests[Number(url.split('/').at(-1)) - 1];
-    return { data: { ...item, contact, history: [{ toStatus: item.status, changedAt: '2026-12-01 08:00:00' }] } };
-  });
+  const { calls } = mockApi(t, ({ url }) => url === '/api/bookings'
+    ? { data: requests } : { data: [{ ...home, ...contact }], pagination });
   const items = await listMyRequests();
+  assert.deepEqual(calls.map(c => c.url), ['/api/bookings']);
+  assert.equal(items[0].image, '/images/places/anh-cao-nguyen-da-dong-van.webp');
   assert.equal(items[0].ownerEmail, contact.email);
   assert.equal(items[0].hotline, contact.hotline);
   assert.equal(items[0].total, 900000);
@@ -153,7 +154,7 @@ test('Mở hội thoại theo ID nhà, lấy tin và gửi nội dung không t�
   const { calls } = mockApi(t, ({ url, method }) => {
     if (url.endsWith(home.slug)) return { data: home };
     if (url.startsWith('/api/homestays')) return { data: [home], pagination };
-    const item = url.endsWith('messages') ? msg : thread;
+    const item = url.endsWith('messages') ? msg : { ...thread, lastMessage: msg };
     return { data: method === 'POST' ? item : [item] };
   });
   const opened = await openConversation(home.slug);
@@ -161,6 +162,8 @@ test('Mở hội thoại theo ID nhà, lấy tin và gửi nội dung không t�
   const [chat] = await listConversations(undefined, user);
   assert.equal(chat.other, thread.ownerName);
   assert.equal(chat.messages[0].text, msg.content);
+  // Danh sách hội thoại chỉ cần một lần gọi, không tải tin và homestay riêng.
+  assert.deepEqual(calls.slice(2).map(c => c.url), ['/api/conversations']);
   assert.deepEqual(await sendMessage(opened.id, ' Xin chào '), chat.messages[0]);
   assert.equal(calls.at(-1).url, '/api/conversations/8/messages');
   assert.deepEqual(calls.at(-1).body, { content: msg.content });
@@ -237,4 +240,13 @@ test('API – Tạo yêu cầu trả ngay trạng thái đã chấp nhận, lị
   assert.equal(request.history[1].reason, 'Tự động xác nhận');
   assert.equal(request.ownerEmail, contact.email);
   assert.equal(request.hotline, contact.hotline);
+});
+
+test('Nhật ký hệ thống trả cả tổng số; xuất đủ mọi trang', async t => {
+  const { calls } = mockApi(t, ({ url }) => ({
+    data: [{ id: url.includes('page=2') ? 2 : 1 }], total: 201, page: 1, limit: 200,
+  }));
+  assert.equal((await management.audit({ q: 'an', page: 1, limit: 8 })).total, 201);
+  assert.equal(calls[0].url, '/api/admin/audit?q=an&page=1&limit=8');
+  assert.deepEqual((await management.auditAll({ q: 'an' })).map(r => r.id), [1, 2]);
 });

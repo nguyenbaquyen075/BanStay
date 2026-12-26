@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { listMyRequests, createReview, editReview, replyReview, moderateReview, homeReviews, ownerReviews, adminReviews } from '../../lib/store';
-import { Action, Badge, Data, Empty, Field, I, Metrics, Panel, Person, Search, Select, Table, Tabs, Title, date, dates, normalize, utc, useWorkspace } from './shared';
+import { Action, Badge, Data, Empty, Field, I, Metrics, Pages, Panel, Person, Search, Select, State, Table, Tabs, Title, date, dates, normalize, options, usePaged, utc, useWorkspace } from './shared';
 import { ReportButton } from './Account';
 
 function Stars({rating}){
@@ -64,26 +64,36 @@ function OwnerList({rows,retry}){
     })}</div></Panel><Panel title="Phản hồi gần đây">{replied.length?replied.slice(0,3).map(r=><div key={r.id} className="rail"><Person name={r.guestName} sub={date(r.repliedAt)+' · '+r.homestayName}/><p className="quote">{r.reply}</p></div>):<Empty>Chưa có phản hồi.</Empty>}</Panel></div>
   </div>;
 }
-function AdminList({rows,retry}){
+const stars={1:'1 sao',2:'2 sao',3:'3 sao',4:'4 sao',5:'5 sao'};
+function AdminList(){
+  const [home,setHome]=useState(''),[rating,setRating]=useState(''),[q,setQ]=useState(''),[view,setView]=useState(''),[page,setPage]=useState(1);
   const [selected,select]=useState(null);
-  return <><Table rows={rows} columns={[[ 'Homestay',r=>r.homestayName],['Khách',r=><Person name={r.guestName}/>,'guest-name'],['Sao',r=><Stars rating={r.rating}/>],['Nội dung',r=><div className="excerpt">{r.comment}{!!r.hidden&&<small>{r.hiddenReason}</small>}</div>],['Ngày',r=>date(r.createdAt),'num'],['Báo cáo',r=>r.reportCount?<span className="tag no">{r.reportCount}</span>:'—'],['Trạng thái',r=><Badge status={r.hidden?'hidden':'approved'}>{r.hidden?'Đã ẩn':'Hiện'}</Badge>],['',r=><button className="btn mini" onClick={()=>select(r)}>{r.hidden?'Hiện lại':'Ẩn'}</button>]]}/>
+  const update=set=>v=>{set(v);setPage(1);};
+  const reviews=usePaged(adminReviews,{view,home,rating,q,page,limit:8});
+  return <State resource={reviews}>{({data:rows,total,counts,homes,page:active},retry)=><section className="card">
+    <Tabs values={{'':'Tất cả',reported:'Bị báo cáo',hidden:'Đã ẩn'}} active={view} onChange={update(setView)} counts={{'':counts.total,reported:counts.reported,hidden:counts.hidden}}/>
+    <div className="filter"><Search value={q} onChange={update(setQ)} placeholder="Tìm khách, nội dung…"/><Select label="Homestay" value={home} choices={options(homes)} onChange={update(setHome)}/>
+      <Select label="Số sao" choices={stars} value={rating} onChange={update(setRating)}/></div>
+    <Table rows={rows} columns={[[ 'Homestay',r=>r.homestayName],['Khách',r=><Person name={r.guestName}/>,'guest-name'],['Sao',r=><Stars rating={r.rating}/>],['Nội dung',r=><div className="excerpt">{r.comment}{!!r.hidden&&<small>{r.hiddenReason}</small>}</div>],['Ngày',r=>date(r.createdAt),'num'],['Báo cáo',r=>r.reportCount?<span className="tag no">{r.reportCount}</span>:'—'],['Trạng thái',r=><Badge status={r.hidden?'hidden':'approved'}>{r.hidden?'Đã ẩn':'Hiện'}</Badge>],['',r=><button className="btn mini" onClick={()=>select(r)}>{r.hidden?'Hiện lại':'Ẩn'}</button>]]}/>
+    <Pages count={total} page={active} setPage={setPage}/>
     {selected&&<Action title={selected.hidden?'Hiện lại đánh giá?':'Ẩn đánh giá?'} description={selected.homestayName+' · '+selected.comment}
       label={selected.hidden?'Hiện lại':'Xác nhận ẩn'} reason={!selected.hidden&&'Lý do ẩn *'} danger={!selected.hidden}
-      run={v=>moderateReview(selected.id,!selected.hidden,v.reason?.trim())} close={()=>select(null)} done={retry} success="Đã cập nhật trạng thái đánh giá."/>}</>;
+      run={v=>moderateReview(selected.id,!selected.hidden,v.reason?.trim())} close={()=>select(null)} done={retry} success="Đã cập nhật trạng thái đánh giá."/>}
+  </section>}</State>;
 }
 export default function Reviews(){
   const {admin,guest}=useWorkspace();
+  return <><Title>{guest?'Đánh giá của tôi':'Đánh giá'}</Title>{guest?<GuestReviews/>:admin?<AdminList/>:<OwnerReviews/>}</>;
+}
+function OwnerReviews(){
   const [home,setHome]=useState(''),[rating,setRating]=useState(''),[q,setQ]=useState(''),[view,setView]=useState('');
-  return <><Title>{guest?'Đánh giá của tôi':'Đánh giá'}</Title>
-    {guest?<GuestReviews/>:<Data load={admin?adminReviews:ownerReviews}>{(rows,retry)=>{
-      const filtered=rows.filter(r=>(!home||String(r.homestayId)===home)&&(!rating||r.rating===+rating)&&normalize([r.homestayName,r.guestName,r.comment]).includes(normalize(q))&&(!view||(admin?(view==='reported'?r.reportCount>0:!!r.hidden):!r.reply)));
-      const average=rows.length?(rows.reduce((n,r)=>n+r.rating,0)/rows.length).toFixed(1):'—';
-      return <>{!admin&&<Metrics items={[[ 'star','Điểm trung bình',average],['document','Đánh giá',rows.length],['chat','Chưa phản hồi',rows.filter(r=>!r.reply).length]]}/>}
-        <section className="card">{admin&&<Tabs values={{'':'Tất cả',reported:'Bị báo cáo',hidden:'Đã ẩn'}} active={view} onChange={setView} counts={{'':rows.length,reported:rows.filter(r=>r.reportCount>0).length,hidden:rows.filter(r=>r.hidden).length}}/>}
-          <div className="filter"><Search value={q} onChange={setQ} placeholder="Tìm khách, nội dung…"/><Select label="Homestay" value={home} choices={Object.fromEntries(rows.map(r=>[r.homestayId,r.homestayName]))} onChange={setHome}/>
-            <Select label="Số sao" choices={{1:'1 sao',2:'2 sao',3:'3 sao',4:'4 sao',5:'5 sao'}} value={rating} onChange={setRating}/>
-            {!admin&&<label className="row sm"><input type="checkbox" checked={!!view} onChange={e=>setView(e.target.checked?'pending':'')}/>Chưa phản hồi</label>}
-          </div>{admin&&<AdminList rows={filtered} retry={retry}/>}
-        </section>{!admin&&<OwnerList rows={filtered} retry={retry}/>}</>;
-    }}</Data>}</>;
+  return <Data load={ownerReviews}>{(rows,retry)=>{
+    const filtered=rows.filter(r=>(!home||String(r.homestayId)===home)&&(!rating||r.rating===+rating)&&normalize([r.homestayName,r.guestName,r.comment]).includes(normalize(q))&&(!view||!r.reply));
+    const average=rows.length?(rows.reduce((n,r)=>n+r.rating,0)/rows.length).toFixed(1):'—';
+    return <><Metrics items={[[ 'star','Điểm trung bình',average],['document','Đánh giá',rows.length],['chat','Chưa phản hồi',rows.filter(r=>!r.reply).length]]}/>
+      <section className="card"><div className="filter"><Search value={q} onChange={setQ} placeholder="Tìm khách, nội dung…"/><Select label="Homestay" value={home} choices={Object.fromEntries(rows.map(r=>[r.homestayId,r.homestayName]))} onChange={setHome}/>
+          <Select label="Số sao" choices={stars} value={rating} onChange={setRating}/>
+          <label className="row sm"><input type="checkbox" checked={!!view} onChange={e=>setView(e.target.checked?'pending':'')}/>Chưa phản hồi</label>
+        </div></section><OwnerList rows={filtered} retry={retry}/></>;
+  }}</Data>;
 }

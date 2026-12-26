@@ -27,7 +27,7 @@ test('Lọc theo khoảng cách chưa làm tròn, bao gồm mốc 5 km, bỏ t�
 test('Dữ liệu Hà Giang – chọn Phố cổ Đồng Văn, giữ cờ vị trí gần đúng và bộ lọc khác', () => {
   const place = destinations.find(p => p.name === 'Phố cổ Đồng Văn');
   const { matches } = homesAround(place, homes);
-  assert.deepEqual(matches.map(m => m.home.name), ['Nhà cổ Homestay Chú Thân', 'Bụi Homestay Đồng Văn']);
+  assert.deepEqual(matches.map(m => m.home.name), ['Nhà cổ Homestay Chú Thân', 'Đồng Văn Cliffside House', 'Bụi Homestay Đồng Văn']);
   assert.equal(matches[0].home.coordsApprox, true);
   assert.deepEqual(homesAround(place, [matches[1].home]).matches, [matches[1]]);
 });
@@ -37,7 +37,7 @@ test('Không có nhà trong vòng tròn chỉ gợi ý tối đa ba nhà gần n
   const { matches, suggestions } = homesAround(place, homes);
   assert.deepEqual(matches, []);
   assert.equal(suggestions.length, 3);
-  const nearest = homes.map(h => distanceKm(place, h)).sort((a, b) => a - b).slice(0, 3);
+  const nearest = homes.filter(h => h.lat != null).map(h => distanceKm(place, h)).sort((a, b) => a - b).slice(0, 3);
   assert.deepEqual(suggestions.map(m => m.km), nearest);
   assert.ok(nearest[0] > 5);
   assert.equal(homesAround(place, [homes[0], {}]).suggestions.length, 1);

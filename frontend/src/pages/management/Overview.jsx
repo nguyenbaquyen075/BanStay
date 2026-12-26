@@ -56,7 +56,7 @@ function GuestOverview({rows,unread}){
         {trip.area&&<span className="row sm"><I name="pin"/>{trip.area}, Hà Giang</span>}
         <div className="row sm"><I name="calendar"/>{dates(trip)} · {nights(trip)} đêm</div><div className="row sm"><I name="bed"/>{trip.roomName} · {trip.guests} khách</div><hr/>
         <Person name="Chủ homestay" sub={trip.hotline||trip.ownerEmail}/><div className="row wrap">
-          <Link className="btn primary" to={base+'/tin-nhan?homestay='+trip.slug}><I name="chat"/>Nhắn tin</Link>
+          <Link className="btn" to={base+'/tin-nhan?homestay='+trip.slug}><I name="chat"/>Nhắn tin</Link>
           <Link className="btn" to={'/homestays/'+trip.slug+'#vi-tri'}><I name="map"/>Xem bản đồ</Link></div>
       </div></div>:<Empty icon="calendar">Chưa có chuyến sắp tới.</Empty>}
     </section><Panel title="Homestay yêu thích" className="saved" action={<Link className="link" to={base+'/yeu-thich'}>Xem tất cả</Link>}>
@@ -97,7 +97,7 @@ function OwnerOverview({homes,rows,unread,reviews}){
   const guests=next.filter(r=>r.checkIn<shiftDate(todayVN(),7)).reduce((n,r)=>n+r.guests,0);
   const arrivals=key=>rows.filter(r=>r.status==='accepted'&&r[key]===todayVN()).reduce((n,r)=>n+r.guests,0);
   return <><Title action={<><input type="month" aria-label="Tháng trên lịch phòng" className="choice" value={day.slice(0,7)} onChange={e=>{if(e.target.value)setDay(e.target.value+'-01');}}/><Link className="btn primary" to="/quan-ly/homestay/tao"><I name="plus"/>Thêm homestay</Link></>}>Tổng quan</Title>
-    <Metrics items={[[ 'home','Homestay của tôi',homes.length,'/quan-ly/homestay'],['clock','Yêu cầu chờ xử lý',pending.length,'/quan-ly/yeu-cau?status=pending'],['users','Khách sắp đến (7 ngày)',guests,'/quan-ly/yeu-cau?status=accepted&arrival=next'],['chat','Tin nhắn chưa đọc',unread,'/quan-ly/tin-nhan']]}/>
+    <Metrics items={[[ 'home','Homestay của tôi',homes.length,'/quan-ly/homestay'],['clock','Yêu cầu chờ xử lý',pending.length,'/quan-ly/yeu-cau?status=pending'],['users','Khách sắp đến (7 ngày)',guests,'/quan-ly/yeu-cau?status=accepted&arrival=next&to='+shiftDate(todayVN(),6)],['chat','Tin nhắn chưa đọc',unread,'/quan-ly/tin-nhan']]}/>
     <div className="grid split"><Week {...{day,setDay,homes,rows}}/><Tasks items={[[ 'clock','Yêu cầu chờ xử lý',pending.length,'/quan-ly/yeu-cau?status=pending'],['calendar','Khách nhận phòng hôm nay',arrivals('checkIn'),'/quan-ly/lich-phong'],['arrow','Khách trả phòng hôm nay',arrivals('checkOut'),'/quan-ly/lich-phong'],['star','Đánh giá chưa phản hồi',reviews.filter(r=>!r.reply).length,'/quan-ly/danh-gia'],['chat','Tin nhắn chưa đọc',unread,'/quan-ly/tin-nhan']]}>
       {pending.length>0&&<Link className="notice" to={'/quan-ly/yeu-cau/'+pending[0].id}><I name="clock"/>Yêu cầu #{pending[0].id} chờ từ {time(pending[0].createdAt)}</Link>}
       {rejected.map(h=><Link key={h.id} className="notice err" to={'/quan-ly/homestay/'+h.id}>{h.name} · {h.reason||'Bị từ chối, cần sửa'}</Link>)}
@@ -105,17 +105,21 @@ function OwnerOverview({homes,rows,unread,reviews}){
     <Panel title="Khách sắp đến">{next.length?next.slice(0,5).map(r=><Link className="between wrap" key={r.id} to={'/quan-ly/yeu-cau/'+r.id}><Person name={r.guestName} sub={r.homestayName+' · '+r.roomName}/>{dates(r)}</Link>):<Empty>Chưa có khách sắp đến.</Empty>}</Panel>
   </>;
 }
-function AdminOverview({homes,rows,stats,users,areas}){
-  const pending=homes.filter(h=>h.status==='pending'),owners=options(users);
+function AdminOverview({homes,stats,users,areas}){
+  const {notify}=useAccount();
+  const pending=homes.filter(h=>h.status==='pending');
   const counts=countBy(homes,'areaId');
-  const locked=users.filter(u=>u.locked).length;
-  return <><Title action={<CSV rows={rows}/>}>Tổng quan</Title>
-    <Metrics items={[[ 'users','Người dùng',users.length,'/quan-tri/nguoi-dung',(stats.users.guest||0)+' khách · '+(stats.users.owner||0)+' chủ · '+(stats.users.admin||0)+' QT'],['home','Homestay',homes.length,'/quan-tri/kiem-duyet?status=',pending.length+' chờ duyệt'],['document','Yêu cầu đặt chỗ',rows.length,'/quan-tri/yeu-cau'],['flag','Báo cáo vi phạm mới',stats.reports?.new||0,'/quan-tri/bao-cao-vi-pham',(stats.reports?.processing||0)+' đang xử lý']]}/>
+  const requests=Object.values(stats.bookings).reduce((a,b)=>a+b,0);
+  async function download(){
+    try{exportBookings(await api.bookings(true));}catch(e){notify(e.message,true);}
+  }
+  return <><Title action={<button className="btn" disabled={!requests} onClick={download}><I name="download"/>Xuất CSV</button>}>Tổng quan</Title>
+    <Metrics items={[[ 'users','Người dùng',users.total,'/quan-tri/nguoi-dung',(stats.users.guest||0)+' khách · '+(stats.users.owner||0)+' chủ · '+(stats.users.admin||0)+' QT'],['home','Homestay',homes.length,'/quan-tri/kiem-duyet?status=',pending.length+' chờ duyệt'],['document','Yêu cầu đặt chỗ',requests,'/quan-tri/yeu-cau'],['flag','Báo cáo vi phạm mới',stats.reports?.new||0,'/quan-tri/bao-cao-vi-pham',(stats.reports?.processing||0)+' đang xử lý']]}/>
     <div className="grid admincharts"><Donut counts={stats.bookings} title="Yêu cầu theo trạng thái"/>
       <Panel title="Homestay theo khu vực" className="regions"><div className="rail">{areas.map(a=><div className="row sm" key={a.id}><span className="area-name">{a.name}</span><div className="track grow"><span style={{width:percent(counts[a.id]||0,Math.max(1,...Object.values(counts)))}}/></div><b>{counts[a.id]||0}</b></div>)}</div></Panel>
-      <Tasks items={[[ 'home','Homestay chờ duyệt',pending.length,'/quan-tri/kiem-duyet'],['flag','Báo cáo vi phạm mới',stats.reports?.new||0,'/quan-tri/bao-cao-vi-pham'],['star','Đánh giá bị báo cáo',stats.reportedReviews||0,'/quan-tri/danh-gia'],['lock','Tài khoản bị khoá',locked,'/quan-tri/nguoi-dung']]}/>
+      <Tasks items={[[ 'home','Homestay chờ duyệt',pending.length,'/quan-tri/kiem-duyet'],['flag','Báo cáo vi phạm mới',stats.reports?.new||0,'/quan-tri/bao-cao-vi-pham'],['star','Đánh giá bị báo cáo',stats.reportedReviews||0,'/quan-tri/danh-gia'],['lock','Tài khoản bị khoá',users.locked,'/quan-tri/nguoi-dung']]}/>
     </div><section className="card"><div className="cardhead between wrap"><h2>Homestay chờ kiểm duyệt</h2><Link className="link" to="/quan-tri/kiem-duyet">Xem tất cả <I name="right"/></Link></div>
-      <Table rows={pending.slice(0,5)} empty="Không có homestay chờ kiểm duyệt." columns={[[ 'Homestay',h=><Person name={h.name} src={h.image}/>],['Chủ homestay',h=>owners[h.ownerId]],['Khu vực',h=>h.area],['Thao tác',h=><Link className="btn mini" to={'/quan-tri/kiem-duyet/'+h.id}>Xem & duyệt</Link>]]}/>
+      <Table rows={pending.slice(0,5)} empty="Không có homestay chờ kiểm duyệt." columns={[[ 'Homestay',h=><Person name={h.name} src={h.image}/>],['Chủ homestay',h=>h.ownerName],['Khu vực',h=>h.area],['Thao tác',h=><Link className="btn mini" to={'/quan-tri/kiem-duyet/'+h.id}>Xem & duyệt</Link>]]}/>
     </section></>;
 }
 export function Overview(){
@@ -123,7 +127,7 @@ export function Overview(){
   const {unread}=useAccount();
   const load=useCallback(async signal=>{
     const [rows,homes,reviews,stats,users,areas]=await Promise.all([
-      guest?listMyRequests(signal):api.bookings(admin,signal),!guest&&api.homes(admin,signal),owner&&ownerReviews(signal),admin&&api.stats(signal),admin&&api.users(signal),admin&&api.areas(signal)
+      guest?listMyRequests(signal):!admin&&api.bookings(false,signal),!guest&&api.homes(admin,signal),owner&&ownerReviews(signal),admin&&api.stats(signal),admin&&api.userPage({limit:1},signal).then(r=>r.counts),admin&&api.areas(signal)
     ]);
     return {rows,homes,reviews,stats,users,areas};
   },[admin,guest,owner]);
@@ -155,11 +159,12 @@ function Month({day,setDay,room,home,rows,week}){
     // Số phòng đã dùng gồm cả phòng bị chặn (máy chủ đã cộng vào khả dụng).
     const used=d=>stock.spans.find(s=>s.start<=d&&d<s.end)?.occupied||0;
     const blockedOn=d=>blocks.filter(b=>b.startDate<=d&&d<b.endDate);
+    const booked = d => used(d) - blockedOn(d).reduce((total, block) => total + block.rooms, 0);
     return <div className="grid split start"><Panel title={week?dates({checkIn:start,checkOut:shiftDate(start,6)}):'Tháng '+day.slice(5,7)+'/'+day.slice(0,4)} action={<Arrows onMove={n=>setDay(week?shiftDate(day,n*7):monthOffset(day,n))}><button className="btn mini" onClick={()=>setDay(todayVN())}>Hôm nay</button></Arrows>}>
-      <div className="month">{weekdays.map(w=><div key={w} className="weekday">{w}</div>)}{days(start,(Date.parse(end)-Date.parse(start))/86400000).map(d=><button key={d} className={'date '+(!week&&first(d)!==first(day)?'other':used(d)===stock.quantity?'full':used(d)?'occupied':'')+(blockedOn(d).length?' blocked':'')+(d===day?' chosen':'')} onClick={()=>setDay(d)} aria-label={displayDate(d)+', '+used(d)+'/'+stock.quantity+' phòng'}><b>{+d.slice(-2)}</b><small>{used(d)}/{stock.quantity}<span> phòng</span></small></button>)}</div>
+      <div className="month">{weekdays.map(w=><div key={w} className="weekday">{w}</div>)}{days(start,(Date.parse(end)-Date.parse(start))/86400000).map(d=><button key={d} className={'date '+(!week&&first(d)!==first(day)?'other':used(d)===stock.quantity?'full':booked(d)?'occupied':'')+(blockedOn(d).length?' blocked':'')+(d===day?' chosen':'')} onClick={()=>setDay(d)} aria-label={displayDate(d)+', đã nhận '+booked(d)+'/'+stock.quantity+' phòng, còn '+(stock.quantity-used(d))}><b>{+d.slice(-2)}</b><small>{booked(d)}/{stock.quantity}<span> phòng</span></small></button>)}</div>
       <div className="legend wrap">Đã nhận / tổng số phòng <span className="row tight"><i className="swatch empty"/>Trống</span><span className="row tight"><i className="swatch occupied"/>Có khách</span><span className="row tight"><i className="swatch full"/>Kín phòng</span><span className="row tight"><i className="swatch blocked"/>Bị chặn</span></div>
     </Panel><Panel title={displayDate(day)} action={<Badge status={used(day)===stock.quantity?'rejected':'accepted'}>{used(day)===stock.quantity?'Kín phòng':'Còn phòng'}</Badge>}>
-      <div className="soft"><b>{home.name}</b><p>{room.name} · {used(day)}/{stock.quantity} phòng</p></div>
+      <div className="soft"><b>{home.name}</b><p>{room.name} · Đã nhận {booked(day)}/{stock.quantity} phòng · Còn {stock.quantity-used(day)} phòng</p></div>
       <hr/><div className="between wrap"><h3>Ngày bị chặn</h3><button className="btn mini" onClick={()=>setBlocking(true)}>Chặn ngày</button></div>
       {blockedOn(day).length?blockedOn(day).map(b=><div key={b.id} className="between sm"><span>{dates({checkIn:b.startDate,checkOut:b.endDate})} · {b.rooms} phòng · {blockReasons[b.reason]}{b.note?' · '+b.note:''}</span><button className="btn mini" onClick={()=>setUnblock(b)}>Bỏ chặn</button></div>):<small>Không chặn phòng trong ngày.</small>}
       {blocking&&<Action title={'Chặn ngày · '+room.name} label="Chặn ngày" close={()=>setBlocking(false)} done={reload} success="Đã chặn ngày."
@@ -194,20 +199,12 @@ function MonthlyChart({end,rows}){
     <div className="row wrap center">{Object.entries(statuses).map(([k,v])=><span key={k} className="row tight xs"><i className="swatch" style={{background:colors[k]}}/>{v}</span>)}</div>
   </Panel>;
 }
-function ResponseTime({rows}){
-  const load=useCallback(async signal=>{
-    const pending=rows.filter(r=>r.status!=='pending');
-    const values=[];
-    for(let i=0;i<pending.length;i+=6){
-      const details=await Promise.all(pending.slice(i,i+6).map(r=>api.booking(false,r.id,signal)));
-      for(const r of details){
-        const event=r.history.find(v=>['accepted','rejected'].includes(v.toStatus));
-        if(event)values.push(Date.parse(utc(event.changedAt))-Date.parse(utc(r.createdAt)));
-      }
-    }
-    return values.length?(values.reduce((a,b)=>a+b,0)/values.length/3600000).toLocaleString('vi-VN',{maximumFractionDigits:1})+' giờ':'—';
-  },[rows]);
-  return <Data load={load}>{value=>value}</Data>;
+function responseTime(rows){
+  const values=rows.flatMap(r=>{
+    const event=r.history.find(v=>['accepted','rejected'].includes(v.toStatus));
+    return event?[Date.parse(utc(event.changedAt))-Date.parse(utc(r.createdAt))]:[];
+  });
+  return values.length?(values.reduce((a,b)=>a+b,0)/values.length/3600000).toLocaleString('vi-VN',{maximumFractionDigits:1})+' giờ':'—';
 }
 export function Activity(){
   const [from,setFrom]=useState(first(todayVN())),[to,setTo]=useState(shiftDate(monthOffset(todayVN(),1),-1));
@@ -222,7 +219,7 @@ export function Activity(){
     });
     return <><Title action={<><label className="row sm">Từ <input type="date" className="choice" value={from} onChange={e=>setFrom(e.target.value)}/></label><label className="row sm">đến <input type="date" className="choice" value={to} min={from} onChange={e=>setTo(e.target.value)}/></label><CSV rows={valid?period:[]}/></>}>Báo cáo hoạt động</Title>
       {!valid?<p className="notice err">Vui lòng chọn khoảng ngày hợp lệ.</p>:<>
-        <Metrics items={[[ 'document','Yêu cầu',period.length],['graph','Tỷ lệ chấp nhận',percent(counts.accepted||0,period.length)],['bed','Công suất phòng',occupancy(rows,homes,from,end)],['clock','Phản hồi trung bình',<ResponseTime rows={period}/>]]}/>
+        <Metrics items={[[ 'document','Yêu cầu',period.length],['graph','Tỷ lệ chấp nhận',percent(counts.accepted||0,period.length)],['bed','Công suất phòng',occupancy(rows,homes,from,end)],['clock','Phản hồi trung bình',responseTime(period)]]}/>
         <div className="grid reports"><MonthlyChart rows={rows} end={to}/><Donut counts={counts} title="Trạng thái yêu cầu"/></div>
         <section className="card"><div className="cardhead"><h2>Hoạt động theo homestay</h2></div><Table rows={summary} columns={[[ 'Homestay',h=><Person name={h.name} sub={h.area} src={h.image}/>],['Yêu cầu',h=>h.total],['Chấp nhận',h=>h.counts.accepted||0],['Từ chối',h=>h.counts.rejected||0],['Huỷ',h=>h.counts.cancelled||0],['Công suất',h=>h.usage],['Đánh giá',h=>h.rating??'—']]}/></section>
         <p className="sm muted">Tỷ lệ chấp nhận tính trên tất cả yêu cầu gửi trong kỳ. Công suất tính theo số đêm phòng đã nhận trong kỳ trên tổng số đêm phòng theo số lượng hiện tại. Thời gian phản hồi tính đến lần chấp nhận hoặc từ chối đầu tiên.</p>

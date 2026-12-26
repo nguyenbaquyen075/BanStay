@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
+import useReveal from '../hooks/useReveal';
 
 const explore = [['/homestay', 'Homestay'], ['/diem-den', 'Điểm đến'], ['/trai-nghiem', 'Trải nghiệm'], ['/trai-nghiem?view=tours', 'Tour gợi ý']];
 const areas = [['tp-ha-giang', 'TP Hà Giang'], ['yen-minh', 'Yên Minh'], ['dong-van', 'Đồng Văn'], ['lung-cu', 'Lũng Cú'], ['meo-vac', 'Mèo Vạc'], ['du-gia', 'Du Già']];
 
 export default function Footer() {
-  return <footer className="site-footer">
+  const reveal = useReveal('.site-footer-inner > *, .site-footer-bottom');
+  return <footer className="site-footer" ref={reveal}>
     <div className="site-footer-inner">
       <div className="site-footer-brand">
         <Link className="brand" to="/">

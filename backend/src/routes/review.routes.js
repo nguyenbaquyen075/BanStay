@@ -9,17 +9,19 @@ const router = Router();
 const EDIT_DAYS = 7;
 const getReview = (db, key) => found(db.prepare(reviewSelect + ' WHERE v.id=?').get(key));
 
+const publicReview = `v.hidden=0 AND b.status='accepted' AND h.status='approved'
+  AND NOT EXISTS(SELECT 1 FROM users o WHERE o.id=h.owner_id AND o.locked=1)`;
 // Danh sách công khai theo homestay, bỏ đánh giá đã bị ẩn.
 router.get('/homestay/:homestayId', (req, res) => {
   const key = id(req.params.homestayId);
   const data = req.db
-    .prepare(reviewSelect + ' WHERE h.id=? AND v.hidden=0 ORDER BY v.id DESC')
+    .prepare(`${reviewSelect} WHERE h.id=? AND ${publicReview} ORDER BY v.id DESC`)
     .all(key)
-    .map(({ hiddenReason, ...review }) => review);
+    .map(({ hiddenReason, guestId, bookingId, ...review }) => review);
   const summary = req.db
     .prepare(
       `SELECT count(*) count, round(avg(v.rating),1) average FROM reviews v JOIN booking_requests b ON b.id=v.booking_id
-    JOIN room_types r ON r.id=b.room_type_id WHERE r.homestay_id=? AND v.hidden=0`,
+    JOIN room_types r ON r.id=b.room_type_id JOIN homestays h ON h.id=r.homestay_id WHERE h.id=? AND ${publicReview}`,
     )
     .get(key);
   res.json({ data, summary });

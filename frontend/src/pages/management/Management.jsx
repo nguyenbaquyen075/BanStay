@@ -78,6 +78,8 @@ export default function Management(){
   const admin=user.role==='admin',guest=user.role==='guest',owner=user.role==='owner';
   const [revision,revise]=useState(0);
   const pending=useResource(useCallback(async signal=>{
+    // Chủ nhà lấy tổng từ máy chủ; danh sách của khách không phân trang.
+    if(!admin&&!guest)return (await api.bookingPage(false,{status:'pending',limit:1},signal)).total;
     const rows=admin?await api.homes(true,signal):await api.bookings(false,signal);
     return rows.filter(r=>r.status==='pending').length;
   },[admin,pathname,revision]));

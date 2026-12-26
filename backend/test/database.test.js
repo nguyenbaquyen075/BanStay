@@ -1,3 +1,4 @@
+import './env.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -56,16 +57,20 @@ test('TC27 – Khởi tạo, seed, sao lưu, reset và khôi phục DB', (t) => 
     assert.ok(readdirSync(folder).some((name) => name.startsWith('before-' + action)));
   }
   const legacy = new DatabaseSync(join(folder, file));
+  legacy.exec(`DROP INDEX login_ip; DROP INDEX login_at; DROP TABLE rate_hits;
+    ALTER TABLE booking_requests DROP COLUMN price; PRAGMA user_version=5;`);
+  run('restore', [join(folder, file)]);
+  assert.equal(read('SELECT count(*) n FROM booking_requests WHERE price IS NULL').n, 0);
   legacy.exec('DROP TABLE announcements; PRAGMA user_version=4;');
   run('restore', [join(folder, file)]);
-  assert.equal(read('PRAGMA user_version').user_version, 5);
+  assert.equal(read('PRAGMA user_version').user_version, 6);
   assert.equal(read('SELECT count(*) n FROM announcements').n, 0);
   legacy.exec(`DROP TRIGGER record_user_creation;
     DROP TABLE user_creation; DROP TABLE moderation_log; DROP TABLE booking_reasons;
     DROP TABLE lock_log; DROP TABLE message_reads; PRAGMA user_version=1;`);
   legacy.close();
   run('restore', [join(folder, file)]);
-  assert.equal(read('PRAGMA user_version').user_version, 5);
+  assert.equal(read('PRAGMA user_version').user_version, 6);
   assert.equal(read('SELECT count(*) n FROM announcements').n, 0);
   assert.equal(read('SELECT count(*) n FROM user_creation').n, 0);
   assert.equal(read('SELECT name FROM users WHERE id=1').name, 'Bản đã sửa');

@@ -30,14 +30,17 @@ function validateBackup(source) {
     const additions = new Set(['user_creation', 'record_user_creation', 'booking_reasons',
       'moderation_log', 'moderation_home', 'lock_log', 'message_reads']);
     const previous = version(source);
-    const legacy = previous === 1 || previous === 4;
-    const required = objects(expected).filter(row =>
-      !(previous === 1 && additions.has(row.name)) && !(legacy && row.name === 'announcements'));
+    const legacy = [1, 4, 5].includes(previous);
+    // Chỉ mục và bảng giới hạn tốc độ thêm ở v6; bản sao cũ có thể chưa có.
+    const v6 = new Set(['login_ip', 'login_at', 'rate_hits', 'rate_key']);
+    const known = rows => rows.filter(row => !(legacy && v6.has(row.name)));
+    const required = known(objects(expected)).filter(row =>
+      !(previous === 1 && additions.has(row.name)) && !([1, 4].includes(previous) && row.name === 'announcements'));
     if (
       source.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok' ||
       source.prepare('PRAGMA foreign_key_check').get() ||
       (!legacy && version(source) !== version(expected)) ||
-      JSON.stringify(objects(source)) !== JSON.stringify(required)
+      JSON.stringify(known(objects(source))) !== JSON.stringify(required)
     ) throw Error('Bản sao bị lỗi hoặc không đúng lược đồ BanStay.');
     if (legacy) initialize(source);
   } finally {

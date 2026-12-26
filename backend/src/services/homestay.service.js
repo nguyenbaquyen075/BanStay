@@ -1,10 +1,16 @@
 import areas from '../data/areas.json' with { type: 'json' };
 import { check, dates, integer } from '../validate.js';
+import { peak } from '../availability.js';
 
 export const areaNames = new Map(areas.map(({ id, name }) => [id, name]));
+// Công khai = đã duyệt và chủ nhà không bị khoá.
+export const publicHome = `h.status='approved' AND NOT EXISTS(SELECT 1 FROM users o WHERE o.id=h.owner_id AND o.locked=1)`;
+// Nhà tạm ngừng không vào tìm kiếm; trang chi tiết vẫn mở được.
+const notPaused = `coalesce(json_extract(h.details,'$.paused'),0)=0`;
 export function findAreas(db) {
   const rows = db
-    .prepare("SELECT area_id,count(*) AS n FROM homestays WHERE status='approved' GROUP BY area_id")
+    .prepare(`SELECT area_id,count(*) AS n FROM homestays h WHERE ${publicHome} AND ${notPaused}
+      AND EXISTS(SELECT 1 FROM room_types r WHERE r.homestay_id=h.id) GROUP BY area_id`)
     .all();
   return areas.map((area) => ({ ...area, count: rows.find((row) => row.area_id === area.id)?.n ?? 0 }));
 }
@@ -44,7 +50,7 @@ export function findAll(db, user, query = {}) {
   const filters = {
     areas: split(area),
     guests: number(guests, 1),
-    rooms: number(rooms, 1),
+    rooms: rooms === 'auto' ? 'auto' : number(rooms, 1),
     min: number(minPrice, 0, 0),
     max: number(maxPrice, Number.MAX_SAFE_INTEGER, 0),
     checkIn,
@@ -62,7 +68,8 @@ export function findAll(db, user, query = {}) {
   const size = Math.min(number(limit, 50), 50);
   const result = listings(db, user, { filters }).filter(
     (home) =>
-      (instantBook !== 'true' || (home.instantBook && !home.paused)) &&
+      !home.paused &&
+      (instantBook === undefined || home.instantBook === (instantBook === 'true')) &&
       (home.rating ?? 0) >= rating &&
       wanted.every((name) => home.amenities.some((a) => a.toLowerCase() === name)),
   );
@@ -75,30 +82,31 @@ export function findAll(db, user, query = {}) {
 }
 
 // Dùng chung phép chiếu dữ liệu cho tìm kiếm, chi tiết và trang quản lý.
-export function listings(db, user, { filters, slug, ownerId, id, status, manage = false } = {}) {
+export function listings(db, user, { filters, slug, ownerId, id, ids, status, manage = false } = {}) {
   const where = [];
   const values = [];
   function add(clause, ...args) {
     where.push(clause);
     values.push(...args);
   }
-  if (!manage) add("h.status='approved'");
+  if (!manage) add(publicHome);
   if (status) add('h.status=?', status);
   if (slug) add('h.slug=?', slug);
   if (ownerId) add('h.owner_id=?', ownerId);
   if (id) add('h.id=?', id);
+  if (ids) add('h.id IN (SELECT value FROM json_each(?))', JSON.stringify(ids));
   if (filters?.areas.length)
     add('h.area_id IN (SELECT value FROM json_each(?))', JSON.stringify(filters.areas));
   const homes = db
     .prepare(
       `SELECT h.*, ${manage ? `(SELECT reason FROM moderation_log WHERE homestay_id=h.id
-      ORDER BY id DESC LIMIT 1) AS reason,` : ''} EXISTS(SELECT 1 FROM booking_requests b
+      ORDER BY id DESC LIMIT 1) AS reason,(SELECT name FROM users WHERE id=h.owner_id) AS owner_name,` : ''} EXISTS(SELECT 1 FROM booking_requests b
     JOIN room_types r ON r.id=b.room_type_id WHERE b.guest_id=? AND b.status='accepted'
     AND r.homestay_id=h.id) AS allowed,
     (SELECT round(avg(v.rating),1) FROM reviews v JOIN booking_requests b ON b.id=v.booking_id
-      JOIN room_types r ON r.id=b.room_type_id WHERE r.homestay_id=h.id AND v.hidden=0) AS rating,
+      JOIN room_types r ON r.id=b.room_type_id WHERE r.homestay_id=h.id AND b.status='accepted' AND v.hidden=0) AS rating,
     (SELECT count(*) FROM reviews v JOIN booking_requests b ON b.id=v.booking_id
-      JOIN room_types r ON r.id=b.room_type_id WHERE r.homestay_id=h.id AND v.hidden=0) AS review_count
+      JOIN room_types r ON r.id=b.room_type_id WHERE r.homestay_id=h.id AND b.status='accepted' AND v.hidden=0) AS review_count
     FROM homestays h
     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY h.id`,
     )
@@ -108,17 +116,14 @@ export function listings(db, user, { filters, slug, ownerId, id, status, manage 
   const inHomes = 'IN (SELECT value FROM json_each(?))';
   const byHome = (sql, ...params) =>
     Map.groupBy(db.prepare(sql).all(...params), (row) => row.homestayId);
-  const availability = filters?.checkIn
-    ? `coalesce((SELECT min(a.available) FROM availability a
-    WHERE a.room_type_id=r.id AND a.start_day<? AND a.end_day>?),quantity)`
-    : 'quantity';
+  const availability = filters?.checkIn ? `quantity-${peak('r.id', '$from', '$to')}` : 'quantity';
   const rooms = byHome(
     `SELECT id,homestay_id homestayId,name,capacity,price,quantity,${availability} AS available
     FROM room_types r WHERE homestay_id ${inHomes}
     AND price BETWEEN ? AND ? ORDER BY price,id`,
-    ...(filters?.checkIn ? [filters.checkOut, filters.checkIn] : []),
+    ...(filters?.checkIn ? [{ $from: filters.checkIn, $to: filters.checkOut }] : []),
     keys,
-    filters?.min ?? 0,
+    filters?.rooms === 'auto' ? 0 : filters?.min ?? 0,
     filters?.max ?? 1e9,
   );
   const amenities = byHome(
@@ -132,7 +137,14 @@ export function listings(db, user, { filters, slug, ownerId, id, status, manage 
   );
   const result = [];
   for (const h of homes) {
-    const roomTypes = (rooms.get(h.id) || []).filter(
+    const types = rooms.get(h.id) || [];
+    const auto = filters?.rooms === 'auto';
+    const roomTypes = auto ? types.map(room => {
+      const count = Math.ceil(filters.guests / room.capacity);
+      return { ...room, count, nightlyTotal: count * room.price };
+    }).filter(room => room.available >= room.count &&
+      room.nightlyTotal >= filters.min && room.nightlyTotal <= filters.max)
+      .sort((a, b) => a.nightlyTotal - b.nightlyTotal) : types.filter(
       (r) => !filters || (r.capacity * filters.rooms >= filters.guests && r.available >= filters.rooms),
     );
     if (filters && !roomTypes.length) continue;
@@ -142,19 +154,20 @@ export function listings(db, user, { filters, slug, ownerId, id, status, manage 
       user && (user.role === 'admin' || user.id === h.owner_id || h.allowed)
         ? { hotline: h.hotline, email: h.email }
         : {};
-    const { distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation, rules, paused, instantBook } =
+    const { distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation, rules, paused, instantBook, source, sourceName } =
       JSON.parse(h.details);
     result.push({
       distance, badge, checkIn, checkOut, lat, lng, coordsApprox, cancellation, rules: rules ?? null,
       paused: Boolean(paused),
       instantBook: Boolean(instantBook),
-      source: null,
-      sourceName: h.is_demo ? 'Dữ liệu giả lập' : null,
+      source: source ?? null,
+      sourceName: sourceName ?? (h.is_demo ? 'Dữ liệu giả lập' : null),
       id: h.id,
       slug: h.slug,
       name: h.name,
       ownerId: h.owner_id,
       status: h.status,
+      ...(manage && { ownerName: h.owner_name }),
       ...(manage && h.status === 'rejected' && { reason: h.reason }),
       isDemo: h.is_demo,
       areaId: h.area_id,
@@ -163,8 +176,9 @@ export function listings(db, user, { filters, slug, ownerId, id, status, manage 
       description: h.description,
       rating: h.rating,
       reviewCount: h.review_count,
-      price: roomTypes[0]?.price ?? null,
-      priceTo: roomTypes.at(-1)?.price ?? null,
+      ...(auto && { roomCount: roomTypes[0].count }),
+      price: roomTypes[0]?.nightlyTotal ?? roomTypes[0]?.price ?? null,
+      priceTo: roomTypes.at(-1)?.nightlyTotal ?? roomTypes.at(-1)?.price ?? null,
       priceUnit: 'đêm',
       maxGuests: Math.max(0, ...roomTypes.map((r) => r.capacity)),
       roomTypes,
@@ -177,4 +191,10 @@ export function listings(db, user, { filters, slug, ownerId, id, status, manage 
     });
   }
   return result;
+}
+
+export function roomAvailability(db, slug, checkIn, checkOut) {
+  const home = db.prepare(`SELECT h.id FROM homestays h WHERE h.slug=? AND ${publicHome}`).get(slug);
+  return home && db.prepare(`SELECT id,quantity-${peak('r.id', '$from', '$to')} available
+    FROM room_types r WHERE homestay_id=$home ORDER BY price,id`).all({ $from: checkIn, $to: checkOut, $home: home.id });
 }

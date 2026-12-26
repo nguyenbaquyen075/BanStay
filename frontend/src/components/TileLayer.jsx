@@ -67,6 +67,15 @@ function moveView(view, step, from = { x: 0, y: 0 }, to = from) {
   return { ...center, zoom };
 }
 
+// Cuộn thường để cuộn trang; chỉ zoom khi giữ Ctrl/⌘ hoặc bản đồ mở trong hộp thoại.
+export function pageWheel(e, el) {
+  if (e.ctrlKey || e.metaKey || el.closest('dialog')) return false;
+  el.dataset.hint = '';
+  clearTimeout(el.hintTimer);
+  el.hintTimer = setTimeout(() => delete el.dataset.hint, 1200);
+  return true;
+}
+
 export default function TileLayer({ ref, points, ring, mode, active, renderPins, homestays }) {
   const box = useRef(null);
   const pointers = useRef(new Map());
@@ -104,7 +113,7 @@ export default function TileLayer({ ref, points, ring, mode, active, renderPins,
   useEffect(() => {
     const el = box.current;
     function wheel(e) {
-      if (!e.deltaY) return;
+      if (!e.deltaY || pageWheel(e, el)) return;
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? size.h : 1;
       zoomBy(Math.max(-1, Math.min(1, -e.deltaY * unit / 100)), local(e, size));

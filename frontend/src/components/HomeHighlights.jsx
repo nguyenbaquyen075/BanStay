@@ -73,9 +73,9 @@ export function Chips({ label, options, value, onChange }) {
 export function AreaGrid({ areas, homes }) {
   const tiles = useMemo(() => [...areas].sort((a, b) => b.count - a.count).map(area => {
     const inArea = homes.filter(home => home.areaId === area.id);
-    const cover = inArea.find(home => home.image);
+    const cover = inArea.find(home => home.image && !home.areaPhoto) || inArea[0];
     const prices = inArea.map(home => home.price).filter(Number.isFinite);
-    return { ...area, cover, faces: inArea.filter(home => home.image).slice(0, 3), from: prices.length ? Math.min(...prices) : null };
+    return { ...area, cover, faces: inArea.filter(home => home.image && !home.areaPhoto).slice(0, 3), from: prices.length ? Math.min(...prices) : null };
   }), [areas, homes]);
   return <div className="hl-areas">{tiles.map(area =>
     <article className="hl-area hl-reveal" key={area.id}>
@@ -91,7 +91,7 @@ export function AreaGrid({ areas, homes }) {
           </Link>)}</span>{area.count} homestay</p>
         {area.from != null && <p className="hl-area-price">Từ <b>{formatNumber(area.from)} đ</b> / đêm</p>}
       </div>
-      {area.cover && <PhotoCredit photo={{ credit: area.cover.sourceName || 'MIA.vn', creditUrl: area.cover.source }} />}
+      {area.cover && !area.cover.areaPhoto && <PhotoCredit photo={{ credit: area.cover.sourceName || 'MIA.vn', creditUrl: area.cover.source }} />}
     </article>
   )}</div>;
 }
@@ -125,6 +125,7 @@ function PlaceTile({ homes, place, lead, saved, toggle, children }) {
 export function DestinationMosaic({ items, homes }) {
   const [category, setCategory] = useState('');
   const [turn, setTurn] = useState(0);
+  const mosaic = useReveal(':scope > article', items, category);
   const [saved, toggle] = useStoredList('hagiang-dest-favorites');
   const options = Object.entries(categories)
     .map(([id, [name, icon]]) => [id, name, icon, id ? items.filter(item => item.category === id).length : items.length])
@@ -142,7 +143,7 @@ export function DestinationMosaic({ items, homes }) {
   }
   return <>
     <Chips label="Lọc điểm đến" options={options} value={category} onChange={choose} />
-    {lead && <div className={'hl-mosaic count-' + (smalls.length + 1)} key={category}>
+    {lead && <div ref={mosaic} className={'hl-mosaic count-' + (smalls.length + 1)} key={category}>
       <PlaceTile homes={homes} key={lead.slug} place={lead} lead saved={saved} toggle={toggle}>
         {leads.length > 1 && <div className="hl-story" role="group" aria-label="Chọn điểm đến nổi bật">
           {leads.map((place, index) => <button key={place.slug} type="button" aria-label={'Xem ' + place.name}
@@ -380,9 +381,9 @@ function ExperiencePostcard({ homes, item, saved, toggle }) {
 }
 
 export function ExperienceRail({ homes, items, saved, toggle }) {
-  const rail = useRef(null);
   const drag = useRef(null);
   const [category, setCategory] = useState('');
+  const rail = useReveal(':scope > div', items, category);
   const [edges, setEdges] = useState({ start: true, end: false });
   const options = Object.keys(experienceCategories)
     .map(id => ({ id, count: id ? items.filter(item => item.category === id).length : items.length }))
@@ -446,7 +447,7 @@ export function ExperienceRail({ homes, items, saved, toggle }) {
         <button type="button" aria-label="Trải nghiệm tiếp theo" disabled={edges.end} onClick={() => move(1)}><Icon name="chevron" size={20} /></button>
       </div>}
     </div>
-    <div className="hl-rail-wrap hl-reveal">
+    <div className="hl-rail-wrap">
       <div className="hl-rail" ref={rail} role="region" aria-label="Danh sách trải nghiệm" tabIndex={0} key={category}
         data-count={shown.length} onDragStart={event => event.preventDefault()} onPointerDown={startDrag}
         onPointerMove={onDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}>
@@ -464,7 +465,7 @@ const steps = [
 ];
 
 export function BookingBanner({ areas = [] }) {
-  const ref = useReveal('.hl-banner-copy, .hl-steps');
+  const ref = useReveal('.hl-banner-copy, .hl-steps h3, .hl-steps li');
   const total = areas.reduce((sum, area) => sum + area.count, 0);
   return <section className="hl-banner" ref={ref} aria-label="Tìm homestay">
     <span className="dd-photo-paper" aria-hidden="true"><span className="dd-scenes" /></span>

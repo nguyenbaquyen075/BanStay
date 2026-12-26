@@ -1,11 +1,14 @@
+import { stayLimitError, todayVN } from '../../../backend/src/stay.js';
+
+export { MAX_ADVANCE_DAYS, MAX_NIGHTS, stayLimitError, todayVN } from '../../../backend/src/stay.js';
 export const statuses = {
   pending: 'Chờ xử lý', accepted: 'Đã chấp nhận', rejected: 'Bị từ chối', cancelled: 'Đã huỷ',
 };
-export const canCancel = status => status === 'pending' || status === 'accepted';
+// Yêu cầu đã nhận chỉ huỷ được trước ngày nhận phòng.
+export const canCancel = (status, checkIn, today = todayVN()) =>
+  status === 'pending' || (status === 'accepted' && !(checkIn <= today));
 
 const day = 86400000;
-const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
-export const todayVN = () => calendar.format(new Date());
 export const displayDate = iso => iso.split('-').reverse().join('/');
 export const displayTime = iso => new Date(iso).toLocaleString('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short',
@@ -49,9 +52,17 @@ export function matchRooms(homes, rooms, filters) {
   const ceiling = maxPrice == null || maxPrice === '' ? Infinity : +maxPrice;
   const result = [];
   for (const home of homes) {
-    const matches = rooms.filter(r => r.slug === home.slug && !soldOut(r, filters) && r.maxGuests >= +guests &&
-      r.price >= +(minPrice || 0) && r.price <= ceiling).sort((a, b) => a.price - b.price);
-    if (matches.length) result.push({ ...home, roomId: matches[0].id, price: matches[0].price,
+    const matches = [];
+    for (const room of rooms) {
+      if (room.slug !== home.slug || soldOut(room, filters)) continue;
+      const auto = filters.rooms === 'auto';
+      const count = auto ? Math.ceil(guests / room.maxGuests) : Number(filters.rooms ?? 1);
+      const price = auto ? room.price * count : room.price;
+      if (count > (room.available ?? room.quantity) || room.maxGuests * count < guests) continue;
+      if (price >= +(minPrice || 0) && price <= ceiling) matches.push({ id: room.id, count, price });
+    }
+    matches.sort((a, b) => a.price - b.price);
+    if (matches.length) result.push({ ...home, roomId: matches[0].id, roomCount: matches[0].count, price: matches[0].price,
       priceTo: matches.at(-1).price, priceText: '', priceUnit: 'đêm' });
   }
   if (sort === 'price_asc') result.sort((a, b) => a.price - b.price);
@@ -62,7 +73,7 @@ export function matchRooms(homes, rooms, filters) {
 export function quote(room, selection) {
   if (!room || room.quantity < 1) return { error: 'Hãy chọn loại phòng hợp lệ.' };
   const { checkIn, checkOut, guests, rooms = 1 } = selection;
-  const error = dateError(selection);
+  const error = dateError(selection) || stayLimitError(checkIn, checkOut);
   if (error) return { error };
   if (soldOut(room, selection)) return { error: 'Loại phòng này đã hết trong khoảng ngày đã chọn. Hãy đổi phòng hoặc ngày lưu trú.' };
   if (!Number.isInteger(rooms) || rooms < 1 || rooms > (room.available ?? room.quantity))
@@ -79,11 +90,20 @@ export function checkoutUrl(slug, selection) {
 
 export const validEmail = email => /^[^\s@.]+(?:\.[^\s@.]+)*@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(email);
 
+export function normalizePhone(phone) {
+  return phone?.replace(/[\s.-]/g, '').replace(/^\+84/, '0');
+}
+
+export function phoneError(phone) {
+  if (!/^0\d{9}$/.test(normalizePhone(phone)))
+    return 'Nhập số điện thoại Việt Nam hợp lệ, bắt đầu bằng 0 hoặc +84.';
+}
+
 export function guestErrors({ name = '', phone = '', email = '' } = {}) {
   const errors = {};
   if (!name.trim()) errors.name = 'Vui lòng nhập họ tên.';
-  if (!/^(?:0|\+84)\d{9}$/.test(phone.replace(/[\s.-]/g, '')))
-    errors.phone = 'Nhập số điện thoại Việt Nam hợp lệ, bắt đầu bằng 0 hoặc +84.';
+  const error = phoneError(phone);
+  if (error) errors.phone = error;
   if (email.trim() && !validEmail(email.trim())) errors.email = 'Email không đúng định dạng.';
   return errors;
 }

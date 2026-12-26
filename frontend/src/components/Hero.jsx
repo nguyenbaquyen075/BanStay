@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Icon from './Icon';
-import { isDate, searchError, shiftDate, todayVN } from '../lib/booking';
-import PhotoCredit from './PhotoCredit';
+import { displayDate, isDate, searchError, shiftDate, todayVN } from '../lib/booking';
+import Dialog from './Dialog';
 import { slides } from './heroSlides';
 import { PostcardBanner } from './ScenicBanner';
 import { SeasonLink } from './HomeHighlights';
@@ -9,24 +9,13 @@ import { priceLabel } from './StayCard';
 
 const bedroom = { image: '/images/demo/phong-ngu.webp' };
 
-const SLIDE_MS = 6500;
-
-function useSlideshow(count) {
-  const [state, setState] = useState({ active: 0, prev: -1 });
-  const [paused, setPaused] = useState(false);
-  const go = (index) => setState((current) => index === current.active ? current : { active: index, prev: current.active });
-  useEffect(() => {
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm || paused) return;
-    const timer = setTimeout(() => go((state.active + 1) % count), SLIDE_MS);
-    return () => clearTimeout(timer);
-  }, [state.active, paused, count]);
-  return { ...state, paused, go, setPaused };
-}
-
-function StaySearch({ areas, onSearch, initial }) {
+function StaySearch({ areas, onSearch, initial, compact }) {
   const [dates, setDates] = useState({ checkIn: isDate(initial.checkIn) ? initial.checkIn : '', checkOut: isDate(initial.checkOut) ? initial.checkOut : '' });
   const [error, setError] = useState(searchError(initial));
+  // Số khách ngoài 1–10 (từ URL) vẫn phải hiện đúng, không âm thầm thành 1.
+  const guests = +initial.guests || 2;
+  const guestOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  if (Number.isSafeInteger(guests) && guests > 10) guestOptions.push(guests);
   function submit(e) {
     e.preventDefault();
     const fields = Object.fromEntries(new FormData(e.currentTarget));
@@ -54,7 +43,7 @@ function StaySearch({ areas, onSearch, initial }) {
           <span>
             {key === 'checkIn' ? 'Nhận phòng' : 'Trả phòng'}
             <span className="date-field">
-              {value ? value.split('-').reverse().join('/') : 'Chọn ngày'}
+              {value ? displayDate(value) : 'Chọn ngày'}
               <input
                 type="date"
                 name={key}
@@ -74,8 +63,8 @@ function StaySearch({ areas, onSearch, initial }) {
         <Icon name="users" />
         <span>
           Số khách
-          <select name="guests" aria-label="Số khách" defaultValue={initial.guests || '2'}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+          <select name="guests" aria-label="Số khách" defaultValue={String(guests)}>
+            {guestOptions.map((n) => (
               <option key={n} value={n}>
                 {n} khách
               </option>
@@ -95,19 +84,46 @@ function StaySearch({ areas, onSearch, initial }) {
       </div>
       <button className="green">
         <Icon name="search" />
-        Tìm homestay
+        {compact ? 'Tìm' : 'Tìm homestay'}
       </button>
       {error && <p role="alert" className="bk-error">{error}</p>}
     </form>
   );
 }
 
-export default function Hero({ isHome, areas, homes, initial = {}, onSearch }) {
+function MobileSearch({ areas, initial, onSearch }) {
+  const [open, setOpen] = useState(false);
+  const { area, guests, checkIn, checkOut } = initial;
+  const region = area?.includes(',') ? area.split(',').length + ' khu vực'
+    : areas.find(item => item.id === area)?.name || 'Hà Giang';
+  const dates = isDate(checkIn) && isDate(checkOut)
+    ? displayDate(checkIn).slice(0, 5) + ' – ' + displayDate(checkOut).slice(0, 5) : 'Chọn ngày';
+
+  return <>
+    <button type="button" className="btn search-summary" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Icon name="search" size={18} />
+      <span>{region} · {guests || 2} khách · {dates}</span>
+      <Icon name="chevron" size={16} />
+    </button>
+    <Dialog open={open} className="search-dialog" title="Tìm homestay" close={() => setOpen(false)}>
+      {open && <StaySearch compact areas={areas} initial={initial} onSearch={fields => {
+        setOpen(false);
+        onSearch(fields);
+      }} />}
+    </Dialog>
+  </>;
+}
+
+export default function Hero({ isHome, mobile, areas, homes, initial = {}, onSearch }) {
+  const search = <StaySearch key={[initial.area, initial.guests, initial.checkIn, initial.checkOut, initial.minPrice, initial.maxPrice].join('|')}
+    compact={!isHome} areas={areas} initial={initial} onSearch={onSearch} />;
+  if (!isHome) return <div className="catalog-search" role="search" aria-label="Tìm homestay">
+    {mobile ? <MobileSearch areas={areas} initial={initial} onSearch={onSearch} /> : search}
+  </div>;
+
   const first = homes?.reduce((best, home) => !best || home.price < best.price ? home : best, null);
   const total = homes?.length;
-  const search = <StaySearch key={[initial.area, initial.guests, initial.checkIn, initial.checkOut, initial.minPrice, initial.maxPrice].join('|')}
-    areas={areas} initial={initial} onSearch={onSearch} />;
-  if (isHome) return <div className="stay-hero">
+  return <div className="stay-hero">
     <PostcardBanner label="HaGiang Stay" title="Tìm homestay tại" postcard={bedroom} photos={slides} badge={<SeasonLink />}>
       <div className="stay-stats">
         {total != null && <span><Icon name="home" />{total} homestay</span>}
@@ -117,67 +133,4 @@ export default function Hero({ isHome, areas, homes, initial = {}, onSearch }) {
     </PostcardBanner>
     {search}
   </div>;
-
-  const stats = [
-    ['home', total, 'Homestay mẫu'],
-    ['pin', areas.length || undefined, 'Khu vực'],
-    ['users', first && priceLabel(first), 'Giá tham khảo'],
-  ].filter(([, value]) => value !== undefined);
-  return <CatalogHero stats={stats}>{search}</CatalogHero>;
-}
-
-function CatalogHero({ stats, children }) {
-  const show = useSlideshow(slides.length);
-  const slide = slides[show.active];
-  return (
-    <section className="hero">
-      <div className="hero-slides" aria-hidden="true">
-        {slides.map((item, index) => (
-          <img key={item.image} src={item.image} alt="" loading={index ? 'lazy' : 'eager'}
-            srcSet={item.srcSet} sizes="min(1280px, 94vw)"
-            className={['kb-' + (index % 4), index === show.active && 'is-active', index === show.prev && 'is-prev'].filter(Boolean).join(' ')} />
-        ))}
-      </div>
-      <div className="hero-copy">
-        <span className="eyebrow">
-          <Icon name="leaf" size={17} /> Bản demo – dữ liệu giả lập
-        </span>
-        <h1>
-          Tìm homestay tại <span>Hà Giang</span>
-        </h1>
-        <p>
-          Xem giá tham khảo, nhắn tin và gửi yêu cầu đến chủ nhà.
-        </p>
-        <div className="stats">
-          {stats.map(([icon, value, label]) => (
-            <div key={label}>
-              <Icon name={icon} size={35} />
-              <span>
-                <b>{value}</b>
-                {label}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-      {children}
-      <div className={'hero-meta' + (show.paused ? ' is-paused' : '')} onMouseEnter={() => show.setPaused(true)} onMouseLeave={() => show.setPaused(false)}
-        onFocus={() => show.setPaused(true)} onBlur={() => show.setPaused(false)}>
-        <span className="hero-place" aria-live="polite">
-          <Icon name="pin" size={14} />
-          <span key={slide.name} className="hero-place-name">{slide.name}</span>
-        </span>
-        <span className="hero-count"><b>{String(show.active + 1).padStart(2, '0')}</b> / {String(slides.length).padStart(2, '0')}</span>
-        <div className="hero-dots" role="group" aria-label="Chọn ảnh nền">
-          {slides.map((item, index) => (
-            <button key={item.image} type="button" aria-label={'Ảnh ' + item.name}
-              aria-current={index === show.active} onClick={() => show.go(index)}>
-              {index === show.active && <i key={show.active} style={{ animationDuration: SLIDE_MS + 'ms' }} />}
-            </button>
-          ))}
-        </div>
-        <PhotoCredit key={slide.image} photo={slide} />
-      </div>
-    </section>
-  );
 }
