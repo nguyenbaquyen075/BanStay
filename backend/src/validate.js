@@ -48,16 +48,18 @@ export function id(value) {
   check(typeof value === 'string' && /^\d+$/.test(value), 'Mã số không hợp lệ.');
   return integer(Number(value));
 }
+export function date(value, message = 'Ngày phải hợp lệ theo định dạng YYYY-MM-DD.') {
+  check(
+    typeof value === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      Number.isFinite(Date.parse(value)) &&
+      new Date(value).toISOString().slice(0, 10) === value,
+    message,
+  );
+  return value;
+}
 export function dates(start, end) {
-  for (const date of [start, end]) {
-    check(
-      typeof date === 'string' &&
-        /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-        Number.isFinite(Date.parse(date)) &&
-        new Date(date).toISOString().slice(0, 10) === date,
-      'Cần đủ hai ngày hợp lệ theo định dạng YYYY-MM-DD.',
-    );
-  }
+  for (const value of [start, end]) date(value, 'Cần đủ hai ngày hợp lệ theo định dạng YYYY-MM-DD.');
   check(end > start, 'Ngày trả phòng phải sau ngày nhận phòng.');
 }
 export function found(value) {
