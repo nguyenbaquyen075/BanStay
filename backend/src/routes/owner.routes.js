@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { transaction } from '../db.js';
 import { areaNames, listings } from '../services/homestay.service.js';
+import { peak, spans as occupancy } from '../availability.js';
 import { rawImage, parseImage, saveImage, removeImage } from '../services/upload.js';
 import { check, dates, email, fail, fields, found, id, integer, permit, string } from '../validate.js';
 import { requireRole } from './auth.routes.js';
@@ -71,6 +72,8 @@ router.get('/homestays/:id', (req, res) => {
 });
 router.post('/homestays', (req, res) => {
   const values = homeValues(req.body);
+  if (req.db.prepare("SELECT count(*) n FROM homestays WHERE owner_id=? AND status='pending'").get(req.user.id).n >= 3)
+    fail(409, 'Tối đa 3 homestay đang chờ duyệt. Vui lòng đợi quản trị viên duyệt trước khi đăng thêm.');
   const slug =
     values[0]
       .toLowerCase()
@@ -130,9 +133,9 @@ router.get('/room-types/:id/availability', (req, res) => {
   owned(req, room.homestayId);
   const { checkIn, checkOut } = req.query;
   dates(checkIn, checkOut);
-  const spans = req.db.prepare(`SELECT start_day start,end_day end,occupied FROM availability
-    WHERE room_type_id=? AND start_day<? AND end_day>? AND occupied>0 ORDER BY start_day`)
-    .all(room.id, checkOut, checkIn);
+  const spans = req.db.prepare(`SELECT start_day start,end_day end,occupied FROM ${occupancy('$room', '$from', '$to')}
+    WHERE end_day>$from AND start_day<$to AND occupied>0 ORDER BY start_day`)
+    .all({ $room: room.id, $from: checkIn, $to: checkOut });
   const available = spans.reduce((n, span) => Math.min(n, room.quantity - span.occupied), room.quantity);
   res.json({ data: { quantity: room.quantity, available, spans } });
 });
@@ -205,6 +208,8 @@ async function writeImage(req, res, previous) {
         );
         return { id: previous.id, homestayId: key, path };
       }
+      if (req.db.prepare('SELECT count(*) n FROM images WHERE homestay_id=?').get(key).n >= 20)
+        fail(409, 'Mỗi homestay tối đa 20 ảnh.');
       const row = req.db.prepare('INSERT INTO images(homestay_id,path) VALUES(?,?)').run(key, path);
       return { id: row.lastInsertRowid, homestayId: key, path };
     });
@@ -252,8 +257,8 @@ router.post('/room-types/:id/blocks', (req, res) => {
     const room = getRoom(req.db, id(req.params.id));
     owned(req, room.homestayId);
     const rooms = integer(body.rooms, room.quantity);
-    const busy = req.db.prepare(`SELECT max(occupied) n FROM availability WHERE room_type_id=?
-      AND start_day<? AND end_day>?`).get(room.id, body.endDate, body.startDate).n ?? 0;
+    const { n: busy } = req.db.prepare(`SELECT ${peak('$room', '$from', '$to')} n`)
+      .get({ $room: room.id, $from: body.startDate, $to: body.endDate });
     if (busy + rooms > room.quantity)
       fail(409, `Chỉ còn ${room.quantity - busy} phòng trống trong khoảng này, không thể chặn ${rooms} phòng.`);
     const row = req.db.prepare(`INSERT INTO room_blocks(room_type_id,start_date,end_date,rooms,reason,note,created_by)
@@ -272,7 +277,7 @@ router.delete('/blocks/:id', (req, res) => {
   res.json({ data: { id: key } });
 });
 
-// Tạm ngừng nhận yêu cầu và chính sách không đổi nội dung kiểm duyệt nên không đưa về chờ duyệt.
+// Tạm ngừng, đặt ngay và giờ nhận/trả không phải nội dung kiểm duyệt; đổi nội quy hay chính sách huỷ thì duyệt lại.
 router.patch('/homestays/:id/settings', (req, res) => {
   const key = id(req.params.id);
   const body = fields(req.body, ['paused', 'instantBook', 'checkIn', 'checkOut', 'rules', 'cancellation']);
@@ -287,8 +292,12 @@ router.patch('/homestays/:id/settings', (req, res) => {
   for (const k of ['rules', 'cancellation'])
     if (body[k] !== undefined) patch[k] = body[k] === '' ? null : string(body[k], 2000);
   const data = transaction(req.db, () => {
-    owned(req, key);
+    const home = owned(req, key);
+    const old = JSON.parse(home.details);
+    const changed = ['rules', 'cancellation'].some((k) => k in patch && patch[k] !== (old[k] ?? null));
     req.db.prepare('UPDATE homestays SET details=json_patch(details,?) WHERE id=?').run(JSON.stringify(patch), key);
+    if (changed && home.status === 'approved')
+      req.db.prepare("UPDATE homestays SET status='pending' WHERE id=?").run(key);
     return detail(req, key);
   });
   res.json({ data });
