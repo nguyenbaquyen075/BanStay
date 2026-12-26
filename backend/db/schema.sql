@@ -24,9 +24,6 @@ CREATE TABLE IF NOT EXISTS homestays (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS home_search ON homestays(status,area_id);
 CREATE INDEX IF NOT EXISTS home_owner ON homestays(owner_id);
-CREATE TRIGGER IF NOT EXISTS owner_role BEFORE INSERT ON homestays
-WHEN (SELECT role FROM users WHERE id=NEW.owner_id) <> 'owner'
-BEGIN SELECT RAISE(ABORT,'owner_role'); END;
 
 CREATE TABLE IF NOT EXISTS room_types (
   id INTEGER PRIMARY KEY,
@@ -79,43 +76,8 @@ CREATE TABLE IF NOT EXISTS booking_status_history (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS booking_history ON booking_status_history(booking_id,id);
 
--- Mỗi mốc thay đổi tạo một khoảng [start_day,end_day). Gộp nhận và trả cùng ngày.
-CREATE VIEW IF NOT EXISTS availability AS
-WITH events AS (
-  SELECT room_type_id, check_in AS day, rooms AS delta FROM booking_requests WHERE status='accepted'
-  UNION ALL
-  SELECT room_type_id, check_out, -rooms FROM booking_requests WHERE status='accepted'
-), spans AS (
-  SELECT room_type_id, day AS start_day, lead(day) OVER w AS end_day,
-         sum(sum(delta)) OVER w AS occupied
-  FROM events GROUP BY room_type_id,day
-  WINDOW w AS (PARTITION BY room_type_id ORDER BY day)
-)
-SELECT room_type_id,start_day,end_day,occupied,quantity-occupied AS available
-FROM spans JOIN room_types ON room_types.id=room_type_id WHERE end_day IS NOT NULL;
 
-CREATE TRIGGER IF NOT EXISTS valid_booking BEFORE INSERT ON booking_requests
-WHEN NEW.status<>'pending' OR (SELECT role FROM users WHERE id=NEW.guest_id)<>'guest'
-  OR NOT EXISTS (SELECT 1 FROM room_types WHERE id=NEW.room_type_id
-      AND NEW.rooms<=quantity AND NEW.guests<=capacity*NEW.rooms)
-BEGIN SELECT RAISE(ABORT,'invalid_booking'); END;
 
-CREATE TRIGGER IF NOT EXISTS fixed_booking BEFORE UPDATE OF guest_id,room_type_id,check_in,check_out,rooms,guests ON booking_requests
-BEGIN SELECT RAISE(ABORT,'fixed_booking'); END;
-CREATE TRIGGER IF NOT EXISTS valid_transition BEFORE UPDATE OF status ON booking_requests
-WHEN NOT ((OLD.status='pending' AND NEW.status IN ('accepted','rejected','cancelled'))
-  OR (OLD.status='accepted' AND NEW.status='cancelled'))
-BEGIN SELECT RAISE(ABORT,'invalid_transition'); END;
-CREATE TRIGGER IF NOT EXISTS prevent_overbooking BEFORE UPDATE OF status ON booking_requests
-WHEN NEW.status='accepted' AND EXISTS (
-  SELECT 1 FROM availability WHERE room_type_id=NEW.room_type_id
-  AND start_day<NEW.check_out AND end_day>NEW.check_in AND available<NEW.rooms)
-BEGIN SELECT RAISE(ABORT,'overbooking'); END;
-CREATE TRIGGER IF NOT EXISTS protect_inventory BEFORE UPDATE OF capacity,quantity ON room_types
-WHEN EXISTS (SELECT 1 FROM availability WHERE room_type_id=OLD.id AND occupied>NEW.quantity)
-  OR EXISTS (SELECT 1 FROM booking_requests WHERE room_type_id=OLD.id AND status IN ('pending','accepted')
-    AND (guests>NEW.capacity*rooms OR rooms>NEW.quantity))
-BEGIN SELECT RAISE(ABORT,'inventory_conflict'); END;
 
 CREATE TABLE IF NOT EXISTS conversations (
   id INTEGER PRIMARY KEY,
@@ -125,18 +87,12 @@ CREATE TABLE IF NOT EXISTS conversations (
   UNIQUE(guest_id,homestay_id), CHECK(guest_id<>owner_id)
 ) STRICT;
 CREATE INDEX IF NOT EXISTS chat_owner ON conversations(owner_id);
-CREATE TRIGGER IF NOT EXISTS conversation_guest BEFORE INSERT ON conversations
-WHEN (SELECT role FROM users WHERE id=NEW.guest_id)<>'guest'
-BEGIN SELECT RAISE(ABORT,'guest_role'); END;
 CREATE TABLE IF NOT EXISTS messages (
   id INTEGER PRIMARY KEY, conversation_id INTEGER NOT NULL REFERENCES conversations,
   sender_id INTEGER NOT NULL REFERENCES users, content TEXT NOT NULL CHECK(length(trim(content)) BETWEEN 1 AND 2000),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) STRICT;
 CREATE INDEX IF NOT EXISTS chat_messages ON messages(conversation_id,id);
-CREATE TRIGGER IF NOT EXISTS message_member BEFORE INSERT ON messages
-WHEN NOT EXISTS (SELECT 1 FROM conversations WHERE id=NEW.conversation_id AND NEW.sender_id IN (guest_id,owner_id))
-BEGIN SELECT RAISE(ABORT,'message_member'); END;
 
 CREATE TABLE IF NOT EXISTS sessions (
   digest TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
@@ -148,8 +104,6 @@ CREATE TABLE IF NOT EXISTS user_creation (
   user_id INTEGER PRIMARY KEY REFERENCES users ON DELETE CASCADE,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) STRICT;
-CREATE TRIGGER IF NOT EXISTS record_user_creation AFTER INSERT ON users
-BEGIN INSERT INTO user_creation(user_id) VALUES(NEW.id); END;
 
 CREATE TABLE IF NOT EXISTS booking_reasons (
   history_id INTEGER PRIMARY KEY REFERENCES booking_status_history ON DELETE CASCADE,
@@ -184,6 +138,11 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS login_email ON login_attempts(email,at);
 CREATE INDEX IF NOT EXISTS login_user ON login_attempts(user_id,id);
+CREATE INDEX IF NOT EXISTS login_ip ON login_attempts(ip,at);
+CREATE INDEX IF NOT EXISTS login_at ON login_attempts(at);
+-- Đếm lượt gọi theo IP/email cho đăng ký, quên và đặt lại mật khẩu.
+CREATE TABLE IF NOT EXISTS rate_hits (kind TEXT NOT NULL, key TEXT NOT NULL, at INTEGER NOT NULL) STRICT;
+CREATE INDEX IF NOT EXISTS rate_key ON rate_hits(kind,key);
 CREATE TABLE IF NOT EXISTS password_resets (
   digest TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
   expires_at INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0 CHECK(used IN (0,1))
@@ -192,13 +151,6 @@ CREATE TABLE IF NOT EXISTS booking_contacts (
   booking_id INTEGER PRIMARY KEY REFERENCES booking_requests ON DELETE CASCADE,
   phone TEXT, note TEXT CHECK(note IS NULL OR length(note)<=1000)
 ) STRICT;
--- Khách chỉ được sửa yêu cầu khi còn chờ xử lý.
-DROP TRIGGER IF EXISTS fixed_booking;
-CREATE TRIGGER fixed_booking BEFORE UPDATE OF guest_id,room_type_id,check_in,check_out,rooms,guests ON booking_requests
-WHEN OLD.status<>'pending' OR NEW.guest_id<>OLD.guest_id
-  OR NOT EXISTS (SELECT 1 FROM room_types WHERE id=NEW.room_type_id
-      AND NEW.rooms<=quantity AND NEW.guests<=capacity*NEW.rooms)
-BEGIN SELECT RAISE(ABORT,'fixed_booking'); END;
 CREATE TABLE IF NOT EXISTS favorites (
   user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
   homestay_id INTEGER NOT NULL REFERENCES homestays ON DELETE CASCADE,
@@ -247,30 +199,6 @@ CREATE TABLE IF NOT EXISTS room_blocks (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) STRICT;
 CREATE INDEX IF NOT EXISTS block_room ON room_blocks(room_type_id,start_date);
--- Ngày bị chặn chiếm phòng như yêu cầu đã chấp nhận.
-DROP VIEW IF EXISTS availability;
-CREATE VIEW availability AS
-WITH events AS (
-  SELECT room_type_id, check_in AS day, rooms AS delta FROM booking_requests WHERE status='accepted'
-  UNION ALL
-  SELECT room_type_id, check_out, -rooms FROM booking_requests WHERE status='accepted'
-  UNION ALL
-  SELECT room_type_id, start_date, rooms FROM room_blocks
-  UNION ALL
-  SELECT room_type_id, end_date, -rooms FROM room_blocks
-), spans AS (
-  SELECT room_type_id, day AS start_day, lead(day) OVER w AS end_day,
-         sum(sum(delta)) OVER w AS occupied
-  FROM events GROUP BY room_type_id,day
-  WINDOW w AS (PARTITION BY room_type_id ORDER BY day)
-)
-SELECT room_type_id,start_day,end_day,occupied,quantity-occupied AS available
-FROM spans JOIN room_types ON room_types.id=room_type_id WHERE end_day IS NOT NULL;
-CREATE TRIGGER IF NOT EXISTS prevent_overblocking BEFORE INSERT ON room_blocks
-WHEN NEW.rooms > (SELECT quantity FROM room_types WHERE id=NEW.room_type_id) OR EXISTS (
-  SELECT 1 FROM availability WHERE room_type_id=NEW.room_type_id
-  AND start_day<NEW.end_date AND end_day>NEW.start_date AND available<NEW.rooms)
-BEGIN SELECT RAISE(ABORT,'overblocking'); END;
 CREATE TABLE IF NOT EXISTS quick_replies (
   id INTEGER PRIMARY KEY, owner_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
   title TEXT NOT NULL CHECK(length(trim(title)) BETWEEN 1 AND 100),
@@ -295,5 +223,96 @@ CREATE TABLE IF NOT EXISTS announcements (
   recipient_count INTEGER NOT NULL CHECK(recipient_count>=0),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) STRICT;
-PRAGMA user_version=5;
+-- View và trigger luôn DROP rồi CREATE để DB cũ nhận định nghĩa mới; cả tệp chạy trong một giao dịch.
+-- View chỉ còn để đối chiếu và thống kê; đường nóng dùng truy vấn có lọc trong src/availability.js và các trigger dưới.
+-- Mỗi mốc thay đổi tạo một khoảng [start_day,end_day). Gộp nhận và trả cùng ngày. Ngày bị chặn chiếm phòng như yêu cầu đã chấp nhận.
+DROP VIEW IF EXISTS availability;
+CREATE VIEW availability AS
+WITH events AS (
+  SELECT room_type_id, check_in AS day, rooms AS delta FROM booking_requests WHERE status='accepted'
+  UNION ALL
+  SELECT room_type_id, check_out, -rooms FROM booking_requests WHERE status='accepted'
+  UNION ALL
+  SELECT room_type_id, start_date, rooms FROM room_blocks
+  UNION ALL
+  SELECT room_type_id, end_date, -rooms FROM room_blocks
+), spans AS (
+  SELECT room_type_id, day AS start_day, lead(day) OVER w AS end_day,
+         sum(sum(delta)) OVER w AS occupied
+  FROM events GROUP BY room_type_id,day
+  WINDOW w AS (PARTITION BY room_type_id ORDER BY day)
+)
+SELECT room_type_id,start_day,end_day,occupied,quantity-occupied AS available
+FROM spans JOIN room_types ON room_types.id=room_type_id WHERE end_day IS NOT NULL;
+DROP TRIGGER IF EXISTS owner_role;
+CREATE TRIGGER owner_role BEFORE INSERT ON homestays
+WHEN (SELECT role FROM users WHERE id=NEW.owner_id) <> 'owner'
+BEGIN SELECT RAISE(ABORT,'owner_role'); END;
+DROP TRIGGER IF EXISTS valid_booking;
+CREATE TRIGGER valid_booking BEFORE INSERT ON booking_requests
+WHEN NEW.status<>'pending' OR (SELECT role FROM users WHERE id=NEW.guest_id)<>'guest'
+  OR NOT EXISTS (SELECT 1 FROM room_types WHERE id=NEW.room_type_id
+      AND NEW.rooms<=quantity AND NEW.guests<=capacity*NEW.rooms)
+BEGIN SELECT RAISE(ABORT,'invalid_booking'); END;
+-- Khách chỉ được sửa yêu cầu khi còn chờ xử lý.
+DROP TRIGGER IF EXISTS fixed_booking;
+CREATE TRIGGER fixed_booking BEFORE UPDATE OF guest_id,room_type_id,check_in,check_out,rooms,guests ON booking_requests
+WHEN OLD.status<>'pending' OR NEW.guest_id<>OLD.guest_id
+  OR NOT EXISTS (SELECT 1 FROM room_types WHERE id=NEW.room_type_id
+      AND NEW.rooms<=quantity AND NEW.guests<=capacity*NEW.rooms)
+BEGIN SELECT RAISE(ABORT,'fixed_booking'); END;
+DROP TRIGGER IF EXISTS valid_transition;
+CREATE TRIGGER valid_transition BEFORE UPDATE OF status ON booking_requests
+WHEN NOT ((OLD.status='pending' AND NEW.status IN ('accepted','rejected','cancelled'))
+  OR (OLD.status='accepted' AND NEW.status='cancelled'))
+BEGIN SELECT RAISE(ABORT,'invalid_transition'); END;
+DROP TRIGGER IF EXISTS prevent_overbooking;
+CREATE TRIGGER prevent_overbooking BEFORE UPDATE OF status ON booking_requests
+WHEN NEW.status='accepted' AND EXISTS (
+  SELECT 1 FROM (SELECT day start_day,lead(day) OVER (ORDER BY day) end_day,sum(sum(delta)) OVER (ORDER BY day) occupied
+    FROM (SELECT check_in day,rooms delta FROM booking_requests WHERE room_type_id=NEW.room_type_id AND status='accepted' AND check_in<NEW.check_out AND check_out>NEW.check_in
+      UNION ALL SELECT check_out,-rooms FROM booking_requests WHERE room_type_id=NEW.room_type_id AND status='accepted' AND check_in<NEW.check_out AND check_out>NEW.check_in
+      UNION ALL SELECT start_date,rooms FROM room_blocks WHERE room_type_id=NEW.room_type_id AND start_date<NEW.check_out AND end_date>NEW.check_in
+      UNION ALL SELECT end_date,-rooms FROM room_blocks WHERE room_type_id=NEW.room_type_id AND start_date<NEW.check_out AND end_date>NEW.check_in)
+    GROUP BY day)
+  WHERE end_day>NEW.check_in AND start_day<NEW.check_out
+    AND occupied+NEW.rooms>(SELECT quantity FROM room_types WHERE id=NEW.room_type_id))
+BEGIN SELECT RAISE(ABORT,'overbooking'); END;
+DROP TRIGGER IF EXISTS protect_inventory;
+CREATE TRIGGER protect_inventory BEFORE UPDATE OF capacity,quantity ON room_types
+WHEN EXISTS (SELECT 1 FROM (SELECT day start_day,lead(day) OVER (ORDER BY day) end_day,sum(sum(delta)) OVER (ORDER BY day) occupied
+    FROM (SELECT check_in day,rooms delta FROM booking_requests WHERE room_type_id=OLD.id AND status='accepted'
+      UNION ALL SELECT check_out,-rooms FROM booking_requests WHERE room_type_id=OLD.id AND status='accepted'
+      UNION ALL SELECT start_date,rooms FROM room_blocks WHERE room_type_id=OLD.id
+      UNION ALL SELECT end_date,-rooms FROM room_blocks WHERE room_type_id=OLD.id)
+    GROUP BY day)
+    WHERE end_day IS NOT NULL AND occupied>NEW.quantity)
+  OR EXISTS (SELECT 1 FROM booking_requests WHERE room_type_id=OLD.id AND status IN ('pending','accepted')
+    AND (guests>NEW.capacity*rooms OR rooms>NEW.quantity))
+BEGIN SELECT RAISE(ABORT,'inventory_conflict'); END;
+DROP TRIGGER IF EXISTS conversation_guest;
+CREATE TRIGGER conversation_guest BEFORE INSERT ON conversations
+WHEN (SELECT role FROM users WHERE id=NEW.guest_id)<>'guest'
+BEGIN SELECT RAISE(ABORT,'guest_role'); END;
+DROP TRIGGER IF EXISTS message_member;
+CREATE TRIGGER message_member BEFORE INSERT ON messages
+WHEN NOT EXISTS (SELECT 1 FROM conversations WHERE id=NEW.conversation_id AND NEW.sender_id IN (guest_id,owner_id))
+BEGIN SELECT RAISE(ABORT,'message_member'); END;
+DROP TRIGGER IF EXISTS record_user_creation;
+CREATE TRIGGER record_user_creation AFTER INSERT ON users
+BEGIN INSERT INTO user_creation(user_id) VALUES(NEW.id); END;
+DROP TRIGGER IF EXISTS prevent_overblocking;
+CREATE TRIGGER prevent_overblocking BEFORE INSERT ON room_blocks
+WHEN NEW.rooms > (SELECT quantity FROM room_types WHERE id=NEW.room_type_id) OR EXISTS (
+  SELECT 1 FROM (SELECT day start_day,lead(day) OVER (ORDER BY day) end_day,sum(sum(delta)) OVER (ORDER BY day) occupied
+    FROM (SELECT check_in day,rooms delta FROM booking_requests WHERE room_type_id=NEW.room_type_id AND status='accepted' AND check_in<NEW.end_date AND check_out>NEW.start_date
+      UNION ALL SELECT check_out,-rooms FROM booking_requests WHERE room_type_id=NEW.room_type_id AND status='accepted' AND check_in<NEW.end_date AND check_out>NEW.start_date
+      UNION ALL SELECT start_date,rooms FROM room_blocks WHERE room_type_id=NEW.room_type_id AND start_date<NEW.end_date AND end_date>NEW.start_date
+      UNION ALL SELECT end_date,-rooms FROM room_blocks WHERE room_type_id=NEW.room_type_id AND start_date<NEW.end_date AND end_date>NEW.start_date)
+    GROUP BY day)
+  WHERE end_day>NEW.start_date AND start_day<NEW.end_date
+    AND occupied+NEW.rooms>(SELECT quantity FROM room_types WHERE id=NEW.room_type_id))
+BEGIN SELECT RAISE(ABORT,'overblocking'); END;
+-- v6: booking_requests.price (giá mỗi đêm lúc đặt) được thêm trong src/db.js vì SQLite không có ADD COLUMN IF NOT EXISTS.
+PRAGMA user_version=6;
 COMMIT;
