@@ -3746,36 +3746,230 @@ html:has(.catalog-search > .search .bk-error) { --search-error-height: 28px; }
 .room-list button b, .request-card .bk-row strong { color: var(--mint-ink); }
 .room-list button:hover, .room-list button[aria-pressed=true] { border-color: var(--green); background: #eef8ef; }
 main.journal.account-page { max-width: 1060px; padding-top: clamp(24px, 4vw, 48px); }
-main.journal.auth-page { max-width: 460px; }
 main.journal.requests-page { max-width: 820px; }
 .account-page .bk-card { background: var(--sheet); box-shadow: var(--paper-shadow); border-radius: 16px; }
 .account-page h1 { font-size: clamp(28px, 3vw, 36px); }
 .account-page .bk-warning { border: 1px solid #edda9c; }
-.auth-page a:not(.brand, .green), .account-page p a:not(.green) { color: var(--mint-ink); font-weight: 600; text-decoration: underline; }
-.auth-page .brand small { font-size: 12px; margin-top: 4px; }
-.auth-page a, .auth-page .auth-reveal { display: inline-flex; align-items: center; min-height: 40px; }
-.auth-page .auth-reveal { background: transparent; border-color: transparent; padding-inline: 8px; }
-.auth-page .auth-reveal:is(:hover, :focus-visible, [aria-pressed=true]) { background: var(--mint); }
-.auth-demo { gap: 12px; }
-.auth-demo h2 { text-wrap: balance; }
+.account-page p a:not(.green) { color: var(--mint-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* Trang tài khoản */
+main.journal.auth-page {
+  --field-line: #8fb68f;
+  --scene: max(100vw, 1000px);
+  --btn-fill: #02451e;
+  --btn-fill-hover: #075a2b;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42 .65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23paper)' opacity='.12' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  position: relative; isolation: isolate; overflow: clip; width: 100%; max-width: none; min-height: 100dvh;
+  margin: 0; padding: 24px; align-content: center; justify-items: center; gap: 16px; line-height: 1.45;
+  background: linear-gradient(to top, transparent calc(var(--scene) * .25), #fdf5ea calc(var(--scene) * .29)),
+    var(--backdrop) left bottom / var(--scene) auto no-repeat, #fdf5ea;
+}
+/* Nửa trên của nền bám mép trên, nửa dưới bám đáy, nên hoa và núi giữ đúng cỡ ở mọi chiều cao. */
+.auth-page::before, .auth-page::after { content: ''; position: absolute; pointer-events: none; }
+.auth-page::before {
+  inset: 0; z-index: -1; background: var(--backdrop) right top / var(--scene) auto no-repeat;
+  mask-image: linear-gradient(black calc(var(--scene) * .255), transparent calc(var(--scene) * .31));
+}
+.auth-page::after {
+  left: 0; bottom: 0; width: calc(var(--scene) * .2033); aspect-ratio: 340 / 330; background: var(--flowers) center / 100% 100%;
+}
+.auth-page > small {
+  position: relative; display: flex; align-items: center; gap: 8px; color: #112a21; font-size: clamp(16px, 1.2vw, 20px); letter-spacing: -.025em;
+  text-shadow: 0 0 5px #fff8e9, 0 0 10px white;
+}
+.auth-page > small::before {
+  content: ''; position: absolute; inset: -3px -10px; background: #fff6e7cc; filter: blur(9px); z-index: -1; pointer-events: none;
+}
+.auth-page > small svg { width: 1.7em; height: 1.7em; color: #06331c; stroke-width: 2.3; }
+.auth-page a { display: inline-flex; align-items: center; min-height: 40px; }
+.auth-page .auth-main a:not(.green) { color: #07591e; font-weight: 800; text-decoration: underline transparent; text-underline-offset: 3px; }
+.auth-page .auth-main a:not(.green):hover { text-decoration-color: currentColor; }
+/* Bản vẽ gốc của thẻ rộng 1462px. --u là một pixel của bản vẽ ở cỡ đang hiện. */
+.auth-frame {
+  width: min(100%, max(1000px, min(78vw, 138vh, 1300px))); aspect-ratio: 1460 / 756; container-type: inline-size; isolation: isolate;
+  display: grid; grid-template-columns: 53.4% minmax(0, 1fr); overflow: clip; border-radius: 2.3% / 4.4%;
+  background: var(--card) top / 100% auto no-repeat, #fefaf5;
+  box-shadow: 0 6px 18px -4px #73441a40, 0 1px 5px #75451a26;
+}
+.auth-frame > * { --u: calc(100cqw / 1462); }
+.auth-main {
+  grid-column: 2; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center;
+  gap: clamp(14px, calc(24 * var(--u)), 24px); padding: calc(26 * var(--u)) calc(54 * var(--u)) calc(26 * var(--u)) calc(58 * var(--u));
+  font-size: clamp(15px, calc(21 * var(--u)), 21px);
+}
+.auth-main:has(.account-roles) { gap: calc(18 * var(--u)); }
+.auth-main h1 {
+  font: 800 clamp(34px, calc(56 * var(--u)), 56px)/1.17 'Be Vietnam Pro', sans-serif;
+  letter-spacing: -.022em; margin: 0 0 13px; color: #003d25;
+}
+.auth-main h1::after { width: 2.55em; height: .27em; bottom: -.31em; transform: rotate(.5deg); animation: none; }
+.auth-recovery h1 { font-size: clamp(26px, 2.75cqw, 40px); }
+.auth-main header p { font-size: clamp(15px, calc(22.4 * var(--u)), 22.4px); letter-spacing: -.025em; }
+.auth-main .bk-stack { gap: clamp(12px, calc(24 * var(--u)), 24px); }
+.auth-main .bk-stack:has(.account-roles) { gap: clamp(10px, calc(15 * var(--u)), 15px); }
+.auth-recovery + form :is(p, small) { text-wrap: balance; }
+@media (min-width: 901px) {
+  .auth-main:has(.auth-recovery) { gap: 34px; }
+  .auth-recovery + .bk-stack { gap: 24px; }
+}
+.auth-note { padding: 10px 14px; border-radius: 10px; background: var(--mint); color: var(--mint-ink); font-size: 14px; }
+.auth-field, .account-roles legend { font-weight: 800; line-height: 1.35; }
+.auth-field { align-content: start; }
+.auth-field > span { position: relative; display: block; }
+.auth-main svg { width: max(20px, 1.3em); height: max(20px, 1.3em); }
+.auth-field > span > svg { color: #14231d; stroke-width: 2; position: absolute; left: 1.2em; top: 50%; translate: 0 -50%; pointer-events: none; }
+.auth-main .auth-field input {
+  height: clamp(46px, 4cqw, 58px); padding: 0 14px 0 3.4em; border: 2px solid var(--field-line); border-radius: 13px;
+  background: #ffffffd9; font-size: max(16px, 1em); font-weight: 400; transition: border-color .2s, box-shadow .2s;
+}
+.auth-field input::placeholder { color: #575865; opacity: 1; }
+.auth-main .auth-field input:hover { border-color: #548764; }
+.auth-main .auth-field input:focus-visible { outline: 0; border-color: var(--green); box-shadow: 0 0 0 1px var(--green), 0 0 0 5px #0074511f; }
+.auth-main .auth-field [aria-invalid=true] { border-color: #b63427; background: #fffafa; }
+.auth-main .auth-field [aria-invalid=true]:focus-visible { border-color: #b63427; box-shadow: 0 0 0 1px #b63427, 0 0 0 5px #b634271a; }
+.auth-main .auth-field input:has(+ .auth-reveal) { padding-right: 56px; }
+.auth-page .auth-reveal { position: absolute; right: clamp(4px, calc(12 * var(--u)), 12px); top: calc(50% - 20px); width: 40px; padding: 0; border-color: transparent; background: none; color: var(--dark); font-size: inherit; }
+.auth-page .auth-reveal:hover, .auth-page .auth-reveal[aria-pressed=true] { background: var(--mint); color: var(--mint-ink); }
+.auth-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#password-rule { margin-top: -8px; }
+.auth-options { margin-block: -7px -3px; letter-spacing: -.025em; }
+.auth-options label { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.auth-options input {
+  appearance: none; display: grid; place-items: center; width: max(20px, 1.24em); height: max(20px, 1.24em); margin: 0;
+  border: 2px solid #24372f; border-radius: 5px; background: #fffefc; cursor: pointer;
+}
+.auth-options input:checked { border-color: var(--btn-fill); background: var(--btn-fill); }
+.auth-options input:checked::before { content: ''; width: 32%; height: 62%; margin-top: -14%; border: solid white; border-width: 0 2.5px 2.5px 0; rotate: 42deg; }
+.auth-options a { margin-left: auto; }
+.auth-main form > .green {
+  min-height: clamp(50px, 4.6cqw, 68px); gap: 14px; border-radius: 13px; font-size: 1.2em; font-weight: 800;
+  box-shadow: 0 5px 11px -4px #422a1350, inset 0 0 0 1px #00321452, inset 0 -3px 2px #00200c80;
+}
+.auth-main button:disabled { opacity: 1; }
+.auth-main .green:disabled { background: #486555; border-color: #486555; box-shadow: none; }
+.auth-main button[aria-busy=true] { cursor: progress; }
+.auth-main .bk-error { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 11px; background: #fdeeeb; font-size: 14px; }
+.auth-demo { padding-top: clamp(17px, calc(23 * var(--u)), 23px); border-top: 1px solid #bdcbb9; }
+.auth-page .auth-demo summary {
+  display: flex; align-items: center; gap: 12px; min-height: clamp(46px, calc(58 * var(--u)), 58px); padding: 0 1.2em; border-radius: 11px;
+  background: #ebf2dd; color: #063c20; list-style: none; font-weight: 800; font-size: 1.05em; letter-spacing: -.02em; transition: background-color .2s;
+}
+.auth-demo summary::-webkit-details-marker { display: none; }
+.auth-page .auth-demo summary:hover { background: #dce9cd; }
+.auth-demo summary svg:last-child { margin-left: auto; transition: rotate .2s; }
+.auth-demo[open] summary svg:last-child { rotate: 180deg; }
+.auth-demo > div { margin-top: 8px; }
 .auth-demo button {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  min-height: 44px; padding: 8px 12px; border: 1px solid var(--ticket-line); border-radius: 10px;
-  text-align: left; line-height: 1.45;
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px;
+  width: 100%; min-height: 44px; padding: 6px 12px; border-radius: 9px; text-align: left; line-height: 1.4; font-size: 14px;
 }
-.auth-demo button :is(b, strong), .room-list button :is(b, strong) { font-weight: 600; }
+.auth-demo button strong, .room-list button :is(b, strong) { font-weight: 600; }
 .auth-demo button svg { color: var(--green); }
-.auth-demo button small { display: block; font-weight: 400; }
-.auth-demo button:enabled:is(:hover, :focus-visible), .auth-demo button[aria-busy=true] {
-  border-color: var(--green); background: var(--bg);
+.auth-demo button small { font-weight: 400; text-align: right; overflow-wrap: anywhere; }
+.auth-demo button:disabled { color: var(--muted); background: #efece6; }
+.auth-demo button:enabled:hover, .auth-demo button[aria-busy=true] { background: #eef6f0; }
+.auth-demo button:enabled:active { background: #d9ebde; }
+.auth-demo button:focus-visible { outline-offset: -3px; }
+.auth-main > .auth-home { justify-self: center; margin-top: calc(6 * var(--u) - 6px); }
+.auth-main .auth-reveal svg, .auth-main form > .green svg { width: max(20px, 1.4em); height: max(20px, 1.4em); }
+.auth-demo summary svg { stroke-width: 2.1; }
+
+.auth-photo { grid-area: 1 / 1; position: relative; color: white; }
+/* Cảnh mùa hạ sáng sẵn, thêm lớp tối sau chữ. */
+@media (min-width: 901px) {
+  .auth-page[data-season=ha] .auth-photo { background: radial-gradient(ellipse 72% 46% at 10% 14%, #002e29d9, #002e2999 55%, transparent); }
 }
-.auth-demo button:enabled:active { background: var(--edge); }
-.auth-demo button[aria-busy=true] { opacity: 1; cursor: progress; }
-.account-roles { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; border: 0; }
-.account-roles legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
-.account-roles label { padding: 10px; border: 1px solid var(--ticket-line); border-radius: 10px; cursor: pointer; }
-.account-roles label:has(:checked) { border-color: var(--green); background: #eef8ef; }
-.account-roles input { accent-color: var(--green); }
+.auth-photo > * { position: absolute; }
+/* Thẻ cao thêm (báo lỗi, mở tài khoản demo) thì nối tiếp phần đáy của tranh. */
+.auth-photo::after { content: ''; position: absolute; z-index: -1; left: 0; top: calc(100cqw * 756 / 1460 - 1px); bottom: 0; width: 100cqw; background: var(--card-end) top / calc(100% + 2px) auto repeat-y; }
+.auth-photo .brand, .auth-photo h2, .auth-photo ul { text-shadow: 0 1px 3px #001f1966; }
+.auth-photo .brand { left: calc(60 * var(--u)); top: calc(26 * var(--u)); color: white; font-size: calc(30 * var(--u)); gap: calc(3 * var(--u)); }
+.auth-photo .brand svg { color: #b2ee91; width: calc(96 * var(--u)); }
+.auth-photo .brand small { margin-top: .32em; font-size: .585em; font-weight: 500; color: white; }
+.account-page .auth-photo h2 {
+  left: calc(62 * var(--u)); top: calc(121 * var(--u)); margin: 0; font: 800 calc(51 * var(--u))/1.05 'Be Vietnam Pro', sans-serif;
+  color: white; letter-spacing: -.02em; white-space: nowrap;
+}
+.auth-photo h2 img { display: block; width: calc(476 * var(--u)); aspect-ratio: 3; margin: calc(-11 * var(--u)) 0 0 calc(-34 * var(--u)); }
+.auth-flight, .auth-heart { filter: drop-shadow(0 1px 1px #122e2b66); }
+.auth-flight { width: calc(203 * var(--u)); left: calc(414 * var(--u)); top: calc(137 * var(--u)); }
+.auth-heart { width: calc(66 * var(--u)); left: calc(217 * var(--u)); top: calc(350 * var(--u)); }
+.auth-tear { display: none; }
+.auth-photo ul {
+  bottom: calc(31 * var(--u)); inset-inline: calc(51 * var(--u)) calc(38 * var(--u)); display: flex; justify-content: space-between;
+  margin: 0; padding: 0; list-style: none;
+}
+/* Lớp tối giữ chữ rõ trên hoa và váy, dừng trước mép giấy xé. */
+.auth-photo ul::before {
+  content: ''; position: absolute; z-index: -1; inset: calc(-50 * var(--u)) calc(-24 * var(--u)) calc(-31 * var(--u)) calc(-51 * var(--u));
+  background: linear-gradient(to top, #012c10 34%, #012c10b3 62%, transparent); mask-image: linear-gradient(90deg, black 95%, transparent);
+}
+.auth-photo li {
+  display: flex; align-items: center; gap: calc(12 * var(--u)); font-size: max(12px, calc(18.5 * var(--u))); font-weight: 700;
+  letter-spacing: -.025em; line-height: 1.35;
+}
+.auth-photo li span { width: 7.3em; white-space: normal; }
+.auth-photo li + li::before { content: ''; height: 60%; width: 1px; flex: none; background: #ffffff99; margin-right: calc(10 * var(--u)); }
+.auth-photo li svg {
+  width: calc(62 * var(--u)); height: calc(62 * var(--u)); padding: calc(13 * var(--u)); border-radius: 50%; stroke-width: 2;
+  background: #1f5e38b3; border: calc(2.5 * var(--u)) solid #86a391; box-shadow: 0 2px 6px #00180c73;
+}
+@media (max-width: 900px) {
+  .auth-frame {
+    width: min(100%, 530px); aspect-ratio: auto; grid-template-columns: minmax(0, 1fr); border-radius: 26px;
+    background: var(--grain), #fffbf6; border: 1px solid #fffdf7;
+  }
+  .auth-main { grid-area: 2 / 1; padding: 24px 6% 20px; font-size: 15px; gap: 14px; }
+  .auth-main:has(.account-roles) { gap: 14px; }
+  .auth-page::after, .auth-photo::after, .auth-flight, .auth-heart, .auth-photo ul { display: none; }
+  .account-page .auth-photo {
+    --shade: 0 46 41; height: 236px; background:
+      linear-gradient(90deg, rgb(var(--shade) / .82), rgb(var(--shade) / .66) 50%, transparent 75%),
+      var(--landscape) center 40% / cover no-repeat, #053b2a;
+  }
+  .auth-page[data-season=dong] .auth-photo { --shade: 14 41 61; }
+  .auth-photo .brand { left: 6%; top: 11px; font-size: 18px; gap: 6px; }
+  .auth-photo .brand svg { width: 49px; }
+  .account-page .auth-photo h2 { left: 6%; top: clamp(62px, 18cqw, 68px); font-size: clamp(21px, 6.4cqw, 29px); }
+  .auth-photo h2 img { width: min(58cqw, 270px); margin: -6px 0 0 -14px; }
+  .auth-photo::before {
+    content: ''; position: absolute; width: min(232px, 58cqw); aspect-ratio: 1; right: 0; bottom: 0; translate: 0 22.5%;
+    clip-path: inset(0 0 24%); background: var(--traveler) center / contain no-repeat;
+  }
+  .auth-tear {
+    display: block; width: 32px; height: 100cqw; top: calc(100% - 4px); left: 50%; translate: -50% -50%; rotate: 90deg;
+    mask-image: linear-gradient(90deg, black 64%, transparent 100%);
+  }
+  .auth-page > small { max-width: 510px; font-size: 14px; }
+}
+@media (max-width: 540px) {
+  main.journal.auth-page { padding: 12px 12px 20px; align-content: start; }
+  .auth-frame { border-radius: 20px; }
+  .auth-main { padding: 24px 16px 14px; font-size: 14px; }
+  .auth-main h1 { font-size: 31px; margin-bottom: 8px; }
+  .auth-main .auth-recovery h1 { font-size: 26px; }
+  .auth-main .bk-stack, .auth-main { gap: 12px; }
+  .auth-main form > .green { min-height: 48px; font-size: 17px; }
+  .auth-photo { height: clamp(214px, 49vw, 236px); }
+  .auth-pair { grid-template-columns: minmax(0, 1fr); }
+  .auth-demo { padding-top: 12px; }
+  .auth-demo button { grid-template-columns: auto 1fr; gap: 0 10px; }
+  .auth-demo button svg { grid-row: span 2; }
+  .auth-demo button small { text-align: left; }
+  .auth-page > small { padding: 0 8px; font-size: 13px; text-wrap: balance; }
+}
+
+.account-roles { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.account-roles legend { padding: 0; margin-bottom: 8px; }
+.account-roles label { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--field-line); border-radius: 14px; background: white; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.account-roles label:hover { border-color: #93ad9d; }
+.account-roles label:has(:checked) { border-color: var(--green); background: #eef4ec; box-shadow: 0 0 0 1px var(--green); }
+.account-roles label:has(:focus-visible) { outline: 3px solid var(--green); outline-offset: 3px; }
+.account-roles input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.account-roles svg { flex: none; color: var(--green); }
+.account-roles :is(strong, small) { display: block; line-height: 1.35; }
+.account-roles strong { font-size: 14px; }
+.account-roles small { font-weight: 400; }
+@media (max-width: 420px) { .account-roles label { padding: 10px; gap: 6px; } .account-roles svg { display: none; } }
 .request-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .request-card .bk-row:first-child { border-bottom: 1px dashed var(--ticket-line); padding-bottom: 12px; }
 .request-card details ol { padding-left: 20px; margin-bottom: 0; color: var(--muted); }

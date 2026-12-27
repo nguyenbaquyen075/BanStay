@@ -45,6 +45,7 @@ before(async () => {
       import App from './src/App.jsx';
       export * as store from './src/lib/store.js';
       export { homestayApi } from './src/api/client.js';
+      export { seasonOf } from './src/pages/Auth.jsx';
       import { createElement } from 'react';
       import useResource from './src/api/useResource.js';
       export function probe() {
@@ -133,6 +134,15 @@ test('Bấm Đăng nhập trên thanh đầu trang ở trang công khai vẫn v�
   card.click();
   await waitFor(() => el('.dashboard'));
   assert.equal(el('#location').textContent, '/tai-khoan');
+});
+
+test('Để trống ô đăng nhập thì báo đúng ô cần nhập', async () => {
+  await show('/dang-nhap', '.auth-page button.green:enabled');
+  el('.auth-page button.green').click();
+  await waitFor(() => el('#auth-error'));
+  assert.equal(el('#auth-error').textContent, 'Vui lòng nhập email.');
+  assert.equal(document.activeElement.name, 'email');
+  assert.equal(el('input[name=email]').getAttribute('aria-invalid'), 'true');
 });
 
 test('Đăng ký chủ homestay từ trang đặt chỗ sẽ vào trang quản lý', async () => {
@@ -949,4 +959,11 @@ test('Tin nhắn – tải lại định kỳ không mở lại hội thoại v�
   delete document.hidden;
   root.unmount();
   root = null;
+});
+
+test('tranh trang đăng nhập đổi theo mùa', () => {
+  const months = Array.from({ length: 12 }, (_, i) => app.seasonOf(i + 1, null)).join(' ');
+  assert.equal(months, 'xuan xuan xuan ha ha ha ha ha thu thu dong dong');
+  assert.equal(app.seasonOf(12, 'ha'), 'ha');
+  assert.equal(app.seasonOf(12, 'khong-co'), 'dong');
 });
