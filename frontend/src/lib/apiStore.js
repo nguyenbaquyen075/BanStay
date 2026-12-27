@@ -5,8 +5,12 @@ const base = (import.meta.env?.VITE_API_URL || '/api').replace(/\/$/, '');
 const tokenKey = 'banstay.session.token';
 function token() {
   // Vẫn xem được danh mục công khai khi trình duyệt chặn lưu trữ.
-  try { return sessionStorage.getItem(tokenKey); }
+  try { return sessionStorage.getItem(tokenKey) || localStorage.getItem(tokenKey); }
   catch { return null; }
+}
+function forget() {
+  sessionStorage.removeItem(tokenKey);
+  localStorage.removeItem(tokenKey);
 }
 const encode = encodeURIComponent;
 
@@ -33,7 +37,7 @@ async function request(path, { method = 'GET', body, params, signal, auth = true
   if (!response.ok) {
     // Bỏ qua 401 do sai mật khẩu hoặc phản hồi cũ sau khi đã đổi phiên.
     if (response.status === 401 && auth && session === token()) {
-      sessionStorage.removeItem(tokenKey);
+      forget();
       globalThis.window?.dispatchEvent(new Event('banstay:unauthorized'));
     }
     const error = new Error(result?.message || 'Máy chủ không xử lý được yêu cầu. Vui lòng thử lại.');
@@ -45,13 +49,17 @@ async function request(path, { method = 'GET', body, params, signal, auth = true
   return result;
 }
 
-async function authenticate(path, body) {
+// Phiên mặc định hết khi đóng tab; chọn ghi nhớ thì giữ đến khi máy chủ cho hết hạn (7 ngày).
+async function authenticate(path, body, remember) {
   const { data } = await request(path, { method: 'POST', body, auth: false });
-  try { sessionStorage.setItem(tokenKey, data.token); }
+  try {
+    forget();
+    (remember ? localStorage : sessionStorage).setItem(tokenKey, data.token);
+  }
   catch { throw new Error('Hãy bật quyền lưu trữ trên trình duyệt để đăng nhập.'); }
   return data.user;
 }
-export const login = ({ email, password }) => authenticate('/auth/login', { email, password });
+export const login = ({ email, password, remember }) => authenticate('/auth/login', { email, password }, remember);
 export const register = ({ name, email, password, role }) =>
   authenticate('/auth/register', { name, email, password, role });
 
@@ -63,7 +71,7 @@ export async function logout() {
   const session = token();
   if (!session) return;
   try { await request('/auth/logout', { method: 'POST' }); }
-  finally { if (session === token()) sessionStorage.removeItem(tokenKey); }
+  finally { if (session === token()) forget(); }
 }
 
 export const catalog = (path, params, signal) => request(path, { params, signal });
