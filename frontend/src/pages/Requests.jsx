@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { canCancel, cancelRequest, editRequest, getHomestay } from '../lib/store';
 import { MAX_ADVANCE_DAYS, dateError, phoneError, shiftDate, stayLimitError, todayVN } from '../lib/booking';
-import { Action, Data, Field, dates, options } from './management/shared';
+import { Action, Data, Field, I, dates, options } from './management/shared';
 import { ReviewButton } from './management/Reviews';
 
 function Edit({item,close,done}){
@@ -28,7 +28,7 @@ export default function RequestActions({item,done}){
   const [mode,setMode]=useState('');
   const close=()=>setMode('');
   return <div className="rail">
-    {item.status==='pending'&&<div className="notice">Đang chờ chủ homestay xác nhận. Chỗ ở chưa được xác nhận.</div>}
+    {item.status==='pending'&&<div className="notice"><I name="info"/>Đang chờ chủ homestay xác nhận. Chỗ ở chưa được xác nhận.</div>}
     {item.status==='accepted'&&<div className="soft">Liên hệ chủ nhà<p>{[item.hotline,item.ownerEmail].filter(Boolean).join(' · ')||'Chưa có thông tin liên hệ.'}</p></div>}
     <div className="row wrap panelbtn">{item.status==='pending'&&<button className="btn primary" onClick={()=>setMode('edit')}>Sửa yêu cầu</button>}
       {canCancel(item.status,item.checkIn)&&<button className="btn danger" onClick={()=>setMode('cancel')}>Huỷ yêu cầu</button>}

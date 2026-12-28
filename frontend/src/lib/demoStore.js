@@ -4,6 +4,7 @@ import { accounts, demoPassword, properties, seedRooms } from './demoFixture.js'
 import { canCancel, statuses, dateError, guestErrors, normalizePhone, phoneError, quote, shiftDate, stayLimitError, todayVN, validEmail } from './booking.js';
 
 import { withPhoto } from './areaPhoto.js';
+import { seasons } from './season.js';
 import { clearVisits, recentlyViewed, recordVisit } from './stayLists.js';
 import { bookingPage, filterBookings, matchText, paginate, vnDay } from './listing.js';
 import catalogHomes from '../../../backend/src/data/homestays.json' with { type: 'json' };
@@ -82,6 +83,7 @@ function actor(db, role) {
   return user;
 }
 
+export async function siteSettings() { return { season: read().season ?? 'auto' }; }
 export async function currentUser() {
   const db = read();
   return db.session ? publicUser(actor(db)) : null;
@@ -527,6 +529,14 @@ export const management = {
       save(db);
     }
     return { id: thread.id };
+  },
+  async saveSiteSettings({ season }) {
+    const db = adminDB();
+    if (season !== 'auto' && !Object.hasOwn(seasons, season)) fail('Giao diện mùa không hợp lệ.');
+    db.season = season;
+    audit(db, actor(db), 'settings.update', null, null, 'Giao diện mùa: ' + (seasons[season] ?? 'Tự động theo tháng'));
+    save(db);
+    return { season };
   },
   async announcements() { return adminDB().announcements ?? []; },
   async createAnnouncement({ title, audience, link }) {

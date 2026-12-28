@@ -74,6 +74,8 @@ export async function logout() {
   finally { if (session === token()) forget(); }
 }
 
+// Không gửi phiên để phiên hết hạn không làm trang đăng nhập mất cài đặt.
+export const siteSettings = async signal => (await request('/settings', { signal, auth: false })).data;
 export const catalog = (path, params, signal) => request(path, { params, signal });
 
 // Chỉ chi tiết yêu cầu đã nhận mới dùng liên hệ riêng. Danh mục có thể được chia sẻ.
@@ -225,6 +227,7 @@ export const management = {
   conversations: signal => readData('/conversations', signal),
   announcements: signal => readData('/admin/announcements', signal),
   createAnnouncement: fields => write('POST', '/admin/announcements', fields),
+  saveSiteSettings: fields => write('PATCH', '/admin/settings', fields),
   unread: async signal => (await readData('/conversations', signal)).reduce((n, c) => n + c.unread, 0),
   stats: signal => readData('/admin/stats', signal),
   userPage: (params, signal) => paged('/admin/users', params, signal),

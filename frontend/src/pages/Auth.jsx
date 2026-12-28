@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { isStatic, login, register, forgotPassword, resetPassword } from '../lib/store';
 import { demoAccounts } from '../lib/demoAccounts';
 import Icon from '../components/Icon';
-import { bases } from '../components/AccountState';
+import { bases, useSeason } from '../components/AccountState';
 import { useSession } from '../components/Session';
 import { Brand } from '../components/Header';
 
@@ -25,13 +25,6 @@ const benefits = [
   ['calendarDots', 'Theo dõi yêu cầu đặt phòng'],
   ['heart', 'Lưu homestay yêu thích'],
 ];
-
-// Tranh đổi theo tháng. Thêm ?mua=xuan|ha|thu|dong để xem trước mùa khác.
-const seasons = ['xuan', 'ha', 'thu', 'dong'];
-export function seasonOf(month, chosen) {
-  if (seasons.includes(chosen)) return chosen;
-  return seasons[month <= 3 ? 0 : month <= 8 ? 1 : month <= 10 ? 2 : 3];
-}
 
 function AuthArtwork() {
   return <div className="auth-photo">
@@ -65,8 +58,7 @@ function AuthArtwork() {
 }
 
 function AuthShell({ title, intro, children, recovery }) {
-  const [params] = useSearchParams();
-  const season = seasonOf(new Date().getMonth() + 1, params.get('mua'));
+  const season = useSeason();
   const art = `/images/auth/${season}/`;
   return <main className="bk journal account-page auth-page" data-season={season} style={Object.fromEntries(
     ['backdrop', 'card', 'card-end', 'flowers', 'landscape', 'traveler'].map(name => ['--' + name, `url(${art}${name}.webp)`]))}>

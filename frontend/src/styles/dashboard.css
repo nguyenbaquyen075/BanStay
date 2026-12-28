@@ -42,7 +42,6 @@
 .dash .profile>.ico{margin-left:10px;width:17px}
 .dash .alert-menu{flex:none}
 .dash .bell{position:relative;padding:4px;flex:none;min-width:40px;min-height:40px;display:grid;place-items:center}.dash .bell .ico{width:24px;height:24px}
-.dash .sample{margin-right:24px;color:#e3f2e8;font-size:12px;gap:6px}.dash .sample .ico{width:16px}
 .dash .shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100dvh - 70px)}
 .dash .shell>aside{background:#0b4526;color:white}
 .dash .side{position:sticky;top:70px;display:flex;flex-direction:column;height:calc(100dvh - 70px);overflow:auto}
@@ -110,7 +109,7 @@
 .dash .metric .value{margin:8px 0 2px}
 .dash .metric small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dash .task{height:46px;font-size:13px;color:var(--muted)}
-.dash .task>.ico{width:18px;height:18px}.dash .task b{font-size:15px;color:var(--dark)}
+.dash .task>.ico{width:18px;height:18px}.dash .task b{font-size:15px}
 .dash .task .ico:last-child{width:16px;color:#658174}
 .dash .task:hover{color:var(--action)}
 .dash .notice{background:#fff7df;color:#82520a;border:1px solid #f9e6ab;padding:12px 14px;border-radius:10px;font-size:13px;gap:9px;line-height:1.55}
@@ -326,12 +325,12 @@
 .dashboard{background:var(--bg);min-height:100dvh;overflow-wrap:anywhere}
 .dash .dash-top{position:sticky;top:0;z-index:10}
 .dash .dash-brand{flex:none;white-space:nowrap}
-.dash .dash-brand:hover,.dash .sample:hover,.dash .bell:hover{color:var(--yellow)}
+.dash .dash-brand:hover,.dash .bell:hover{color:var(--yellow)}
 .dash .find{max-width:35vw;min-width:0;margin-right:12px}
 .dash .find input{min-width:0;text-overflow:ellipsis}
 .dash .side nav{flex:0 1 auto}
 .dash .active{box-shadow:none}
-.dash .dash-top :is(.dash-brand,.sample,summary):focus-visible{outline-color:white}
+.dash .dash-top :is(.dash-brand,summary):focus-visible{outline-color:white}
 .dash :is(.date,.tabs button,.notification):focus-visible{outline-offset:-3px}
 .dash .avatar{object-fit:cover}
 .dash .profilephoto{justify-items:center}
@@ -441,7 +440,6 @@
   .dash .chatinfo .photo{height:190px}
   .dash .g4,.dash .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dash .admincharts{grid-template-columns:1fr}
-  .dash .sample{display:none}
   .dash .profile b{max-width:155px}
   .dash .trip{grid-template-columns:40% 1fr}
   .dash .date{height:78px;padding:8px}
@@ -590,4 +588,303 @@
   .dash .table-wrap table tbody tr td[data-label=""]:has(>.link:only-child){position:absolute;right:14px;top:22px;display:block;padding:0}
   .dash tr:has(.recent-home) td[data-label=""]{display:none!important}
   .dash .metrics.m3 .metric p .ico{display:none}
+}
+
+/* Khu tài khoản đổi màu theo mùa. Màu trạng thái giữ nguyên giữa các mùa. */
+@font-face{font-family:Caveat;src:url('/fonts/caveat-bold.woff') format('woff');font-weight:700;font-display:swap}
+:is(.dash,.season-pick,:root)[data-season=xuan]{--season-top:#8c3a58;--season-accent:#8f3355;--season-side:#7b2d4a;--season-active:#ffe4ed;--season-row:#fff0f4;--season-ink:#4f0f29;--season-art:url('/images/account/xuan/banner.webp');--season-plants:url('/images/account/xuan/hoa.webp');--season-land:url('/images/account/xuan/nen.webp');--season-flowers:url('/images/account/xuan/flowers.webp')}
+:is(.dash,.season-pick,:root)[data-season=ha]{--season-top:#25716a;--season-accent:#1a6a61;--season-side:#1f5b55;--season-active:#d5f8ed;--season-row:#e7faf6;--season-ink:#00403b;--season-art:url('/images/account/ha/banner.webp');--season-plants:url('/images/account/ha/hoa.webp');--season-land:url('/images/account/ha/nen.webp');--season-flowers:url('/images/account/ha/flowers.webp')}
+:is(.dash,.season-pick,:root)[data-season=thu]{--season-top:#965433;--season-accent:#924220;--season-side:#784d33;--season-active:#ffe8cd;--season-row:#fff5e4;--season-ink:#6b2412;--season-art:url('/images/account/thu/banner.webp');--season-plants:url('/images/account/thu/hoa.webp');--season-land:url('/images/account/thu/nen.webp');--season-flowers:url('/images/account/thu/flowers.webp')}
+:is(.dash,.season-pick,:root)[data-season=dong]{--season-top:#35628c;--season-accent:#2b62a3;--season-side:#2c4c6d;--season-active:#d6ebff;--season-row:#ebf5ff;--season-ink:#102f51;--season-art:url('/images/account/dong/banner.webp');--season-plants:url('/images/account/dong/hoa.webp');--season-land:url('/images/account/dong/nen.webp');--season-flowers:url('/images/account/dong/flowers.webp')}
+.dash[data-season],.dash[data-season] .dash{
+  --green:var(--season-top);--action:var(--season-top);--action-hover:var(--season-side);--btn-fill:var(--season-top);--btn-fill-hover:var(--season-side);
+  --moss:var(--season-ink);--mint:var(--season-active);--mint-ink:var(--season-top);--soft:var(--season-row);--btn-line:color-mix(in srgb,var(--season-top) 28%,white);
+  --dark:#141b2b;--muted:#3f4a5c;--bg:#f9f5f1;--edge:#e8e5e5;--line:#d5d6db;--shadow:0 1px 2px #2a1f2414,0 3px 10px #2a1f240a;
+}
+.dash[data-season] :is(.btn,.pagination a,.choice):not(.primary,.danger,.solid):hover{background-color:var(--season-row);border-color:color-mix(in srgb,var(--season-top) 45%,white)}
+.dash[data-season] :is(tr.selected,tr.selected td,.notification.unread){background:var(--season-row)}
+.dash[data-season] :is(tbody tr:not(.selected):hover td,.notification:hover){background:color-mix(in srgb,var(--season-row) 55%,white)}
+.dash[data-season] th{background:#faf9f8;color:var(--dark)}
+.dash[data-season] .notice.ok{color:#116329}
+.dash[data-season] .mine .bubble{background:var(--season-active);border-color:var(--btn-line)}
+.dash[data-season] .messages{background:var(--bg)}
+.dash[data-season] main :is(.avatar,.tile):not(.blue,.iris,.gold,.rose){background:var(--season-active);color:var(--season-top)}
+.dash[data-season] .event:before{background:color-mix(in srgb,var(--season-top) 45%,white)}
+.dash[data-season] .event{border-color:var(--btn-line)}
+.dash[data-season] .event:last-child{border-color:transparent}
+.dash[data-season] .event:first-child:before{background:var(--season-top);box-shadow:0 0 0 4px var(--season-active)}
+.dash[data-season] .regions .track span{background:color-mix(in srgb,var(--season-top) 72%,white)}
+.dash[data-season] :is(.dash-top,.shell>aside){background:var(--season-side)}
+.dash[data-season] :is(.side-group,.side-toggle,.navlink:not(.current)){color:#fff}
+.dash[data-season] .navlink.current{background:var(--season-active);color:var(--season-ink)}
+.dash[data-season] .find{color:#fff}
+.dash[data-season] .find input::placeholder{color:#fff}
+.dash[data-season] .profile small{color:#fff}
+@media(min-width:1001px){
+  .dash[data-season] .dash-top{height:68px;border-bottom:1px solid #ffffff38}
+  .dash[data-season] .shell{min-height:calc(100dvh - 68px)}
+  .dash[data-season] .side{top:68px;height:calc(100dvh - 68px);isolation:isolate}
+  .dash[data-season] .shell:not(.collapsed){grid-template-columns:277px minmax(0,1fr)}
+  .dash[data-season] .dash-brand{width:277px;padding-left:35px;gap:13px;font-size:27px}
+  .dash[data-season] .dash-brand svg{width:56px;height:49px}
+  .dash[data-season] .profile{font-size:15px}
+  .dash[data-season] .profile .avatar{width:45px;height:45px;font-size:16px;font-weight:700}
+  .dash[data-season] .profile small{font-size:14px;margin-top:0}
+  .dash[data-season] .bell .ico{width:27px;height:27px}
+  .dash[data-season] .find{margin-left:48px;width:500px;height:44px;font-size:15px}
+  .dash[data-season] .find .ico{width:22px;height:22px}
+  .dash[data-season] .side::before{content:'';position:absolute;inset:0;z-index:-1;opacity:.13;background:url('/images/account/contours.svg') no-repeat right 0 top 0}
+  /* Tranh neo ở đáy; phía trên mép giấy trong suốt nên màu menu liền một khối. Màn thấp thì tranh co lại cho vừa, tối thiểu 150px rồi mới cắt bớt phía trên. */
+  .dash .season-foot{display:block;position:relative;overflow:hidden;container-type:size;flex:1 0 66px;margin-top:-6px;z-index:-1;pointer-events:none;--art:clamp(205px,27vh,270px);
+    mask:linear-gradient(#0000,#000 min(8px,10%))}
+  .dash .season-foot::before{content:'';position:absolute;inset:auto 0 0;height:clamp(150px,100cqh,var(--art));background:var(--season-plants) center/auto 100% no-repeat,var(--season-land) center/auto 100% no-repeat}
+  .dash .shell:not(.collapsed) .season-foot::before{background-size:calc(100% + 6px) 100%}
+  .dash .season-wind{position:absolute;left:-3px;bottom:0;width:calc(100% + 6px);height:clamp(150px,100cqh,var(--art));visibility:hidden}
+  .dash .season-wind[data-live]{visibility:visible}
+  .dash .shell:not(.collapsed) .season-foot:has(.season-wind[data-live])::before{visibility:hidden}
+  .dash .collapsed .season-foot>*{display:none}
+  .dash[data-season] .side nav{flex:0 1 auto;padding-bottom:0;gap:0}
+  /* Hàng menu co theo chiều cao màn để luôn chừa chỗ cho tranh. */
+  .dash[data-season] .navlink{min-height:clamp(30px,4.1vh,42px)}
+  .dash[data-season] :is(.navlink:not(.current),.side-toggle){font-weight:400}
+  .dash[data-season] .navlink .ico{stroke-width:1.5}
+  .dash[data-season] .shell:not(.collapsed) .navlink{font-size:14.5px;padding-inline:16px 8px;gap:10px}
+  .dash[data-season] .shell:not(.collapsed) .navlink.current{border-radius:12px}
+  .dash[data-season] .navlink .ico{width:clamp(19px,2.5vh,22px);height:clamp(19px,2.5vh,22px)}
+  .dash[data-season] .shell:not(.collapsed) .navlink .counter{min-width:24px;height:24px;padding:0 4px;font-size:13px}
+  .dash[data-season] .shell:not(.collapsed) .navlink .ico{margin-right:3px}
+  .dash[data-season] .side-group{font-size:12px;font-weight:600;letter-spacing:.06em;margin:clamp(5px,1.1vh,14px) 15px clamp(2px,.4vh,6px)}
+  .dash[data-season] .side-toggle{padding-inline:16px;gap:16px;font-size:15px;margin-top:clamp(4px,1vh,12px)}
+}
+
+@media(max-width:1000px){.dash .season-foot{display:none}}
+/* Cánh hoa, lá, bướm bay: khung .season-air phải có chiều cao xác định vì quãng rơi tính theo 100cqh. */
+.season-air .season-drift{position:absolute;left:var(--at);top:0;width:calc(var(--size)*var(--grow,1));aspect-ratio:1;animation:season-fall var(--time) linear infinite,season-waft 3.1s ease-in-out infinite alternate;animation-delay:var(--wait)}
+.season-air .season-drift:nth-of-type(1){--at:16%;--size:17px;--time:11s;--wait:-2s;--turn:300deg}
+.season-air .season-drift:nth-of-type(2){--at:44%;--size:11px;--time:9s;--wait:-6s;--turn:-420deg}
+.season-air .season-drift:nth-of-type(3){--at:70%;--size:15px;--time:12.5s;--wait:-9s;--turn:260deg}
+.season-air .season-drift:nth-of-type(4){--at:86%;--size:10px;--time:10s;--wait:-4s;--turn:-360deg}
+.season-air .season-drift:nth-of-type(5){--at:57%;--size:12px;--time:13.5s;--wait:-12s;--turn:-280deg}
+.season-air .season-drift:nth-of-type(6){--at:28%;--size:12px;--time:10.5s;--wait:-8s;--turn:400deg}
+.season-air .season-drift:nth-of-type(7){--at:80%;--size:18px;--time:14s;--wait:-5s;--turn:-240deg}
+.season-air .season-drift:nth-of-type(8){--at:6%;--size:10px;--time:9.5s;--wait:-1s;--turn:380deg}
+.season-air .season-butterfly{position:absolute;z-index:1;left:52%;top:42%;width:24px;animation:season-flutter 13s ease-in-out infinite}
+.season-air .season-butterfly+.season-butterfly{left:34%;top:26%;width:17px;animation-duration:17s;animation-delay:-8s;animation-direction:reverse}
+.season-air .season-wing{transform-box:view-box;transform-origin:12px 12px;animation:season-flap .32s ease-in-out infinite alternate}
+.season-air .season-wing+.season-wing{animation-name:season-flap-right}
+@keyframes season-sway{0%{transform:rotate(-2deg)}30%{transform:rotate(4deg) skewX(-2deg)}52%{transform:rotate(1deg)}78%{transform:rotate(5.5deg) skewX(-3deg)}100%{transform:rotate(1.5deg)}}
+@keyframes season-fall{from{transform:translate(-14px,-20px) rotate3d(.5,.3,.8,0deg)}to{transform:translate(38px,100cqh) rotate3d(.5,.3,.8,calc(var(--turn)*2.5))}}
+@keyframes season-waft{from{translate:-9px 0}to{translate:11px 0}}
+@keyframes season-flutter{0%,100%{transform:translate(0,0) rotate(12deg)}20%{transform:translate(46px,-26px) rotate(28deg)}40%{transform:translate(18px,-48px) rotate(-14deg)}60%{transform:translate(-52px,-20px) rotate(-26deg)}80%{transform:translate(-30px,18px) rotate(8deg)}}
+@keyframes season-flap{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
+@keyframes season-flap-right{from{transform:scaleX(-1)}to{transform:scaleX(-.35)}}
+@media(prefers-reduced-motion:reduce){.season-air *{animation:none}.season-air .season-drift{display:none}}
+
+/* Trang Cài đặt: mỗi lựa chọn có hình thu nhỏ của trang chủ và khu tài khoản, dùng đúng màu và tranh của mùa đó. */
+.dash .season-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dash .season-pick{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px 10px;align-items:start;padding:10px 10px 14px;border:1px solid var(--line);border-radius:12px;background:white;cursor:pointer}
+.dash .season-pick:hover{border-color:var(--season-top)}
+.dash .season-pick:has(:checked){border-color:var(--season-top);box-shadow:inset 0 0 0 1px var(--season-top);background:var(--season-row)}
+.dash .season-pick:has(:focus-visible){outline:3px solid var(--season-top);outline-offset:2px}
+.dash .season-pick input{grid-area:2/1;width:18px;height:18px;min-height:0;margin:2px 0 0;accent-color:var(--season-top);outline:0}
+.dash .season-minis{grid-area:1/1/auto/-1;display:grid;gap:8px}
+.dash .season-mini{position:relative;height:96px;border-radius:7px;background:linear-gradient(var(--season-side) 0 0) top/100% 14px no-repeat,linear-gradient(var(--season-side) 0 0) left/19% 100% no-repeat,var(--season-art) 82% 100%/auto calc(100% - 14px) no-repeat,#f8efe1}
+.dash .season-mini.is-home{background:linear-gradient(var(--season-top) 0 0) top/100% 14px no-repeat,url('/images/places/doc-tham-ma.webp') right 100%/58% calc(100% - 14px) no-repeat,#fff6e8}
+.dash .season-mini.is-home::before{content:'';position:absolute;inset:auto 61% 24px 4%;height:38px;background:var(--season-ink);mask:url('/images/ha-giang-lettering.svg') center/contain no-repeat}
+.dash .season-pick-text{grid-area:2/2;display:grid;gap:2px}
+.dash .season-pick-text b{font-size:15px;color:var(--dark)}
+.dash .season-pick-text small{font-size:13px;color:var(--muted)}
+.dash .season-using{position:absolute;right:18px;top:32px;padding:3px 9px;border-radius:99px;background:white;color:var(--season-top);font-size:12px;font-weight:700}
+.dash .season-pick:first-child{grid-column:1/-1;grid-template-columns:20px minmax(0,1fr) minmax(0,58%);align-items:center;padding:10px 10px 10px 14px}
+.dash .season-pick:first-child input{grid-area:1/1;margin:0}
+.dash .season-pick:first-child .season-pick-text{grid-area:1/2}
+.dash .season-pick:first-child .season-minis{grid-area:1/3;grid-template-columns:1fr 1fr}
+@media(max-width:1230px){.dash .season-picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.dash .season-picks{gap:10px}.dash .season-mini{height:84px}.dash .season-pick:not(:first-child) .season-using{top:122px;right:14px}.dash .season-pick:first-child{grid-template-columns:20px minmax(0,1fr)}.dash .season-pick:first-child .season-minis{grid-area:2/1/auto/-1}}
+
+/* Tranh in sẵn giấy xé, ảnh dán và con dấu nên giữ đúng tỉ lệ để chữ luôn nằm trong phần giấy. */
+.dash .season-banner{container-type:inline-size;position:relative;margin-inline:-3px;aspect-ratio:1284/209;background:var(--season-art) center/100% 100% no-repeat;color:var(--season-ink)}
+.dash[data-season] main{padding-inline:21px 18px;gap:20px}
+.dash .season-banner>.season-air{position:absolute;inset:1.2% .25% 2.7% 0;container-type:size;overflow:hidden;border-radius:0 1.1% 1.1% 0/0 7% 7% 0;pointer-events:none}
+/* Khung cắt theo mép tranh nên canvas bù lại phần lề để khớp từng điểm với tranh nền. */
+.dash .season-banner .season-wind{position:absolute;left:0;top:calc(-1.2cqh/.961);width:calc(100cqw/.9975);height:calc(100cqh/.961);visibility:hidden}
+.dash .season-banner .season-wind[data-live]{visibility:visible}
+.dash .season-banner .season-drift{left:calc(31% + var(--at)*.66)}
+.dash[data-season] main:has(>.season-banner){padding-top:8px;gap:12px}
+.dash .season-title{position:absolute;left:1.9cqw;top:46%;transform:translateY(-50%)}
+.dash .season-title h1{font:700 clamp(26px,3.6cqw,60px)/1.25 Lora,Georgia,serif;letter-spacing:-.02em;white-space:nowrap}
+.dash .season-brush{width:15cqw;height:auto;margin:.1cqw 0 .7cqw}
+.dash .season-title p{display:flex;align-items:center;gap:.7cqw;font-size:clamp(12.5px,1.16cqw,19px);letter-spacing:-.01em;white-space:nowrap;color:var(--dark)}
+.dash .season-title .ico{width:1.5em;height:1.5em;color:var(--season-ink)}
+.dash .season-route{position:absolute;left:7.6cqw;bottom:1.5cqw;width:14cqw}
+.dash .season-name{position:absolute;left:83%;top:7%;font:700 clamp(26px,3.3cqw,54px)/1.2 Caveat,cursive;transform:rotate(-5deg);text-decoration:underline;text-decoration-thickness:2px;text-decoration-skip-ink:none;text-underline-offset:.18em;text-shadow:0 0 5px #fffc,0 0 12px #fffb,0 0 22px #fff9}
+.dash .season-action{position:absolute;right:1.9cqw;top:66%;transform:translateY(-50%)}
+.dash .season-action :is(.btn,.choice){min-height:44px;font-size:15px;box-shadow:0 2px 8px #10203033}
+.dash .season-action :is(.btn:not(.primary),.choice){padding-left:16px;border:1px solid transparent;border-radius:var(--btn-radius);background-color:white}
+.dash .season-action .btn{padding-right:16px}
+.dash .season-action .btn:not(.danger,.primary){color:var(--dark)}
+/* Tổng quan: thẻ số liệu có tranh, biểu đồ, việc cần làm và hàng chờ duyệt. */
+.dash .metrics.arts{gap:14px;overflow:visible}
+.dash .arts .metric{position:relative;isolation:isolate;overflow:hidden;min-height:136px;padding:12px 17px;align-content:start;border:3px solid white;background-color:var(--tint,#fcf4e4);box-shadow:0 1px 5px #2a1f242e;transition:box-shadow .2s}
+.dash .arts .metric:is(a):hover{background-color:var(--tint,#fcf4e4);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--season-top) 55%,white),0 2px 8px #2a1f2433}
+/* Tranh phủ thẻ, neo bên phải; thẻ rộng hơn tranh thì mép trái mờ dần vào màu nền cùng tông. */
+.dash .arts img{position:absolute;z-index:-1;right:-12px;bottom:0;height:100%;width:auto;max-width:none;filter:saturate(.88);mask:linear-gradient(90deg,#0000,#000 14%)}
+/* Màu nền thẻ cùng tông với tranh của mùa. */
+.dash[data-season=xuan] .arts .metric:has(img[src*=nha]){--tint:#fdf1ec}.dash[data-season=xuan] .arts .metric:has(img[src*=nguoi-dung]){--tint:#f3f6f1}.dash[data-season=xuan] .arts .metric:has(img[src*=vi-pham]){--tint:#fceff0}.dash[data-season=xuan] .arts .metric:has(img[src*=buu-thiep]){--tint:#f7f6fb}
+.dash[data-season=ha] .arts .metric{--tint:#f3f9f3}.dash[data-season=ha] .arts .metric:has(img[src*=yeu-cau]){--tint:#f9faec}.dash[data-season=ha] .arts .metric:has(img[src*=buu-thiep]){--tint:#f2f8f8}.dash[data-season=ha] .arts .metric:has(img[src*=vi-pham]){--tint:#eff8f8}
+.dash[data-season=thu] .arts .metric{--tint:#fdf5e8}.dash[data-season=thu] .arts .metric:has(img[src*=nguoi-dung]){--tint:#faf6ee}.dash[data-season=thu] .arts .metric:has(img[src*=buu-thiep]){--tint:#fcf4ea}.dash[data-season=thu] .arts .metric:has(img[src*=vi-pham]){--tint:#fdf1e9}
+.dash[data-season=dong] .arts .metric{--tint:#f3f7fc}.dash[data-season=dong] .arts .metric:has(img[src*=yeu-cau]){--tint:#f6f5fa}.dash[data-season=dong] .arts .metric:has(img[src*=vi-pham]){--tint:#fbf2f8}
+.dash .arts .metric p{font-size:14.5px;color:var(--dark)}
+.dash .arts .metric .ico{width:22px;height:22px}
+.dash .arts .metric .value,.dash .ringtotal .value{font:700 38px/1.1 Lora,Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:-.02em}
+.dash .arts .metric small{max-width:46%;text-shadow:0 0 3px var(--tint,#fcf4e4),0 0 6px var(--tint,#fcf4e4);font-size:12px;line-height:1.4;color:var(--dark);white-space:normal}
+.dash .arts img[src*=nguoi-dung]~small{max-width:71%}
+.dash main:has(>.season-banner)>.grid,.dash main:has(>.season-banner)>.grid>.stack{gap:14px}
+.dash .admincharts .pad{padding:18px 22px}
+.dash .admincharts :is(.mg-panel,.tasks-card){gap:12px}
+.dash .admincharts .regions .rail{gap:11px}
+.dash .admincharts .ring{width:50%}
+.dash .ring text{font-size:6.6px;font-weight:600;text-anchor:middle;fill:var(--dark)}
+.dash .regions .track{background:#e9e7e8}
+.dash .regions .row>b{width:20px;text-align:right}
+.dash .task .tile{width:38px;height:38px;border-radius:10px}
+.dash .task .tile .ico{width:21px;height:21px;color:inherit}
+/* Ngoài mùa xuân, ô biểu tượng theo màu mùa; màu số đếm vẫn báo mức độ. */
+.dash:not([data-season=xuan]) .task .tile{background:var(--season-active);color:var(--season-top)}
+.dash .task>b{min-width:36px;padding:3px 8px;border-radius:9px;text-align:center;font-size:14px;line-height:1.4}
+.dash .task>b.gold{color:#855200}.dash .task>b.rose{color:#a83232}
+.dash .task>b:not([class]),.dash .task>b[class='']{background:#ececee;color:#3b4252}
+.dash[data-season] .task{min-height:54px;color:var(--dark)}
+.dash .queue{list-style:none;margin:0;padding:0 24px 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
+.dash .queue li{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}
+.dash .queue li:nth-child(even)::before{content:'';position:absolute;inset:0 auto 0 -20px;border-left:1px solid var(--line)}
+.dash .queue-photo{position:relative;height:138px;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px #2a1f2433}
+.dash .queue-photo img{width:100%;height:100%;object-fit:cover}
+.dash .queue-photo .area-photo{left:8px;top:8px;margin:0;padding:1px 8px;font-size:11px}
+.dash .queue-info{display:grid;align-content:space-between;gap:6px;min-width:0}
+.dash .queue-info>b{font-size:16.5px;font-weight:700;line-height:1.3}
+.dash .queue-info span{display:flex;align-items:center;gap:9px;font-size:14px}
+.dash .queue .ico{width:19px;height:19px;flex:none;color:var(--season-top)}
+.dash .queue .queue-state,.dash .queue .queue-state .ico{color:#b05c00}
+.dash .queue-state{font-weight:600}
+.dash .queue .btn{min-height:38px;padding-inline:16px;border-color:var(--season-top);color:var(--season-top)}
+.dash .queue .btn .ico{width:17px;height:17px}
+.dash[data-season] main .tabs{gap:30px;padding:0 24px}
+.dash[data-season] main :is(.tabs button){position:relative;font-size:15.5px;font-weight:500;gap:9px;height:52px;padding:0;border:0;color:var(--dark)}
+.dash[data-season] main .tabs button.active{color:var(--season-accent);font-weight:700}
+.dash[data-season] main .tabs button.active::after{content:'';position:absolute;inset:auto -6px 0;height:4px;border-radius:3px 3px 0 0;background:var(--season-accent)}
+.dash[data-season] main .tabs span{min-width:27px;padding:3px 8px;border-radius:9px;background:var(--season-active);color:var(--dark);text-align:center;font-size:14.5px;font-weight:500}
+.dash[data-season] main .tabs .active span{background:#dcf1de;color:#116329}
+.dash[data-season] main .filter{padding:14px 20px 16px;font-size:15px;gap:14px}
+.dash[data-season] main .filter :is(.fieldbox,.fieldbox input,.choice,label>input[type=date]){font-size:14px}
+.dash[data-season] main .filter :is(.fieldbox,.choice,label>input[type=date]){min-height:45px;border-radius:10px;color:var(--dark)}
+.dash[data-season] main .filter .fieldbox{padding-inline:17px;gap:11px}
+.dash[data-season] main .filter .fieldbox .ico{width:22px;height:22px}
+.dash[data-season] main .filter ::placeholder{color:#475166}
+.dash[data-season] main .filter label.sm{display:flex;align-items:center;gap:9px;font-size:14px;white-space:nowrap}
+.dash[data-season] main .filter select.choice{max-width:175px}
+.dash[data-season] td .code{color:var(--season-accent)}
+.dash[data-season] .wait{background:#fbedc4;color:#8a4600}
+.dash[data-season] .wait::before{background:#c8700a}
+.dash[data-season] .yes{background:#dcf1de;color:#116329}
+.dash[data-season] .yes::before{background:#116329}
+.dash[data-season] .off{background:#ebebef;color:#3b4252}
+.dash[data-season] .off::before{background:#6a7183}
+.dash[data-season] main .notice:not(.ok,.err){background:#fcf1d2;border-color:#f3dc97;color:#854300}
+.dash .requests{gap:12px}
+.dash .requests .req:not(.staff){font-size:13px}
+.dash .requests .req:not(.staff) td small{font-size:12px;color:var(--muted)}
+.dash .requests .req:not(.staff) th{font-size:13px}
+.dash .requests .req:not(.staff) td .code{font-size:16px;font-weight:700}
+.dash .requests .req:not(.staff) th{color:var(--dark);padding-block:14px}
+.dash .requests .req:not(.staff) td .tag{font-size:12px}
+.dash .requests .req:not(.staff) .thumb{width:72px;height:50px}
+.dash .requests .side-panel{padding:20px;gap:16px}
+.dash .requests .side-panel h2{font-size:22px;letter-spacing:-.01em}
+.dash .requests .side-panel .avatar{width:51px;height:51px;font-size:20px;font-weight:700;background:#fbedc4;color:#8f4a00}
+.dash .requests .side-panel .person{gap:15px}
+.dash .requests .side-panel .person small{font-size:15px;margin-top:0}
+.dash .requests .side-panel .tag{font-size:13.5px;padding:5px 12px;gap:7px}
+.dash .requests .side-panel .person b{font-size:17px;font-weight:700}
+.dash .requests .kv{align-items:center;font-size:14.5px;line-height:1.4;color:var(--dark);gap:13px 12px}
+.dash .requests .kv b{font-weight:400}
+.dash .requests .kv .ico{width:23px;height:23px}
+.dash .requests .soft{background:#f1f0f1;border-radius:12px;padding:13px 15px;font-size:14.5px;color:var(--dark)}
+.dash .requests .soft b{font-weight:700}
+.dash .requests .soft .ico{width:23px;height:23px}
+.dash .requests .soft p{padding-left:35px}
+.dash .requests .notice{align-items:flex-start;gap:14px;padding:12px 17px;border-radius:12px;font-size:14.5px;line-height:1.5}
+.dash .requests .notice .ico{width:23px;height:23px}
+@media(min-width:701px){
+  .dash[data-season] tr.selected td:first-child{box-shadow:inset 5px 0 var(--season-accent)}
+  .dash .requests .req:not(.staff) td:has(>.person){min-width:235px}
+  .dash .requests .req:not(.staff) td{height:75px;padding-block:8px}
+  .dash .requests .req:not(.staff) td.num{white-space:normal;min-width:84px}
+}
+@media(min-width:1500px){
+  .dash .requests{grid-template-columns:minmax(0,1fr) 428px}
+  .dash .requests .req:not(.staff) .thumb{width:96px;height:58px}
+  .dash .requests .req:not(.staff) :is(th,td){padding-inline:8px}
+  .dash .requests .req:not(.staff){font-size:14px}
+  .dash .requests .req:not(.staff) .person{gap:10px}
+  .dash .requests .req:not(.staff) :is(td,th):first-child{padding-left:16px}
+  .dash .requests .req:not(.staff) :is(td,th):last-child{padding-right:14px}
+  .dash .requests .req:not(.staff) :is(th,td small,td .tag){font-size:13px}
+  .dash[data-season] .requests .tag::before{width:8px;height:8px}
+  .dash .requests .req:not(.staff) td.num{white-space:nowrap}
+  .dash .requests .req:not(.staff) td:has(>.person){min-width:310px}
+  .dash .requests .req:not(.staff) td .code{font-size:18px}
+}
+@media(min-width:1231px) and (max-width:1420px){
+  .dash .requests{grid-template-columns:minmax(0,1fr) 330px}
+  .dash .requests .staff :is(td.num,td.guest-name){white-space:normal}
+  .dash .requests .staff{min-width:0}
+  .dash .requests .kv{font-size:12.5px;column-gap:6px}
+  .dash .requests .kv .row{gap:9px}
+  .dash .requests .side-panel{padding-inline:16px}
+  .dash .requests .req:not(.staff) .thumb{width:48px;height:40px}
+  .dash .requests .req:not(.staff) :is(th,td){padding-inline:5px}
+  .dash .requests .req:not(.staff) :is(th,td):first-child{padding-left:14px}
+  .dash .requests .req:not(.staff) td:has(>.person){min-width:206px}
+  .dash .requests .req:not(.staff) td.num:has(small){min-width:116px}
+}
+@media(min-width:1001px){
+  .dash[data-season] .dash-top>.dash-brand{position:relative}
+  .dash[data-season] .dash-top>.dash-brand::after{content:'';position:absolute;right:-20px;top:50%;height:36px;border-left:1px solid #ffffff59;transform:translateY(-50%)}
+}
+@media(min-width:1231px) and (max-width:1420px){
+  .dash .arts img{right:-32px}
+  .dash[data-season] .find{width:380px}
+}
+@media(max-width:1230px){
+  .dash .metrics.arts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1000px){
+  .dash .season-banner{aspect-ratio:auto;height:168px;margin-inline:0;overflow:hidden;border-radius:var(--radius);background:linear-gradient(90deg,#f8efe1 46%,#f8efe1b3 60%,transparent 80%),#f8efe1 var(--season-art) 92% 50%/auto 106% no-repeat}
+  .dash .season-title p{gap:10px;font-size:14px}
+  .dash .season-title{left:21px;top:20px;transform:none}
+  .dash .season-brush{width:140px}
+  .dash .season-route{display:none}
+  .dash .season-banner .season-wind{display:none}
+  .dash .season-name{left:auto;right:28px;top:10px}
+  .dash .season-action{top:auto;bottom:14px;right:18px;transform:none}
+  .dash .season-action :is(.btn,.choice){font-size:14px}
+}
+@media(max-width:580px){
+  .dash[data-season] main .filter select.choice{max-width:none}
+  .dash[data-season] main .filter label.sm{gap:6px;font-size:14px}
+  .dash[data-season] main .filter label>input[type=date]{min-width:0;padding-inline:8px;font-size:13px}
+  .dash[data-season] main{padding-inline:12px}
+  .dash .season-title{left:16px}
+  .dash .season-banner{background:linear-gradient(90deg,#f8efe1 52%,#f8efe1bf 68%,transparent 92%),#f8efe1 var(--season-art) 86% 50%/auto 106% no-repeat}
+  .dash .season-name{display:none}
+  .dash[data-season] .metrics.arts{gap:10px}
+  .dash[data-season] .arts .metric{min-height:172px;padding:11px;border-top:3px solid white}
+  .dash .arts .metric p{font-size:13.5px;line-height:1.35}
+  .dash .arts .metric .value{font-size:30px}
+  .dash .arts .metric small,.dash .arts img[src*=nguoi-dung]~small{max-width:100%}
+  .dash .arts img{right:-6px;width:104%;height:auto;mask:linear-gradient(#0000 6%,#000 38%)}
+  .dash .queue{padding-inline:16px;grid-template-columns:minmax(0,1fr)}
+  .dash .queue li:nth-child(even)::before{inset:-11px 0 auto;border:0;border-top:1px solid var(--line)}
+  .dash .queue li{gap:14px}
 }

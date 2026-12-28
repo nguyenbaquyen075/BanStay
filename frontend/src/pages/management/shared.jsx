@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { Link } from 'react-router-dom';
 import Dialog from '../../components/Dialog';
 import Icon from '../../components/Icon';
-import { Avatar, useAccount } from '../../components/AccountState';
+import { Avatar, useAccount, useSeason } from '../../components/AccountState';
 import useResource from '../../api/useResource';
 import { displayDate, displayTime, statuses } from '../../lib/booking';
 
@@ -13,6 +13,7 @@ export const utc = value => value.includes('T') ? value : value.replace(' ', 'T'
 export const time = value => value ? displayTime(utc(value)) : 'Chưa ghi nhận';
 export const date = v => v ? new Date(utc(v)).toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
 export const ipName = ip => !ip ? '—' : ip === '0:0:0:0::/64' || ip === '127.0.0.1' ? 'Máy này' : ip.endsWith('::/64') ? 'Mạng IPv6 ' + ip.replace('::/64','') : ip;
+export const today = () => new Date().toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'full'});
 export const dates = r => displayDate(r.checkIn).slice(0,r.checkIn.slice(0,7)===r.checkOut.slice(0,7)?2:10)+'–'+displayDate(r.checkOut);
 export const nights = r => (Date.parse(r.checkOut)-Date.parse(r.checkIn))/86400000;
 export const money = n => n==null?'—':n.toLocaleString('vi-VN')+' ₫';
@@ -33,7 +34,7 @@ export function Title({ children, action, back }) {
   return <div className="head wrap"><div>
     {back && <Link className="link" to={back[0]}>← {back[1]}</Link>}
     <h1>{children}</h1>
-    {!back&&<p>{new Date().toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'full'})}</p>}
+    {!back&&<p>{today()}</p>}
   </div><div className="row wrap">{action}</div></div>;
 }
 export function Panel({ title, action, children, className = '' }) {
@@ -56,10 +57,12 @@ export function Empty({children,icon}){
 }
 // home: nhà chưa có ảnh riêng thì hiện ô biểu tượng, để chủ nhà và quản trị thấy là còn thiếu ảnh.
 export function Person({name,sub,src,home}){return <div className="person">{src?<img className="thumb" src={src} alt=""/>:home?<span className="thumb no-photo" title="Chưa có ảnh"><I name="home"/></span>:<Avatar name={name} size={['','blue','iris','gold'][name.length%4]}/>}<div><b>{name}</b>{sub&&<small>{sub}</small>}</div></div>;}
+// Có tranh thì mỗi số liệu là một thẻ riêng, tranh lấy theo mùa đang dùng.
 export function Metrics({items}){
-  return <div className={'card metrics m'+items.length}>{items.map(([icon,label,value,to,sub])=>{
+  const season=useSeason();
+  return <div className={(items[0][5]?'arts':'card')+' metrics m'+items.length}>{items.map(([icon,label,value,to,sub,art])=>{
     const Tag=to?Link:'section';
-    return <Tag key={label} className="metric" to={to}><p><I name={icon}/>{label}</p><div className="value">{value}</div>{sub&&<small>{sub}</small>}</Tag>;
+    return <Tag key={label} className={'metric'+(art?' card':'')} to={to}>{art&&<img src={'/images/account/'+season+'/'+art+'.webp'} alt=""/>}<p><I name={icon}/>{label}</p><div className="value">{value}</div>{sub&&<small>{sub}</small>}</Tag>;
   })}</div>;
 }
 export function Tabs({values,active,onChange,counts}){
