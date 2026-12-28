@@ -4178,7 +4178,7 @@ main.journal.auth-page {
 }
 
 /* Nhãn khi nhà chưa có ảnh riêng. */
-.home-card__cover .area-photo, .dash :is(.favorite, .chat-photo) .area-photo, .journal-print .area-photo {
+.home-card__cover .area-photo, .dash :is(.favorite, .chat-photo, .queue-photo) .area-photo, .journal-print .area-photo {
   position: absolute;
   left: 10px;
   top: 10px;
@@ -4190,3 +4190,89 @@ main.journal.auth-page {
   font-size: 12px;
 }
 .journal-print .area-photo { left: 18px; top: auto; bottom: 18px; }
+
+/* ═══ Trang công khai đổi màu theo mùa, dùng chung bảng màu với khu tài khoản (--season-* ở dashboard.css) ═══ */
+:root[data-season] {
+  --green: var(--season-top); --action: var(--season-top); --action-hover: var(--season-side);
+  --btn-fill: var(--season-top); --btn-fill-hover: var(--season-side);
+  --btn-line: color-mix(in srgb, var(--season-top) 28%, white);
+  --mint: var(--season-active); --mint-ink: var(--season-accent); --moss: var(--season-ink);
+  --bg: color-mix(in srgb, var(--season-row) 60%, white);
+  --season-text: color-mix(in srgb, var(--season-ink) 45%, #14171b);
+  --season-soft: color-mix(in srgb, var(--season-ink) 35%, #55595f);
+  --season-line: color-mix(in srgb, var(--season-top) 14%, #f0ece4);
+  --season-shade: color-mix(in srgb, var(--season-ink) 45%, #080a0c);
+  --season-spray: url('/images/account/xuan/canh.webp'); --season-paper: #fdf6f2;
+}
+:root[data-season=ha] { --season-spray: url('/images/account/ha/canh.webp'); --season-paper: #f7f9f1; }
+:root[data-season=thu] { --season-spray: url('/images/account/thu/canh.webp'); --season-paper: #fdf6ea; }
+:root[data-season=dong] { --season-spray: url('/images/account/dong/canh.webp'); --season-paper: #f5f7fa; }
+:root[data-season] :is(.dd-guide, .experience-guide, .stay-catalog, .home-highlights, .catalog-banner, .journal) {
+  --green: var(--season-top); --dark: var(--season-text); --muted: var(--season-soft); --edge: var(--season-line);
+  --dd-ink: var(--season-ink); --dd-green: var(--season-top);
+  --stay-paper: var(--season-paper); --hl-leaf: var(--season-ink); --hl-mint: var(--season-row);
+}
+:root[data-season] .top { background: linear-gradient(104deg, var(--season-side), var(--season-top) 65%, var(--season-side)); }
+:root[data-season] .site-footer {
+  color: color-mix(in srgb, var(--season-side) 18%, white);
+  background: linear-gradient(180deg, var(--season-side), color-mix(in srgb, var(--season-side) 72%, black));
+}
+:root[data-season] .site-footer :is(nav a, .site-footer-note p, .site-footer-bottom, .brand small) { color: inherit; }
+:root[data-season] .site-footer nav a:hover { color: var(--sun-soft); }
+:root[data-season] .site-footer .brand svg { color: var(--season-active); }
+/* Chữ viết tay là ảnh một màu nên dùng làm khuôn để tô màu mùa. */
+:root[data-season] :is(.dd-intro h1 span, .catalog-lettering) { background: none; }
+:root[data-season] :is(.dd-intro h1 span, .catalog-lettering)::before {
+  content: ''; position: absolute; inset: 0; background: var(--season-ink);
+  -webkit-mask: url('/images/ha-giang-lettering.svg') center / contain no-repeat;
+  mask: url('/images/ha-giang-lettering.svg') center / contain no-repeat;
+}
+:root[data-season] .catalog-lettering::before { -webkit-mask-position: left center; mask-position: left center; }
+:root[data-season] .stay-hero h1 span::before { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+:root[data-season] .home-card .chips span { background: var(--season-row); color: var(--season-ink); }
+:root[data-season] .home-card__price { color: var(--season-accent); }
+:root[data-season] .stay-catalog .filters small { background: var(--season-row); }
+:root[data-season] .filter-chips .filter-chip:hover { background: color-mix(in srgb, var(--season-top) 14%, var(--season-active)); }
+:root[data-season] .home-highlights .hl-ticker b { -webkit-text-stroke-color: color-mix(in srgb, var(--season-top) 66%, transparent); }
+:root[data-season] .home-highlights .hl-area > a::before {
+  background: linear-gradient(transparent, color-mix(in srgb, var(--season-shade) 65%, transparent) 48%, color-mix(in srgb, var(--season-shade) 93%, transparent));
+}
+:root[data-season] .home-highlights .hl-place-main::after {
+  background: linear-gradient(transparent 16%, color-mix(in srgb, var(--season-shade) 50%, transparent) 54%, color-mix(in srgb, var(--season-shade) 94%, transparent));
+}
+:root[data-season] .stay-home .sidebar .filters { background-image: var(--season-spray); }
+:root[data-season] .home-highlights .hl-steps { background-image: var(--season-spray); }
+:root[data-season] .hl-season-card { background-image: var(--season-spray), var(--hl-contours); }
+/* Cành theo mùa neo vào góc phải thay vì trải ngang như cành đào mặc định. */
+:root[data-season] .stay-home .sidebar .filters { background-position: right bottom; background-size: auto 4.2em; }
+:root[data-season] .home-highlights .hl-steps { background-position: right top; background-size: min(24%, 104px) auto; }
+:root[data-season] .hl-season-card { background-position: right top, left bottom; background-size: clamp(76px, 8vw, 118px) auto, 42% auto; }
+@media (max-width: 800px) { :root[data-season] .hl-season-card { background-image: none, var(--hl-contours); } }
+:root[data-season] .photo-credit button { background: color-mix(in srgb, var(--season-shade) 78%, transparent); }
+:root[data-season] body:has(.home-highlights) { background: var(--season-paper); }
+:root[data-season] :is(.dd-flight, .hl-flight, .hl-experience-flight, .journal-flight) { stroke: var(--season-top); }
+:root[data-season] .hl-experiences .hl-heading::after {
+  background: var(--season-spray) right top / contain no-repeat;
+  -webkit-mask: linear-gradient(90deg, #000 88%, transparent); mask: linear-gradient(90deg, #000 88%, transparent);
+}
+:root[data-season] :is(.journal .bk-cost, .room-list button:hover, .room-list button[aria-pressed=true]) { background: var(--season-row); }
+/* Hoa lá theo mùa: cánh hoa bay trong banner, bụi hoa ở góc phải banner và hai đầu chân trang. */
+.dd-season { position: absolute; inset: 0; overflow: hidden; container-type: size; pointer-events: none; --grow: 1.25; }
+.dd-banner .dd-season.is-still * { animation-play-state: paused; }
+.dd-bush, .site-footer::before, .site-footer::after {
+  position: absolute; aspect-ratio: 432 / 512; pointer-events: none;
+  background: var(--season-flowers) left bottom / 100% 100% no-repeat;
+}
+.dd-bush { right: -18px; bottom: 0; height: min(58%, 210px); scale: -1 1; transform-origin: 50% 100%; }
+.site-footer { position: relative; }
+/* Bụi hoa nằm trên nền trang (body đã cùng màu giấy với .home-highlights), dưới chân trang nên phần gốc được che. */
+#root:has(.site-footer) { isolation: isolate; overflow-x: clip; }
+:root[data-season] .home-highlights { background-color: transparent; }
+:root[data-season] .site-footer::before, :root[data-season] .site-footer::after { content: ''; }
+.site-footer::before, .site-footer::after { z-index: -1; bottom: calc(100% - 36px); height: clamp(104px, 12vw, 168px); transform-origin: 0 100%; }
+.site-footer::before { left: -16px; }
+.site-footer::after { right: -16px; scale: -1 1; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .dd-bush, .site-footer::before, .site-footer::after { animation: season-sway 4.8s ease-in-out infinite alternate; }
+  .site-footer::after { animation-duration: 5.9s; animation-delay: -3s; }
+}
