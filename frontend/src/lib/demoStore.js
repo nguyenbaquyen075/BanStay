@@ -12,8 +12,10 @@ import areas from '../../../backend/src/data/areas.json' with { type: 'json' };
 
 export { canCancel, statuses, areas as demoAreas };
 // Tăng số bản khi đổi danh mục mẫu để trình duyệt cũ nạp lại dữ liệu.
-const key = 'banstay.demo.v2';
-const oldKey = 'banstay.demo.v1';
+const key = 'banstay.demo.v4';
+const oldKeys = ['banstay.demo.v1', 'banstay.demo.v2', 'banstay.demo.v3'];
+// Bản phát hành dùng số liệu xuất từ DB giả lập (npm run demo:snapshot trong backend); test và bản dev dùng bộ nhỏ trong seed().
+const snapshot = import.meta.env?.PROD ? (await import('./demoSnapshot.json')).default : null;
 const now = () => new Date().toISOString();
 function fail(message, field) {
   const error = new Error(message);
@@ -24,6 +26,7 @@ const id = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.t
 const publicUser = ({ id, name, role, email, avatar, phone, createdAt }) => ({ id, name, role, email, avatar, phone, createdAt });
 
 function seed() {
+  if (snapshot) return structuredClone(snapshot);
   const rooms = seedRooms();
   const past = minutes => new Date(Date.now() - minutes * 60000).toISOString();
   const requests = [...Object.keys(statuses), 'pending'].map((status, index) => {
@@ -65,7 +68,7 @@ function read() {
   if (!raw) {
     const db = seed();
     save(db);
-    try { localStorage.removeItem(oldKey); } catch { /* Bản cũ còn lại không ảnh hưởng. */ }
+    try { for (const old of oldKeys) localStorage.removeItem(old); } catch { /* Bản cũ còn lại không ảnh hưởng. */ }
     return db;
   }
   try {
@@ -654,7 +657,9 @@ export const management = {
       acc[key] = (acc[key] || 0) + 1;
       return acc;
     }, {});
-    return { counts: { reports:db.users.reduce((n,u)=>n+(u.reports?.length||0),0) },users: count(db.users, 'role'), homestays: count(db.properties, 'status'), bookings: count(db.requests, 'status') };
+    const reported = db.users.flatMap(u => u.reports || []);
+    return { counts: { reports: reported.length }, reports: count(reported, 'status'),
+      reportedReviews: new Set(openReviewReports(db)).size, users: count(db.users, 'role'), homestays: count(db.properties, 'status'), bookings: count(db.requests, 'status') };
   },
   async userPage({ q, role, locked, sort, page, limit } = {}) {
     const db = adminDB();
@@ -1069,8 +1074,10 @@ export async function homeReviews(key){
 export async function ownerReviews(){
   const db=read(),u=actor(db,'owner');return (db.reviews||[]).filter(v=>v.ownerId===u.id);
 }
+const openReviewReports=db=>db.users.flatMap(u=>u.reports||[]).filter(r=>r.targetType==='review'&&['new','processing'].includes(r.status)).map(r=>r.targetId);
 export async function adminReviews({view,home,rating,q,page,limit}={}){
-  const all=adminDB().reviews||[];
+  const db=adminDB(),open=openReviewReports(db);
+  const all=(db.reviews||[]).map(v=>({...v,reportCount:open.filter(id=>id===v.id).length}));
   const rows=all.filter(r=>(!view||(view==='reported'?r.reportCount>0:!!r.hidden))&&(!home||String(r.homestayId)===String(home))&&(!rating||r.rating===+rating)&&matchText([r.homestayName,r.guestName,r.comment],q));
   return {...paginate(rows,{page,limit}),counts:{total:all.length,reported:all.filter(r=>r.reportCount>0).length,hidden:all.filter(r=>r.hidden).length},
     homes:[...new Map(all.map(r=>[r.homestayId,{id:r.homestayId,name:r.homestayName}])).values()]};

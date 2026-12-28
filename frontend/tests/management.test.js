@@ -1,6 +1,6 @@
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
@@ -931,9 +931,9 @@ test('Số khách ngoài 1–10 trên URL vẫn hiện đúng trong ô chọn', 
 test('C2 – Yêu cầu chờ đã qua ngày nhận phòng: khoá Chấp nhận, vẫn Từ chối được', async () => {
   await login('chu1');
   await show('/quan-ly', '.dashboard');
-  const db = JSON.parse(localStorage.getItem('banstay.demo.v2'));
+  const db = JSON.parse(localStorage.getItem('banstay.demo.v4'));
   db.requests.find(r => r.id === 'BS-0001').checkIn = shiftDate(todayVN(), -1);
-  localStorage.setItem('banstay.demo.v2', JSON.stringify(db));
+  localStorage.setItem('banstay.demo.v4', JSON.stringify(db));
   await show('/quan-ly/yeu-cau/BS-0001', '.mg-timeline');
   assert.equal((await waitFor(() => button('Chấp nhận'))).disabled, true);
   assert.equal(button('Từ chối').disabled, false);
@@ -944,10 +944,10 @@ test('Tin nhắn – tải lại định kỳ không mở lại hội thoại v�
   t.mock.timers.enable({ apis: ['setInterval'] });
   await login('khach2');
   await show('/tai-khoan/tin-nhan?homestay=nha-co-chu-than', '.conversation');
-  const read = () => JSON.parse(localStorage.getItem('banstay.demo.v2'));
+  const read = () => JSON.parse(localStorage.getItem('banstay.demo.v4'));
   const db = read();
   db.conversations = [];
-  localStorage.setItem('banstay.demo.v2', JSON.stringify(db));
+  localStorage.setItem('banstay.demo.v4', JSON.stringify(db));
   const pause = () => new Promise(resolve => setTimeout(resolve, 50));
   Object.defineProperty(document, 'hidden', { configurable: true, value: true });
   t.mock.timers.tick(30000);
@@ -1021,7 +1021,7 @@ test('quản trị viên chọn giao diện mùa, trang chủ, mọi tài khoả
 
 test('quản trị viên xem hoa hồng theo phòng khách đặt, đổi tỷ lệ và ghi nhận đã thu', async () => {
   await login('admin');
-  const key = 'banstay.demo.v2', db = JSON.parse(localStorage.getItem(key));
+  const key = 'banstay.demo.v4', db = JSON.parse(localStorage.getItem(key));
   const month = shiftDate(todayVN().slice(0, 7) + '-01', -1).slice(0, 7);
   const stay = db.requests.find(r => r.status === 'accepted');
   Object.assign(stay, { checkIn: month + '-10', checkOut: month + '-12', price: 500000, rooms: 1 });
@@ -1080,4 +1080,30 @@ test('quản trị viên thêm homestay cho đối tác mới, sửa thay chủ 
   await login('chu1');
   await assert.rejects(management.home(key), /không có quyền/);
   await assert.rejects(management.createPartnerHome({ ownerId: 'chu1' }));
+});
+
+test('dữ liệu bản phát hành chỉ có thông tin giả lập, các dòng khớp nhau và mở được ở cả ba vai trò', async () => {
+  const snapshot = JSON.parse(await readFile(new URL('../src/lib/demoSnapshot.json', import.meta.url), 'utf8'));
+  const { users, properties, rooms, requests, conversations, reviews } = snapshot;
+  assert.ok(users.every(u => /^(admin|chu\d+|khach\d+)@banstay\.example$/.test(u.email) && !u.hash));
+  assert.ok(requests.every(r => !r.guest.phone || /^00000\d{5}$/.test(r.guest.phone)));
+  assert.ok(properties.every(h => /^000000\d+$/.test(h.hotline) && h.email.endsWith('@example.test')));
+  assert.doesNotMatch(JSON.stringify(snapshot), /password|token|"ip"/i);
+  const ids = new Set(users.map(u => u.id)), slugs = new Set(properties.map(h => h.slug)), types = new Map(rooms.map(r => [r.id, r]));
+  assert.ok(requests.every(r => ids.has(r.guestId) && ids.has(r.ownerId) && types.get(r.roomId)?.slug === r.slug && slugs.has(r.slug)));
+  assert.ok(conversations.every(c => slugs.has(c.slug) && c.messages.every(m => [c.guestId, c.ownerId].includes(m.senderId))));
+  assert.ok(reviews.every(v => v.isDemo && requests.some(r => r.id === v.bookingId && r.status === 'accepted')));
+
+  localStorage.setItem('banstay.demo.v4', JSON.stringify(snapshot));
+  await login('admin');
+  const { management } = app.store;
+  const { months } = await management.commissions('2026-11');
+  const expected = requests.filter(r => r.status === 'accepted' && r.checkOut.startsWith('2026-11'))
+    .reduce((n, r) => n + Math.round(r.total * r.commissionRate / 100), 0);
+  assert.equal(months.find(m => m.month === '2026-11').amount, expected);
+  assert.equal((await management.violations({})).data.every(r => r.target), true);
+  for (const [id, path] of [['admin', '/quan-tri'], ['chu1', '/quan-ly'], ['khach1', '/tai-khoan']]) {
+    await login(id);
+    await show(path, 'main .metrics');
+  }
 });
