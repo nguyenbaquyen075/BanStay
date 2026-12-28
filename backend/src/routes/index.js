@@ -23,6 +23,10 @@ router.use(experienceRoutes);
 router.use('/destinations', destinationRoutes);
 router.use('/homestays', homestayRoutes);
 router.get('/areas', getAreas);
+// Công khai để trang đăng nhập cũng đổi theo mùa quản trị viên chọn.
+router.get('/settings', (req, res) =>
+  res.json({ data: { season: req.db.prepare("SELECT value FROM settings WHERE key='season'").get()?.value ?? 'auto' } }),
+);
 router.get('/amenities', (req, res) =>
   res.json({ data: req.db.prepare('SELECT * FROM amenities ORDER BY id').all() }),
 );

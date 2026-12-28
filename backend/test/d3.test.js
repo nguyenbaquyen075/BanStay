@@ -98,3 +98,21 @@ test('D3-05 – Chủ mở đúng hội thoại từ yêu cầu, không tạo tr
   assert.equal(chat.guestId, row.guestId);
   assert.equal(chat.homestayId, row.homestayId);
 });
+
+test('Giao diện mùa – ai cũng đọc được, chỉ quản trị viên đổi được và có nhật ký', async () => {
+  const season = async who => (await call('/settings', 'GET', who)).season;
+  assert.equal(await season(), 'auto');
+  await call('/admin/settings', 'PATCH', null, { season: 'thu' }, 401);
+  for (const who of ['guest1', 'owner1']) await call('/admin/settings', 'PATCH', who, { season: 'thu' }, 403);
+  for (const body of [{}, { season: 'mua-mua' }, { season: ['thu'] }, { season: 'constructor' }, { season: 'thu', key: 'x' }])
+    await call('/admin/settings', 'PATCH', 'admin', body, 400);
+  assert.equal(await season(), 'auto');
+  for (const value of ['thu', 'xuan']) {
+    assert.deepEqual(await call('/admin/settings', 'PATCH', 'admin', { season: value }), { season: value });
+    for (const who of [null, 'guest1', 'owner1']) assert.equal(await season(who), value);
+  }
+  assert.deepEqual(db.prepare("SELECT detail FROM audit_log WHERE action='settings.update' ORDER BY id").all().map(r => r.detail),
+    ['Giao diện mùa: Mùa thu', 'Giao diện mùa: Mùa xuân']);
+  await call('/admin/settings', 'PATCH', 'admin', { season: 'auto' });
+  assert.equal(await season(), 'auto');
+});

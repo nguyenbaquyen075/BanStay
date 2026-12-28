@@ -230,6 +230,10 @@ CREATE TABLE IF NOT EXISTS announcements (
   recipient_count INTEGER NOT NULL CHECK(recipient_count>=0),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) STRICT;
+-- Cài đặt chung do quản trị viên chọn; chưa có dòng nào thì dùng mặc định.
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY, value TEXT NOT NULL
+) STRICT;
 -- View và trigger luôn DROP rồi CREATE để DB cũ nhận định nghĩa mới; cả tệp chạy trong một giao dịch.
 -- View chỉ còn để đối chiếu và thống kê; đường nóng dùng truy vấn có lọc trong src/availability.js và các trigger dưới.
 -- Mỗi mốc thay đổi tạo một khoảng [start_day,end_day). Gộp nhận và trả cùng ngày. Ngày bị chặn chiếm phòng như yêu cầu đã chấp nhận.
@@ -321,5 +325,5 @@ WHEN NEW.rooms > (SELECT quantity FROM room_types WHERE id=NEW.room_type_id) OR 
     AND occupied+NEW.rooms>(SELECT quantity FROM room_types WHERE id=NEW.room_type_id))
 BEGIN SELECT RAISE(ABORT,'overblocking'); END;
 -- v6: booking_requests.price (giá mỗi đêm lúc đặt) được thêm trong src/db.js vì SQLite không có ADD COLUMN IF NOT EXISTS.
-PRAGMA user_version=7;
+PRAGMA user_version=8;
 COMMIT;
