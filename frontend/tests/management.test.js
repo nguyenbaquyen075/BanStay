@@ -902,7 +902,8 @@ test('Hết phiên ở trang công khai thì ở lại trang, trang cần đăng
     await show(path, selector);
     window.dispatchEvent(new window.Event('banstay:unauthorized'));
     await waitFor(() => el('a[aria-label="Đăng nhập"]') || el('.auth-page'));
-    assert.ok(el('#location').textContent.startsWith(target), path);
+    // Nút đăng nhập hiện trước khi bộ định tuyến chuyển trang xong.
+    await waitFor(() => el('#location').textContent.startsWith(target));
   }
 });
 
