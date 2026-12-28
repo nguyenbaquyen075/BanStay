@@ -25,7 +25,8 @@ export function Bookings(){
   }
   const loadHomes=useCallback(signal=>guest?Promise.resolve([]):api.homes(admin,signal),[admin,guest]);
   const homes=useResource(loadHomes);
-  return <State resource={resource}>{(result,retry)=><List result={guest?guestPage(result):result} homes={homes.data||[]} query={query} selectedId={selectedId} retry={retry}/>}</State>;
+  return <>{guest&&<Title action={<Link className="btn" to="/tai-khoan/tin-nhan"><I name="chat"/>Tin nhắn</Link>}>Yêu cầu đặt chỗ</Title>}
+    <State resource={resource}>{(result,retry)=><List result={guest?guestPage(result):result} homes={homes.data||[]} query={query} selectedId={selectedId} retry={retry}/>}</State></>;
 }
 function List({result,homes,query,selectedId,retry}){
   const {admin,owner,guest,base,changed,notify}=useWorkspace();
@@ -56,15 +57,15 @@ function List({result,homes,query,selectedId,retry}){
   const totalAll=Object.values(counts).reduce((a,b)=>a+b,0);
   const columns=[
     ...(owner?[[<input type="checkbox" aria-label="Chọn yêu cầu chờ trên trang" disabled={!pending.length} checked={pending.length>0&&checked.length===pending.length} onChange={e=>check(e.target.checked?pending:[])}/>,r=>r.status==='pending'&&<label><input type="checkbox" aria-label={'Chọn #'+r.id} checked={checked.includes(r.id)} onChange={e=>check(e.target.checked?[...checked,r.id]:checked.filter(k=>k!==r.id))}/></label>,'select-request']]:[]),
-    ['Mã',r=><button className="code" onClick={()=>choose(r)}>#{r.id}</button>],
+    ['Mã',r=><><button className="code" onClick={()=>choose(r)}>#{r.id}</button>{!guest&&<small className="num">{date(r.createdAt)}</small>}</>],
     ...(!guest?[['Khách',r=><><b>{r.guestName}</b><small>{r.guestPhone}</small></>,'guest-name']]:[]),
     ...(admin?[['Chủ homestay',r=>r.ownerName]]:[]),
-    ['Homestay',r=><><b>{r.homestayName}</b><small>{r.roomName} × {r.rooms}</small></>],
+    ['Homestay',r=>guest?<Person home src={r.image} name={r.homestayName} sub={r.roomName+' × '+r.rooms}/>:<><b>{r.homestayName}</b><small>{r.roomName} × {r.rooms}</small></>],
     ['Nhận – Trả',r=><>{dates(r)}<small>{nights(r)} đêm · {r.guests} khách</small></>,'num'],
-    ['Ngày gửi',r=>date(r.createdAt),'num'],['Trạng thái',r=><Badge status={r.status}/>]
+    ...(guest?[['Ngày gửi',r=>date(r.createdAt),'num']]:[]),['Trạng thái',r=><Badge status={r.status}/>]
   ];
   return <>
-    <Title action={guest?<Link className="btn" to={base+'/tin-nhan'}><I name="chat"/>Tin nhắn</Link>:<>{admin&&<span className="tag info">Chỉ xem</span>}<button className="btn" disabled={!total} onClick={download}><I name="download"/>Xuất CSV</button></>}>Yêu cầu đặt chỗ</Title>
+    {!guest&&<Title action={<>{admin&&<span className="tag info">Chỉ xem</span>}<button className="btn" disabled={!total} onClick={download}><I name="download"/>Xuất CSV</button></>}>Yêu cầu đặt chỗ</Title>}
     {sent?.status === 'pending' && <p className="notice ok" role="status">Đã gửi yêu cầu #{sent.id}. Vui lòng chờ chủ homestay xác nhận.</p>}
     {sent?.status === 'accepted' && <p className="notice ok" role="status">Yêu cầu #{sent.id} đã được xác nhận. Bạn có thể liên hệ chủ nhà ngay.</p>}
     <section className="card">
@@ -79,9 +80,9 @@ function List({result,homes,query,selectedId,retry}){
       </div>
     </section>
     {guest&&id&&!params.has('item')&&!all.some(r=>String(r.id)===id)?<div className="notice err">Không tìm thấy yêu cầu. <Link to={base+'/yeu-cau'}>Về danh sách</Link></div>:
-    <div className="grid details"><section className="card">
+    <div className={'grid details requests'}><section className="card">
       {checked.length>0&&<div className="bulk between">Đã chọn {checked.length}<button className="btn mini danger" onClick={()=>setBulk(true)}>Từ chối đã chọn</button></div>}
-      <Table rows={visible} selected={selected?.id} choose={choose} columns={columns} className="req compact" empty={!totalAll?'Chưa có yêu cầu đặt chỗ.':<button className="link" onClick={()=>setParams({})}>Không có kết quả · Xoá bộ lọc</button>}/>
+      <Table rows={visible} selected={selected?.id} choose={choose} columns={columns} className={'req compact'+(guest?'':' staff')} empty={!totalAll?'Chưa có yêu cầu đặt chỗ.':<button className="link" onClick={()=>setParams({})}>Không có kết quả · Xoá bộ lọc</button>}/>
       <Pages count={total} page={page} setPage={v=>update('page',v)}/>
     </section>
     {guest?selected&&<Detail key={selected.id} item={selected} done={done}/>:!!remoteId&&<RemoteDetail key={remoteId} row={selected??visible} id={remoteId} done={done}/>}</div>}
@@ -110,18 +111,19 @@ function Detail({item:r,done}){
   const [params]=useSearchParams();
   const {id}=useParams();
   const explicit=params.get('item')??id;
+  const label=(icon,text)=><span className="row"><I name={icon}/>{text}</span>;
   useEffect(()=>{
     if(explicit===String(r.id)&&window.matchMedia?.('(max-width: 1230px)').matches)panel.current?.scrollIntoView?.({block:'start'});
   },[explicit,r.id]);
   return <section ref={panel} className="card stack side-panel">
     <div className="between wrap"><h2>Yêu cầu #{r.id}</h2><Badge status={r.status}/></div>
     <Person name={r.guestName} sub={r.guestPhone||'Chưa có số điện thoại'}/><hr/>
-    <div className="kv">Homestay<b><Link to={guest?'/homestays/'+r.slug:base+(admin?'/kiem-duyet/':'/homestay/')+r.homestayId}>{r.homestayName}</Link></b>
-      {admin&&<>Chủ homestay<b>{r.ownerName}</b></>}
-      Loại phòng<b>{r.roomName} × {r.rooms}</b>Lưu trú<b>{dates(r)} · {nights(r)} đêm</b>Số khách<b>{r.guests} người</b>
-      Giá tham khảo<b>{money(r.price==null?null:r.price*r.rooms*nights(r))}</b>
+    <div className="kv">{label('home','Homestay')}<b><Link to={guest?'/homestays/'+r.slug:base+(admin?'/kiem-duyet/':'/homestay/')+r.homestayId}>{r.homestayName}</Link></b>
+      {admin&&<>{label('user','Chủ homestay')}<b>{r.ownerName}</b></>}
+      {label('bed','Loại phòng')}<b>{r.roomName} × {r.rooms}</b>{label('calendar','Lưu trú')}<b>{dates(r)} · {nights(r)} đêm</b>{label('users','Số khách')}<b>{r.guests} người</b>
+      {label('tag','Giá tham khảo')}<b>{money(r.price==null?null:r.price*r.rooms*nights(r))}</b>
     </div>
-    <div className="soft"><b>Ghi chú của khách</b><p>{r.note||'Không có ghi chú.'}</p></div>
+    <div className="soft"><b>{label('chat','Ghi chú của khách')}</b><p>{r.note||'Không có ghi chú.'}</p></div>
     {guest&&<RequestActions item={r} done={done}/>}
     {owner&&r.status==='pending'&&<Inventory item={r} done={done}/>}
     {admin&&<Link className="link" to={base+'/nguoi-dung/'+r.guestId}>Xem tài khoản khách →</Link>}

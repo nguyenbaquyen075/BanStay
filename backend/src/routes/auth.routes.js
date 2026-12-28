@@ -12,7 +12,8 @@ import { notify } from '../notify.js';
 const digest = (token) => createHmac('sha256', config.secret).update(token).digest('hex');
 const columns = `u.id,u.name,u.email,u.role,u.is_demo AS isDemo,u.locked,
   (SELECT phone FROM user_profiles WHERE user_id=u.id) phone,
-  (SELECT avatar FROM user_profiles WHERE user_id=u.id) avatar`;
+  (SELECT avatar FROM user_profiles WHERE user_id=u.id) avatar,
+  (SELECT created_at FROM user_creation WHERE user_id=u.id) createdAt`;
 const FAIL_LIMIT = 5;
 const IP_FAIL_LIMIT = 20;
 const ACCOUNT_FAIL_LIMIT = 30;
@@ -95,6 +96,15 @@ function session(db, userId) {
   db.prepare('DELETE FROM sessions WHERE expires_at<=?').run(Date.now());
   db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest(token), userId, expiresAt);
   return { token, expiresAt, user };
+}
+
+// Cấp đường dẫn đặt mật khẩu, thay đường dẫn cũ. Chỉ lưu bản băm của token.
+export function resetLink(db, userId, minutes) {
+  const token = randomBytes(32).toString('hex');
+  db.prepare('DELETE FROM password_resets WHERE user_id=?').run(userId);
+  db.prepare('INSERT INTO password_resets(digest,user_id,expires_at) VALUES(?,?,?)')
+    .run(digest(token), userId, Date.now() + minutes * 60000);
+  return `${config.clientUrl}/dat-lai-mat-khau?token=${token}`;
 }
 
 const router = Router();
@@ -261,12 +271,7 @@ router.post('/forgot', (req, res) => {
   let link;
   // Quá 3 lần cho một email thì lặng lẽ bỏ qua, link vừa cấp vẫn dùng được và không lộ tài khoản.
   if (user && allow(req.db, 'forgot-email', address, 3)) {
-    const token = randomBytes(32).toString('hex');
-    req.db.prepare('DELETE FROM password_resets WHERE user_id=?').run(user.id);
-    req.db
-      .prepare('INSERT INTO password_resets(digest,user_id,expires_at) VALUES(?,?,?)')
-      .run(digest(token), user.id, Date.now() + 30 * 60000);
-    link = `${config.clientUrl}/dat-lai-mat-khau?token=${token}`;
+    link = resetLink(req.db, user.id, 30);
     // shortcut: chưa gửi email thật (không ghi link ra log); cần dịch vụ SMTP khi triển khai thật.
   }
   // Luôn trả cùng một câu để không lộ email nào có tài khoản.

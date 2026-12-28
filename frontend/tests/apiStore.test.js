@@ -16,16 +16,14 @@ const home = {
 const pagination = { page: 1, limit: 50, total: 1 };
 
 function mockApi(t, respond) {
-  const storage = new Map();
+  const storage = new Map(), kept = new Map();
   const browser = new EventTarget();
-  const mocks = {
-    window: browser,
-    sessionStorage: {
-      getItem: k => storage.get(k) ?? null,
-      setItem: (k, v) => storage.set(k, v),
-      removeItem: k => storage.delete(k),
-    },
-  };
+  const area = map => ({
+    getItem: k => map.get(k) ?? null,
+    setItem: (k, v) => map.set(k, v),
+    removeItem: k => map.delete(k),
+  });
+  const mocks = { window: browser, sessionStorage: area(storage), localStorage: area(kept) };
   for (const [key, value] of Object.entries(mocks)) {
     const original = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { configurable: true, value });
@@ -42,7 +40,7 @@ function mockApi(t, respond) {
     const { status = 200, ...payload } = respond(call);
     return Response.json(payload, { status });
   });
-  return { storage, browser, calls };
+  return { storage, kept, browser, calls };
 }
 
 test('Đăng nhập chỉ lưu token phiên, /me và đăng xuất gửi Bearer', async t => {
@@ -62,6 +60,19 @@ test('Đăng nhập chỉ lưu token phiên, /me và đăng xuất gửi Bearer'
   assert.equal(calls[0].headers.Authorization, undefined);
   assert.equal(calls[0].headers['Content-Type'], 'application/json');
   for (const call of calls.slice(1)) assert.equal(call.headers.Authorization, 'Bearer ' + session.token);
+});
+
+test('Ghi nhớ đăng nhập giữ phiên sau khi đóng tab, đăng xuất hoặc đăng nhập lại thì xoá', async t => {
+  const { storage, kept, calls } = mockApi(t, ({ url }) => ({ data: url === '/api/auth/login' ? session : user }));
+  await login({ ...credentials, remember: 'on' });
+  assert.deepEqual(calls[0].body, credentials);
+  assert.deepEqual([[...storage.values()], [...kept.values()]], [[], [session.token]]);
+  assert.deepEqual(await currentUser(), user);
+  await login(credentials);
+  assert.deepEqual([[...storage.values()], [...kept.values()]], [[session.token], []]);
+  await login({ ...credentials, remember: 'on' });
+  await logout();
+  assert.equal(storage.size + kept.size, 0);
 });
 
 test('Đăng ký bỏ trường nhập lại và dùng ngay phiên mới', async t => {

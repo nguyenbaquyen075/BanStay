@@ -1,15 +1,26 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, startTransition } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { favorites, mergeFavorites, setFavorite, notifications, readNotification, readAllNotifications, management, logout, isStatic } from '../lib/store';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { favorites, mergeFavorites, setFavorite, notifications, readNotification, readAllNotifications, management, siteSettings, logout, isStatic } from '../lib/store';
 import { compareKey, comparison, toggleComparison } from '../lib/stayLists';
 import { useSession } from './Session';
 import Icon from './Icon';
 import useResource from '../api/useResource';
+import { displayTime } from '../lib/booking';
+import { seasonOf } from '../lib/season';
 
 const Account = createContext(null);
 export const useAccount = () => useContext(Account);
+// Mùa do quản trị viên chọn, mặc định theo tháng. Thêm ?mua=xuan|ha|thu|dong để xem trước mùa khác.
+export function useSeason(){
+  const [params]=useSearchParams();
+  return seasonOf(new Date().getMonth()+1,params.get('mua'),useAccount().season);
+}
 export const bases = {guest:'/tai-khoan',owner:'/quan-ly',admin:'/quan-tri'};
 export const roles = {guest:'Khách hàng',owner:'Chủ homestay',admin:'Quản trị viên'};
+const seasonKey='banstay.season';
+function lastSeason(){
+  try{return localStorage.getItem(seasonKey);}catch{return null;}
+}
 const key='hagiang-favorites';
 function localSaved(){
   try {
@@ -76,20 +87,26 @@ export function AccountProvider({children}){
   }
   const alerts=useResource(useCallback(signal=>id?notifications(100,signal):Promise.resolve(null),[id]));
   const unread=useResource(useCallback(signal=>id&&role!=='admin'?management.unread(signal):Promise.resolve(0),[id,role]));
-  const refresh=useCallback(()=>{alerts.retry();unread.retry();},[id]);
+  const settings=useResource(siteSettings);
+  // Dùng mùa của lần trước trong lúc tải để màu không nháy; tải lỗi thì giữ nguyên.
+  const season=settings.data?.season??lastSeason();
+  useEffect(()=>{
+    try{if(settings.data)localStorage.setItem(seasonKey,settings.data.season);}catch{/* Chỉ là bản nhớ tạm. */}
+  },[settings.data]);
+  const refresh=useCallback(()=>{alerts.retry();unread.retry();settings.retry();},[id]);
   useEffect(()=>{
     if(!id)return;
     const timer=setInterval(refresh,30000);
     return ()=>clearInterval(timer);
   },[id,refresh]);
-  return <Account.Provider value={{base:bases[role],notify,compare,compared,savedList,saved,toggle,alerts,unread,refresh}}>
+  return <Account.Provider value={{base:bases[role],notify,compare,compared,savedList,saved,toggle,alerts,unread,settings,season,refresh}}>
     {children}
     {toast&&<div role={toast.error?'alert':'status'} className={'mg-toast'+(toast.error?' failure':'')}>{toast.message}</div>}
   </Account.Provider>;
 }
 
 export function Avatar({name='',src,size=''}) {
-  const parts=name.trim().split(/\s+/);
+  const parts=name.replace(/\(.*?\)/g,'').trim().split(/\s+/);
   const initials=parts.length>1?parts[0][0]+parts.at(-1)[0]:name.slice(0,2);
   return src?<img className={'avatar '+size} src={src} alt={name}/>:<span aria-hidden="true" className={'avatar '+size}>{initials.toUpperCase()}</span>;
 }
@@ -106,9 +123,14 @@ function Menu({label,children,className=''}) {
     {label}<div onClick={e=>{if(e.target.closest('a,button[data-close]'))ref.current.open=false;}}>{children}</div>
   </details>;
 }
+const menuLinks={
+  guest:[['','grid','Tổng quan'],['/yeu-cau','document','Yêu cầu đặt chỗ'],['/tin-nhan','chat','Tin nhắn']],
+  owner:[['','grid','Tổng quan'],['/yeu-cau','document','Yêu cầu đặt chỗ'],['/lich-phong','calendar','Lịch phòng'],['/homestay','home','Homestay của tôi'],['/tin-nhan','chat','Tin nhắn']],
+  admin:[['','grid','Tổng quan'],['/kiem-duyet','home','Homestay đối tác'],['/hoa-hong','coins','Hoa hồng'],['/nguoi-dung','users','Người dùng'],['/yeu-cau','document','Yêu cầu đặt chỗ'],['/bao-cao-vi-pham','flag','Báo cáo vi phạm']],
+};
 export function AccountMenu({dashboard=false}){
   const {user,setUser}=useSession();
-  const {base,notify}=useAccount();
+  const {base,notify,alerts,unread}=useAccount();
   const navigate=useNavigate();
   async function signOut(){
     try{
@@ -118,22 +140,34 @@ export function AccountMenu({dashboard=false}){
     }
     catch(err){if(!isStatic)setUser(null);notify(err.message,true);}
   }
-  const guest=user.role==='guest';
-  return <Menu label={<summary aria-label="Menu tài khoản" className={dashboard?'profile':'top-login'}>
-    <Avatar name={user.name} src={user.avatar}/><span><b>{user.name}</b>{dashboard&&<small>{roles[user.role]}</small>}</span><Icon name="chevron" size={16}/>
+  const counts={'/tin-nhan':unread.data,'/thong-bao':alerts.data?.unread};
+  const groups=[
+    ['',menuLinks[user.role]],
+    ['',[['/yeu-thich','heart','Yêu thích'],['/thong-bao','bell','Thông báo']]],
+    ['Cài đặt',[[user.role==='guest'?'/ho-so':'/tai-khoan','user','Hồ sơ cá nhân'],['/bao-mat','lock','Mật khẩu và bảo mật'],
+      ...(user.role==='admin'?[['/cai-dat','sliders','Giao diện theo mùa']]:[])]],
+  ];
+  return <Menu className="user-menu" label={<summary aria-label="Menu tài khoản" className={dashboard?'profile':'top-login'}>
+    <Avatar name={user.name} src={user.avatar}/><span>{dashboard&&user.role==='admin'?<b>{roles.admin}</b>:<><b>{user.name}</b>{dashboard&&<small>{roles[user.role]}</small>}</>}</span><Icon name="chevron" size={16}/>
   </summary>}>
-    <strong>{user.name}</strong>
-    <Link to={base}>{guest?'Tài khoản của tôi':user.role==='owner'?'Trang quản lý':'Quản trị'}</Link>
-    <Link to={base+(guest?'/ho-so':'/tai-khoan')}>Hồ sơ</Link>
-    <Link to={base+'/yeu-cau'}>Yêu cầu đặt chỗ</Link>
-    {user.role!=='admin'&&<Link to={base+'/tin-nhan'}>Tin nhắn</Link>}
-    <Link to={base+'/yeu-thich'}>Yêu thích</Link>
-    <Link to={base+'/thong-bao'}>Thông báo</Link>
-    <Link to="/">Trang chủ</Link><button className="sign-out" data-close onClick={signOut}>Đăng xuất</button>
+    <div className="user-menu-head">
+      <Avatar name={user.name} src={user.avatar}/>
+      <div><strong>{user.name}</strong><span>{roles[user.role]}</span><small>{user.email}</small></div>
+    </div>
+    {groups.map(([title,links],i)=><div className="user-menu-group" key={i}>
+      {title&&<span className="user-menu-title">{title}</span>}
+      {links.map(([path,icon,name])=><Link key={path} to={base+path} aria-label={counts[path]>0?`${name} · ${counts[path]} chưa đọc`:undefined}>
+        <Icon name={icon}/>{name}{counts[path]>0&&<span className="user-menu-count">{counts[path]}</span>}
+      </Link>)}
+    </div>)}
+    <div className="user-menu-group">
+      {dashboard&&<Link to="/"><Icon name="home"/>Trang chủ</Link>}
+      <button className="sign-out" data-close onClick={signOut}><Icon name="logout"/>Đăng xuất</button>
+    </div>
   </Menu>;
 }
 const icons={booking:'document',message:'chat',security:'lock',review:'star',moderation:'shield'};
-export function AlertList({compact=false,onlyUnread=false}) {
+export function AlertList({compact=false,onlyUnread=false,page=1}) {
   const {alerts,notify,base}=useAccount();
   const navigate=useNavigate();
   async function open(n){
@@ -144,29 +178,29 @@ export function AlertList({compact=false,onlyUnread=false}) {
   }
   if(alerts.error)return <p role="alert">{alerts.error.message} <button onClick={alerts.retry}>Thử lại</button></p>;
   if(!alerts.data)return <p className="pad" role="status">Đang tải thông báo…</p>;
-  const rows=alerts.data.data.filter(n=>!onlyUnread||!n.readAt).slice(0,compact?10:100);
+  const rows=alerts.data.data.filter(n=>!onlyUnread||!n.readAt).slice((page-1)*10,page*10);
   if(!rows.length)return <p className="pad muted">Không có thông báo{onlyUnread?' chưa đọc':''}.</p>;
   return rows.map(n=>{
     const date=new Date(n.createdAt.includes('T')?n.createdAt:n.createdAt.replace(' ','T')+'Z');
     const minutes=Math.floor((Date.now()-date)/60000);
     return <button key={n.id} data-close className={'notification row '+(!n.readAt?'unread':'')} onClick={()=>open(n)}>
       <span className={'tile '+({message:'iris',review:'gold',security:'blue'}[n.type]||'')}><Icon name={icons[n.type]||'bell'}/></span>
-      <span className="grow">{n.title}<small>{minutes<1?'Vừa xong':minutes<60?minutes+' phút trước':date.toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})}</small></span>
+      <span className="grow">{n.title}<small>{minutes<1?'Vừa xong':minutes<60?minutes+' phút trước':displayTime(date)}</small></span>
       {!n.readAt&&<span className="dot" aria-label="Chưa đọc"/>}
     </button>;
   });
 }
-export function MarkAll(){
+export function MarkAll({mini}){
   const {alerts,notify}=useAccount();
   async function mark(){
     try{await readAllNotifications();alerts.retry();notify('Đã đánh dấu tất cả đã đọc.');}catch(e){notify(e.message,true);}
   }
-  return <button className="btn mini mark-all" disabled={!alerts.data?.unread} onClick={mark}>Đánh dấu tất cả đã đọc</button>;
+  return <button className={'btn mark-all'+(mini?' mini':'')} disabled={!alerts.data?.unread} onClick={mark}>Đánh dấu tất cả đã đọc</button>;
 }
 export function Bell(){
   const {alerts,base}=useAccount();
   const count=alerts.data?.unread;
   return <Menu className="alert-menu" label={<summary className="bell" aria-label={'Thông báo'+(count?' · '+count+' chưa đọc':'')}><Icon name="bell" size={24}/>{count>0&&<span className="alert-count">{count}</span>}</summary>}>
-    <div className="between"><strong>Thông báo</strong><MarkAll/></div><AlertList compact/><Link className="link" to={base+'/thong-bao'}>Xem tất cả</Link>
+    <div className="between"><strong>Thông báo</strong><MarkAll mini/></div><AlertList compact/><Link className="link" to={base+'/thong-bao'}>Xem tất cả</Link>
   </Menu>;
 }

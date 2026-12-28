@@ -45,6 +45,7 @@ Chạy trong `backend/`. Các lệnh thay thế DB cần **dừng máy chủ và
 | `npm run db:stats` | In số bản ghi từng bảng, vai trò, trạng thái, nhóm giá và tiện nghi |
 | `npm run db:backup` | Dùng SQLite Backup API chụp bản sao nhất quán vào `backups/banstay-<mốc UTC>.sqlite` bên cạnh DB |
 | `npm run db:restore -- ./data/backups/<tên-tệp>.sqlite` | Phục hồi từ đường dẫn được chỉ định. Kiểm tra tính toàn vẹn, khóa ngoại, phiên bản và danh sách đối tượng SQLite trước khi thay thế. |
+| `npm run demo:snapshot` | Xuất dữ liệu giả lập trong DB sang `frontend/src/lib/demoSnapshot.json` cho bản demo tĩnh. Không xuất mật khẩu, phiên, IP; dừng nếu DB có dữ liệu không phải giả lập |
 | `npm run db:reset` | **Thay toàn bộ DB** bằng lược đồ mới và dữ liệu giả lập |
 
 Khi đã có DB, reset và restore sao lưu bản hiện hành với tiền tố `before-reset-` hoặc `before-restore-` kèm mốc UTC. DB mới được tạo qua tệp tạm và không giữ phiên đăng nhập cũ. Chỉ khôi phục bản sao tin cậy. Bản sao SQLite chứa cả dữ liệu riêng và đường dẫn ảnh. Sao lưu thư mục `backend/uploads/` riêng nếu cần phục hồi cả tệp ảnh.

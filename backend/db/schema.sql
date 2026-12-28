@@ -157,6 +157,13 @@ CREATE TABLE IF NOT EXISTS favorites (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY(user_id,homestay_id)
 ) STRICT;
+-- v7: homestay khách đã xem, mỗi nhà một dòng, giữ lần xem mới nhất.
+CREATE TABLE IF NOT EXISTS recent_views (
+  user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
+  homestay_id INTEGER NOT NULL REFERENCES homestays ON DELETE CASCADE,
+  viewed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f','now')),
+  PRIMARY KEY(user_id,homestay_id)
+) STRICT;
 CREATE TABLE IF NOT EXISTS reviews (
   id INTEGER PRIMARY KEY,
   booking_id INTEGER NOT NULL UNIQUE REFERENCES booking_requests,
@@ -222,6 +229,19 @@ CREATE TABLE IF NOT EXISTS announcements (
   title TEXT NOT NULL CHECK(length(trim(title)) BETWEEN 1 AND 200), link TEXT,
   recipient_count INTEGER NOT NULL CHECK(recipient_count>=0),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) STRICT;
+-- Cài đặt chung do quản trị viên chọn; chưa có dòng nào thì dùng mặc định.
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY, value TEXT NOT NULL
+) STRICT;
+-- v9: hoa hồng chủ nhà đã trả cho hệ thống, mỗi homestay mỗi tháng một dòng; tiền chuyển ngoài hệ thống.
+CREATE TABLE IF NOT EXISTS commission_payments (
+  homestay_id INTEGER NOT NULL REFERENCES homestays,
+  month TEXT NOT NULL CHECK(month GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]'),
+  amount INTEGER NOT NULL CHECK(amount>0),
+  actor_id INTEGER NOT NULL REFERENCES users,
+  paid_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(homestay_id,month)
 ) STRICT;
 -- View và trigger luôn DROP rồi CREATE để DB cũ nhận định nghĩa mới; cả tệp chạy trong một giao dịch.
 -- View chỉ còn để đối chiếu và thống kê; đường nóng dùng truy vấn có lọc trong src/availability.js và các trigger dưới.
@@ -314,5 +334,6 @@ WHEN NEW.rooms > (SELECT quantity FROM room_types WHERE id=NEW.room_type_id) OR 
     AND occupied+NEW.rooms>(SELECT quantity FROM room_types WHERE id=NEW.room_type_id))
 BEGIN SELECT RAISE(ABORT,'overblocking'); END;
 -- v6: booking_requests.price (giá mỗi đêm lúc đặt) được thêm trong src/db.js vì SQLite không có ADD COLUMN IF NOT EXISTS.
-PRAGMA user_version=6;
+-- v9: commission_rate (% hoa hồng lúc đặt) cũng được thêm ở đó.
+PRAGMA user_version=9;
 COMMIT;

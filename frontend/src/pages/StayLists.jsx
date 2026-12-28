@@ -4,10 +4,10 @@ import { useAccount } from '../components/AccountState';
 import { useSession } from '../components/Session';
 import Icon from '../components/Icon';
 import useResource from '../api/useResource';
-import { getHomestay } from '../lib/store';
+import { clearViews, getHomestay, recentViews } from '../lib/store';
 import { checkoutUrl } from '../lib/booking';
 import { clearVisits, recentlyViewed } from '../lib/stayLists';
-import { Empty, Person, State, Title, money } from './management/shared';
+import { Empty, I, Person, State, Table, Title, money, time, utc } from './management/shared';
 
 async function loadHomes(slugs, signal) {
   return Promise.all(slugs.map(async slug => {
@@ -19,27 +19,57 @@ async function loadHomes(slugs, signal) {
   }));
 }
 
+const relative = new Intl.RelativeTimeFormat('vi', { numeric: 'auto' });
+function ago(value) {
+  if (!value) return null;
+  const minutes = Math.round((Date.parse(utc(value)) - Date.now()) / 60000);
+  if (minutes > -1) return 'Vừa xem';
+  if (minutes > -60) return relative.format(minutes, 'minute');
+  if (minutes > -1440) return relative.format(Math.round(minutes / 60), 'hour');
+  return relative.format(Math.round(minutes / 1440), 'day');
+}
+// Bản gọn trên trang tổng quan: một hàng thẻ nhỏ, khác với bảng yêu cầu bên dưới.
+function RecentShelf({ homes }) {
+  const { saved, toggle } = useAccount();
+  return <ul className="recent-shelf">{homes.map(h => <li key={h.slug}>
+    <Link className="recent-home" to={'/homestays/' + h.slug}>
+      <img src={h.image || '/images/guide-landscape.svg'} alt="" loading="lazy" />
+      <span className="recent-body">
+        <b title={h.name}>{h.name}</b>
+        <small>{h.area}{h.rating != null && <> · ★ {h.rating} ({h.reviewCount})</>}</small>
+        <span className="recent-foot"><span><b>{money(h.price)}</b> / đêm</span><small>{ago(h.viewedAt)}</small></span>
+      </span>
+    </Link>
+    <button type="button" className={'love' + (saved[h.slug] ? '' : ' off')} aria-pressed={!!saved[h.slug]}
+      aria-label={(saved[h.slug] ? 'Bỏ yêu thích ' : 'Lưu yêu thích ') + h.name} onClick={() => toggle(h)}><I name="heart" /></button>
+  </li>)}</ul>;
+}
+
 export function RecentlyViewed({ compact = false }) {
   const { user } = useSession();
   const { notify } = useAccount();
   const userId = user?.id;
   const resource = useResource(useCallback(signal =>
-    loadHomes(recentlyViewed(userId).slice(0, compact ? 3 : 12), signal), [userId, compact]));
-  function clear() {
-    try { clearVisits(userId); resource.retry(); }
-    catch { notify('Không xoá được lịch sử xem trên trình duyệt.', true); }
+    userId ? recentViews(signal) : loadHomes(recentlyViewed(null), signal), [userId]));
+  async function clear() {
+    try { await (userId ? clearViews() : clearVisits(null)); resource.retry(); }
+    catch { notify('Không xoá được lịch sử xem.', true); }
   }
-  const more = <Link className="link" to="/tai-khoan/da-xem">Xem tất cả</Link>;
+  const more = <Link className="link" to="/tai-khoan/da-xem">Xem tất cả <I name="right" /></Link>;
   return <>
-    {!compact && <Title action={recentlyViewed(userId).length > 0 && <button className="btn danger" onClick={clear}>Xoá lịch sử</button>}>Đã xem gần đây</Title>}
+    {!compact && <Title action={resource.data?.length > 0 && <button className="btn danger" onClick={clear}>Xoá lịch sử</button>}>Đã xem gần đây</Title>}
     <section className="card">
       {compact && <div className="cardhead between wrap"><h2>Đã xem gần đây</h2>{more}</div>}
-      <State resource={resource}>{homes => homes.length ?
-        <div className="grid g3 pad">{homes.map(h => h.unavailable ?
-          <small key={h.slug}>Homestay không còn công khai.</small> :
-          <Link key={h.slug} className="recent-home" to={'/homestays/' + h.slug}>
-            <Person src={h.image} name={h.name} sub={h.area} />
-          </Link>)}</div> :
+      <State resource={resource}>{homes => homes.length ? compact ? <RecentShelf homes={homes.slice(0, 5)} /> :
+        <Table rows={homes} columns={[
+          ['Homestay', h => h.unavailable ? <small>Homestay không còn công khai.</small> :
+            <Link className="recent-home" to={'/homestays/' + h.slug}><Person src={h.image} name={h.name} sub={h.area} /></Link>],
+          ['Đánh giá', h => h.rating == null ? 'Chưa có' : <>★ {h.rating} <small>{h.reviewCount} đánh giá</small></>],
+          ['Giá tham khảo / đêm', h => money(h.price), 'num'],
+          // Chỉ lịch sử lưu theo tài khoản mới có giờ xem.
+          ...(homes.some(h => h.viewedAt) ? [['Xem lúc', h => time(h.viewedAt), 'num']] : []),
+          ['', h => !h.unavailable && <Link className="link" aria-label={'Xem ' + h.name} to={'/homestays/' + h.slug}><I name="right" /></Link>],
+        ]} /> :
         <Empty icon="clock">Bạn chưa xem homestay nào.</Empty>}
       </State>
     </section>

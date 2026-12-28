@@ -1,17 +1,21 @@
 import { Router } from 'express';
 import { statistics, transaction } from '../db.js';
 import { listings } from '../services/homestay.service.js';
-import { check, date, fields, found, id, permit, statusChange } from '../validate.js';
-import { requireRole } from './auth.routes.js';
+import { check, date, fields, found, id, integer, permit, statusChange } from '../validate.js';
+import { phone, requireRole, resetLink } from './auth.routes.js';
+import { createHome, homeValues } from './owner.routes.js';
+import { hashPassword } from '../password.js';
+import { randomBytes } from 'node:crypto';
 import { notify } from '../notify.js';
 import { bookingPage, bookingSelect, changeStatus, getBooking, reviewSelect } from './booking.routes.js';
 import { filters, paginate } from '../paginate.js';
 import { todayVN } from '../stay.js';
 import { audit } from '../audit.js';
+import { commissionRate, commissionStays } from '../commission.js';
 import { backup } from 'node:sqlite';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { fail, string } from '../validate.js';
+import { email, fail, string } from '../validate.js';
 const roles = { guest: 'Khách hàng', owner: 'Chủ homestay', admin: 'Quản trị viên' };
 
 const router = Router();
@@ -69,6 +73,71 @@ router.post('/announcements', (req, res) => {
   res.status(201).json({ data });
 });
 
+const seasons = { auto: 'Tự động theo tháng', xuan: 'Mùa xuân', ha: 'Mùa hạ', thu: 'Mùa thu', dong: 'Mùa đông' };
+router.patch('/settings', (req, res) => {
+  const { season } = fields(req.body, ['season'], ['season']);
+  check(Object.keys(seasons).includes(season), 'Giao diện mùa không hợp lệ.');
+  transaction(req.db, () => {
+    req.db.prepare(`INSERT INTO settings(key,value) VALUES('season',?)
+      ON CONFLICT(key) DO UPDATE SET value=excluded.value`).run(season);
+    audit(req, 'settings.update', null, null, 'Giao diện mùa: ' + seasons[season]);
+  });
+  res.json({ data: { season } });
+});
+
+// Hoa hồng: chỉ ghi nhận và đối chiếu, tiền chủ nhà chuyển ngoài hệ thống.
+const monthOf = (value) => {
+  check(typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value), 'Tháng không hợp lệ.');
+  return value;
+};
+router.get('/commissions', (req, res) => {
+  const month = monthOf(req.query.month ?? todayVN().slice(0, 7));
+  res.json({ data: {
+    month, rate: commissionRate(req.db),
+    // Gồm cả khách chưa trả phòng trong tháng để thấy phần dự kiến.
+    stays: req.db.prepare(commissionStays + ' AND substr(b.check_out,1,7)=? ORDER BY b.check_out DESC,b.id DESC').all(month),
+    payments: req.db.prepare(`SELECT homestay_id homestayId,amount,paid_at paidAt,u.name actorName
+      FROM commission_payments JOIN users u ON u.id=actor_id WHERE month=?`).all(month),
+    months: req.db.prepare(`SELECT s.month,sum(s.commission) amount,
+      coalesce(sum(s.commission) FILTER (WHERE p.month IS NOT NULL),0) paid
+      FROM (${commissionStays} AND b.check_out<=?) s
+      LEFT JOIN commission_payments p ON p.homestay_id=s.homestayId AND p.month=s.month
+      GROUP BY s.month ORDER BY s.month`).all(todayVN()),
+  } });
+});
+router.patch('/commissions', (req, res) => {
+  const { rate } = fields(req.body, ['rate'], ['rate']);
+  check(Number.isInteger(rate) && rate >= 0 && rate <= 50, 'Tỷ lệ hoa hồng phải là số nguyên từ 0 đến 50.');
+  transaction(req.db, () => {
+    const old = commissionRate(req.db);
+    req.db.prepare(`INSERT INTO settings(key,value) VALUES('commission',?)
+      ON CONFLICT(key) DO UPDATE SET value=excluded.value`).run(String(rate));
+    audit(req, 'commission.rate', null, null, `${old}% → ${rate}%`);
+  });
+  res.json({ data: { rate } });
+});
+router.put('/commissions/:homeId', (req, res) => {
+  const key = id(req.params.homeId);
+  const { month, paid } = fields(req.body, ['month', 'paid'], ['month', 'paid']);
+  check(typeof paid === 'boolean', 'Trường paid phải là true hoặc false.');
+  // Tháng đã qua thì khách không huỷ được nữa nên số tiền không đổi.
+  check(monthOf(month) < todayVN().slice(0, 7), 'Chỉ ghi nhận hoa hồng của tháng đã kết thúc.');
+  const data = transaction(req.db, () => {
+    const { name } = found(req.db.prepare('SELECT name FROM homestays WHERE id=?').get(key));
+    const { amount } = req.db.prepare(`SELECT coalesce(sum(commission),0) amount FROM (${commissionStays} AND h.id=?)
+      WHERE month=?`).get(key, month);
+    check(!paid || amount > 0, 'Homestay không có hoa hồng trong tháng này.');
+    const { changes } = paid
+      ? req.db.prepare('INSERT OR IGNORE INTO commission_payments(homestay_id,month,amount,actor_id) VALUES(?,?,?,?)')
+        .run(key, month, amount, req.user.id)
+      : req.db.prepare('DELETE FROM commission_payments WHERE homestay_id=? AND month=?').run(key, month);
+    if (changes) audit(req, paid ? 'commission.paid' : 'commission.unpaid', 'homestay', key,
+      `${name} · ${month.split('-').reverse().join('/')} · ${amount.toLocaleString('vi-VN')} ₫`);
+    return { homestayId: key, month, paid, amount };
+  });
+  res.json({ data });
+});
+
 router.get('/stats', (req, res) => {
   const data = statistics(req.db);
   data.reports = Object.fromEntries(req.db.prepare('SELECT status,count(*) n FROM reports GROUP BY status').all().map(r => [r.status, r.n]));
@@ -111,6 +180,38 @@ router.get('/homestays', (req, res) => {
     'Trạng thái không hợp lệ.',
   );
   res.json({ data: listings(req.db, req.user, { manage: true, status }) });
+});
+// Thêm homestay cho đối tác: chủ đã có tài khoản hoặc tạo tài khoản chủ mới. Nhà mới chờ duyệt để bổ sung phòng và ảnh.
+router.post('/homestays', async (req, res) => {
+  check(req.body && typeof req.body === 'object');
+  const { ownerId, owner, ...home } = req.body;
+  const values = homeValues(home);
+  check((ownerId === undefined) !== (owner === undefined), 'Chọn chủ homestay đã có hoặc nhập đối tác mới.');
+  let account, hash;
+  if (owner !== undefined) {
+    fields(owner, ['name', 'email', 'phone'], ['name', 'email']);
+    account = { name: string(owner.name), email: email(owner.email), phone: phone(owner.phone ?? null) };
+    // Mật khẩu ngẫu nhiên không ai biết; đối tác tự đặt qua đường dẫn kích hoạt.
+    hash = await hashPassword(randomBytes(32).toString('hex'));
+  } else integer(ownerId);
+  const data = transaction(req.db, () => {
+    let key = ownerId, inviteLink;
+    if (account) {
+      if (req.db.prepare('SELECT 1 FROM users WHERE email=?').get(account.email)) fail(409, 'Email này đã có tài khoản.');
+      key = req.db.prepare("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'owner')")
+        .run(account.name, account.email, hash).lastInsertRowid;
+      if (account.phone) req.db.prepare('INSERT INTO user_profiles(user_id,phone) VALUES(?,?)').run(key, account.phone);
+      inviteLink = resetLink(req.db, key, 7 * 1440);
+      audit(req, 'user.create', 'user', key, account.email);
+    }
+    check(req.db.prepare("SELECT 1 FROM users WHERE id=? AND role='owner' AND locked=0").get(key),
+      'Chủ homestay không tồn tại hoặc đã bị khoá.');
+    const homeId = createHome(req.db, key, values);
+    audit(req, 'home.create', 'homestay', homeId, values[0]);
+    notify(req.db, key, 'moderation', `Quản trị viên đã thêm homestay ${values[0]} cho bạn.`, '/quan-ly/homestay/' + homeId);
+    return { ...listings(req.db, req.user, { manage: true, id: homeId })[0], ...(inviteLink && { inviteLink }) };
+  });
+  res.status(201).json({ data });
 });
 router.patch('/homestays/:id/status', (req, res) => {
   const key = id(req.params.id);

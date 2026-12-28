@@ -5,8 +5,12 @@ const base = (import.meta.env?.VITE_API_URL || '/api').replace(/\/$/, '');
 const tokenKey = 'banstay.session.token';
 function token() {
   // Vẫn xem được danh mục công khai khi trình duyệt chặn lưu trữ.
-  try { return sessionStorage.getItem(tokenKey); }
+  try { return sessionStorage.getItem(tokenKey) || localStorage.getItem(tokenKey); }
   catch { return null; }
+}
+function forget() {
+  sessionStorage.removeItem(tokenKey);
+  localStorage.removeItem(tokenKey);
 }
 const encode = encodeURIComponent;
 
@@ -33,7 +37,7 @@ async function request(path, { method = 'GET', body, params, signal, auth = true
   if (!response.ok) {
     // Bỏ qua 401 do sai mật khẩu hoặc phản hồi cũ sau khi đã đổi phiên.
     if (response.status === 401 && auth && session === token()) {
-      sessionStorage.removeItem(tokenKey);
+      forget();
       globalThis.window?.dispatchEvent(new Event('banstay:unauthorized'));
     }
     const error = new Error(result?.message || 'Máy chủ không xử lý được yêu cầu. Vui lòng thử lại.');
@@ -45,13 +49,17 @@ async function request(path, { method = 'GET', body, params, signal, auth = true
   return result;
 }
 
-async function authenticate(path, body) {
+// Phiên mặc định hết khi đóng tab; chọn ghi nhớ thì giữ đến khi máy chủ cho hết hạn (7 ngày).
+async function authenticate(path, body, remember) {
   const { data } = await request(path, { method: 'POST', body, auth: false });
-  try { sessionStorage.setItem(tokenKey, data.token); }
+  try {
+    forget();
+    (remember ? localStorage : sessionStorage).setItem(tokenKey, data.token);
+  }
   catch { throw new Error('Hãy bật quyền lưu trữ trên trình duyệt để đăng nhập.'); }
   return data.user;
 }
-export const login = ({ email, password }) => authenticate('/auth/login', { email, password });
+export const login = ({ email, password, remember }) => authenticate('/auth/login', { email, password }, remember);
 export const register = ({ name, email, password, role }) =>
   authenticate('/auth/register', { name, email, password, role });
 
@@ -63,9 +71,11 @@ export async function logout() {
   const session = token();
   if (!session) return;
   try { await request('/auth/logout', { method: 'POST' }); }
-  finally { if (session === token()) sessionStorage.removeItem(tokenKey); }
+  finally { if (session === token()) forget(); }
 }
 
+// Không gửi phiên để phiên hết hạn không làm trang đăng nhập mất cài đặt.
+export const siteSettings = async signal => (await request('/settings', { signal, auth: false })).data;
 export const catalog = (path, params, signal) => request(path, { params, signal });
 
 // Chỉ chi tiết yêu cầu đã nhận mới dùng liên hệ riêng. Danh mục có thể được chia sẻ.
@@ -153,9 +163,9 @@ export async function listConversations(signal, user) {
   const { data } = await request('/conversations', { signal });
   if (!data.length) return [];
   const actor = user ?? await currentUser(signal);
-  return data.map(({ lastMessage, image, slug, ...thread }) => ({
+  return data.map(({ lastMessage, image, areaId, slug, ...thread }) => ({
     ...thread, name: thread.homestayName,
-    ...(slug && { slug, image: image || '/images/guide-landscape.svg' }),
+    ...(slug && { ...withPhoto({ image, areaId }), slug }),
     other: actor.id === thread.guestId ? thread.ownerName : thread.guestName,
     messages: lastMessage ? [message(lastMessage)] : [],
   }));
@@ -195,6 +205,8 @@ export const management = {
   areas: signal => readData('/areas', signal),
   amenities: signal => readData('/amenities', signal),
   saveHome: (id, fields) => id ? write('PATCH', ownerHome(id), fields) : write('POST', '/owner/homestays', fields),
+  createPartnerHome: ({ ownerId, ownerName, ownerEmail, ownerPhone, ...home }) => write('POST', '/admin/homestays',
+    { ...home, ...(ownerId === 'new' ? { owner: { name: ownerName, email: ownerEmail, phone: ownerPhone } } : { ownerId: Number(ownerId) }) }),
   setAmenities: (id, amenityIds) => write('PUT', ownerHome(id) + '/amenities', { amenityIds }),
   saveRoom: (homeId, id, fields) => id ? write('PATCH', ownerRoom(id), fields)
     : write('POST', ownerHome(homeId) + '/room-types', fields),
@@ -217,7 +229,11 @@ export const management = {
   conversations: signal => readData('/conversations', signal),
   announcements: signal => readData('/admin/announcements', signal),
   createAnnouncement: fields => write('POST', '/admin/announcements', fields),
+  saveSiteSettings: fields => write('PATCH', '/admin/settings', fields),
   unread: async signal => (await readData('/conversations', signal)).reduce((n, c) => n + c.unread, 0),
+  commissions: (month, signal) => readData('/admin/commissions', signal, { month }),
+  setCommissionRate: rate => write('PATCH', '/admin/commissions', { rate }),
+  markCommission: (homeId, month, paid) => write('PUT', '/admin/commissions/' + encode(homeId), { month, paid }),
   stats: signal => readData('/admin/stats', signal),
   userPage: (params, signal) => paged('/admin/users', params, signal),
   user: (id, signal) => readData('/admin/users/' + encode(id), signal),
@@ -274,7 +290,10 @@ export const ownerReviews = signal => readData('/reviews/mine', signal);
 export const replyReview = (id, reply) => write('PUT', '/reviews/' + encode(id) + '/reply', { reply });
 export const adminReviews = (params, signal) => request('/admin/reviews', { params, signal });
 export const moderateReview = (id, hidden, reason) => write('PATCH', '/admin/reviews/' + encode(id), { hidden, reason });
-export const favorites = signal => readData('/me/favorites', signal);
+export const favorites = async signal => (await readData('/me/favorites', signal)).map(h => h.unavailable ? h : withPhoto(h));
+export const recentViews = async signal => (await readData('/me/recent', signal)).map(withPhoto);
+export const recordView = id => write('PUT', '/me/recent/' + encode(id));
+export const clearViews = () => write('DELETE', '/me/recent');
 export const setFavorite = (id, active) => write(active ? 'PUT' : 'DELETE', '/me/favorites/' + encode(id));
 export const mergeFavorites = slugs => write('POST', '/me/favorites/merge', { slugs });
 export const notifications = (limit = 100, signal) => request('/me/notifications', { params: { limit }, signal });

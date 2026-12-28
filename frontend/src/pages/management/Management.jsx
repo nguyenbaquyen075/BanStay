@@ -1,9 +1,9 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useSession } from '../../components/Session';
-import { AccountMenu, Avatar, Bell, roles, useAccount } from '../../components/AccountState';
+import { AccountMenu, Bell, useAccount, useSeason } from '../../components/AccountState';
 import useResource from '../../api/useResource';
-import { management as api, isStatic } from '../../lib/store';
+import { management as api } from '../../lib/store';
 import { Workspace,I,Panel,useWorkspace } from './shared';
 import { Homes, HomeDetail, NewHome } from './Homes';
 import { Bookings } from './Bookings';
@@ -15,9 +15,12 @@ import Messages from '../Messages';
 import QuickSearch from './QuickSearch';
 import Customers from './Customers';
 import Announcements from './Announcements';
+import Settings from './Settings';
+import Commissions from './Commissions';
+import SeasonFoot from './SeasonFoot';
 import { RecentlyViewed } from '../StayLists';
 
-const overview=['tong-quan','grid','Tổng quan'],requests=['yeu-cau','document','Yêu cầu đặt chỗ'],messages=['tin-nhan','chat','Tin nhắn'],account=['tai-khoan','user','Tài khoản'],reviews=['danh-gia','star','Đánh giá'];
+const overview=['tong-quan','grid','Tổng quan'],requests=['yeu-cau','document','Yêu cầu đặt chỗ'],messages=['tin-nhan','chat','Tin nhắn'],account=['tai-khoan','user','Hồ sơ'],reviews=['danh-gia','star','Đánh giá'];
 const navigation={
   owner:[
     ['Vận hành',overview,requests,['lich-phong','calendar','Lịch phòng'],['homestay','home','Homestay của tôi']],
@@ -26,10 +29,9 @@ const navigation={
     ['Tài khoản',account],
   ],
   admin:[
-    ['Quản lý',overview,['kiem-duyet','shield','Kiểm duyệt homestay'],['nguoi-dung','users','Người dùng'],requests],
+    ['Quản lý',overview,['kiem-duyet','home','Homestay đối tác'],['nguoi-dung','users','Người dùng'],requests,['hoa-hong','coins','Hoa hồng']],
     ['Nội dung',reviews,['bao-cao-vi-pham','flag','Báo cáo vi phạm'],['danh-muc','grid','Danh mục']],
-    ['Hệ thống',['thong-bao-he-thong','bell','Thông báo hệ thống'],['nhat-ky','clock','Nhật ký'],['sao-luu','database','Sao lưu']],
-    ['Tài khoản',account],
+    ['Hệ thống',['thong-bao-he-thong','bell','Thông báo hệ thống'],['nhat-ky','clock','Nhật ký'],['sao-luu','database','Sao lưu'],['cai-dat','sliders','Cài đặt'],account],
   ],
   guest:[
     ['Chuyến đi',overview,requests,messages,['danh-gia','star','Đánh giá của tôi']],
@@ -38,16 +40,14 @@ const navigation={
   ],
 };
 const collapseKey='banstay.sidebar.collapsed';
-function Sidebar({badges,collapsed,toggle}){
-  const {user,guest,base}=useWorkspace();
+function Sidebar({badges,collapsed,toggle,season}){
+  const {user,base}=useWorkspace();
   const label=collapsed?'Mở rộng thanh menu':'Thu gọn thanh menu';
-  const profile=user.name+' · '+roles[user.role];
   return <aside><div className="side">
     <button type="button" className="side-toggle row" aria-label={label} title={label} aria-expanded={!collapsed} onClick={toggle}>
       <I name={collapsed?'right':'left'}/><span className="side-text">Thu gọn</span>
     </button>
     <nav aria-label="Khu tài khoản">
-      {guest&&<Link className="btn primary" to="/homestay" aria-label="Tìm homestay" title="Tìm homestay"><I name="search"/><span className="side-text">Tìm homestay</span></Link>}
       {navigation[user.role].map(([group,...links])=><Fragment key={group}>
         <span className="side-group">{group}</span>
         {links.map(([path,icon,name])=><NavLink key={path} end={path==='tong-quan'} to={path==='tong-quan'?base:base+'/'+path} title={name}
@@ -56,9 +56,7 @@ function Sidebar({badges,collapsed,toggle}){
         </NavLink>)}
       </Fragment>)}
     </nav>
-    <Link className="side-user row" to={base+(guest?'/ho-so':'/tai-khoan')} title={profile} aria-label={profile}>
-      <Avatar name={user.name} src={user.avatar}/><span className="side-text"><b>{user.name}</b><small>{roles[user.role]}</small></span>
-    </Link>
+    <SeasonFoot season={season}/>
   </div></aside>;
 }
 function Header(){
@@ -68,7 +66,7 @@ function Header(){
       <svg viewBox="0 0 48 42" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"><circle cx="35" cy="9" r="5" fill="#f7c444" stroke="none"/><path d="M2 30 18 7l10 14 4-5 14 16M12 30l6-9 4 6M18 7l2 10 4-1M4 34q14-9 34 2m-29 2q10-6 19 1M24 28q8-4 15-1" strokeWidth="2.4"/></svg>HaGiang Stay
     </Link>
     <QuickSearch/>
-    <div className="grow"/>{(isStatic||!!user.isDemo)&&<Link to="/" className="sample row"><I name="grid"/>Dữ liệu giả lập</Link>}<Bell/><AccountMenu dashboard/>
+    <div className="grow"/><Bell/><AccountMenu dashboard/>
   </header>;
 }
 export default function Management(){
@@ -76,6 +74,7 @@ export default function Management(){
   const {base,notify,alerts,unread,refresh}=useAccount();
   const {pathname,search,hash}=useLocation();
   const admin=user.role==='admin',guest=user.role==='guest',owner=user.role==='owner';
+  const season=useSeason();
   const [revision,revise]=useState(0);
   const pending=useResource(useCallback(async signal=>{
     // Chủ nhà lấy tổng từ máy chủ; danh sách của khách không phân trang.
@@ -94,8 +93,8 @@ export default function Management(){
   }
   useEffect(()=>{document.querySelector('.side [aria-current=page]')?.scrollIntoView?.({block:'nearest',inline:'center'});},[pathname]);
   return <Workspace.Provider value={{admin,guest,owner,base,user,notify,changed:()=>{revise(n=>n+1);refresh();}}}>
-    <div className="dash dashboard"><Header/>
-      <div className={'shell'+(collapsed?' collapsed':'')}><Sidebar {...{badges,collapsed,toggle}}/>
+    <div className="dash dashboard" data-season={season}><Header/>
+      <div className={'shell'+(collapsed?' collapsed':'')}><Sidebar {...{badges,collapsed,toggle,season}}/>
       <main key={pathname}>
         <Routes>
           <Route index element={<Overview/>}/>
@@ -123,12 +122,16 @@ export default function Management(){
             <Route path="homestay" element={<Navigate replace to="/quan-tri/kiem-duyet"/>}/>
             <Route path="homestay/:id" element={<HomeDetail/>}/>
             <Route path="kiem-duyet" element={<Homes/>}/>
+            <Route path="kiem-duyet/tao" element={<NewHome/>}/>
             <Route path="kiem-duyet/:id" element={<HomeDetail/>}/>
+            <Route path="kiem-duyet/:id/sua" element={<HomeDetail editing/>}/>
             <Route path="nguoi-dung/:id?" element={<Users/>}/>
             <Route path="nhat-ky" element={<ModerationLog/>}/>
             <Route path="bao-cao-vi-pham" element={<Violations/>}/>
             <Route path="danh-muc" element={<Catalog/>}/>
             <Route path="sao-luu" element={<Backup/>}/>
+            <Route path="cai-dat" element={<Settings/>}/>
+            <Route path="hoa-hong" element={<Commissions/>}/>
           </>}
           <Route path="*" element={<Panel title="Không tìm thấy trang"><Link to={base}>Về tổng quan</Link></Panel>}/>
         </Routes>

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PhotoCredit from './PhotoCredit';
 import Icon from './Icon';
+import SeasonDrift from './SeasonDrift';
+import { useSeason } from './AccountState';
 import { slides } from './heroSlides';
 
 export function GuideMotif() {
@@ -62,6 +64,7 @@ export function PostcardBanner({ label, title, postcard, photos, flight = false,
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [stopped, setStopped] = useState(false);
+  const season = useSeason();
   const count = photos.length;
   const current = photos[index];
   useEffect(() => {
@@ -90,6 +93,10 @@ export function PostcardBanner({ label, title, postcard, photos, flight = false,
         {flight && <GuideFlight className="dd-flight" />}
       </div>
     </div>
+    <span className={'dd-season season-air' + (stopped ? ' is-still' : '')} aria-hidden="true">
+      <SeasonDrift season={season} />
+      <i className="dd-bush" />
+    </span>
     {intro ?? <div className="dd-intro">
       <p><GuideMotif /><span>{label.toUpperCase()}</span></p>
       <h1>{title} <span>Hà Giang</span></h1>

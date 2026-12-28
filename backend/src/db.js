@@ -17,11 +17,16 @@ export const fold = (value) =>
 
 export function initialize(db) {
   db.exec(readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8'));
-  // v6: thêm cột và điền giá hiện tại cho yêu cầu cũ; kiểm tra theo cột nên chạy lại an toàn.
+  // Kiểm tra theo cột nên chạy lại an toàn.
   transaction(db, () => {
-    if (db.prepare("SELECT 1 FROM pragma_table_info('booking_requests') WHERE name='price'").get()) return;
-    db.exec(`ALTER TABLE booking_requests ADD COLUMN price INTEGER CHECK(price>=0);
-      UPDATE booking_requests SET price=(SELECT price FROM room_types WHERE id=room_type_id);`);
+    const has = (name) => db.prepare("SELECT 1 FROM pragma_table_info('booking_requests') WHERE name=?").get(name);
+    // v6: thêm cột và điền giá hiện tại cho yêu cầu cũ.
+    if (!has('price'))
+      db.exec(`ALTER TABLE booking_requests ADD COLUMN price INTEGER CHECK(price>=0);
+        UPDATE booking_requests SET price=(SELECT price FROM room_types WHERE id=room_type_id);`);
+    // v9: yêu cầu cũ nhận tỷ lệ mặc định 10%.
+    if (!has('commission_rate'))
+      db.exec('ALTER TABLE booking_requests ADD COLUMN commission_rate INTEGER NOT NULL DEFAULT 10 CHECK(commission_rate BETWEEN 0 AND 50)');
   });
 }
 

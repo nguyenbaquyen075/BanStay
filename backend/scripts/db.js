@@ -30,10 +30,10 @@ function validateBackup(source) {
     const additions = new Set(['user_creation', 'record_user_creation', 'booking_reasons',
       'moderation_log', 'moderation_home', 'lock_log', 'message_reads']);
     const previous = version(source);
-    const legacy = [1, 4, 5].includes(previous);
-    // Chỉ mục và bảng giới hạn tốc độ thêm ở v6; bản sao cũ có thể chưa có.
-    const v6 = new Set(['login_ip', 'login_at', 'rate_hits', 'rate_key']);
-    const known = rows => rows.filter(row => !(legacy && v6.has(row.name)));
+    const legacy = [1, 4, 5, 6, 7, 8].includes(previous);
+    // Thêm từ v6 đến v9; bản sao cũ có thể chưa có.
+    const added = new Set(['login_ip', 'login_at', 'rate_hits', 'rate_key', 'recent_views', 'settings', 'commission_payments']);
+    const known = rows => rows.filter(row => !(legacy && added.has(row.name)));
     const required = known(objects(expected)).filter(row =>
       !(previous === 1 && additions.has(row.name)) && !([1, 4].includes(previous) && row.name === 'announcements'));
     if (
@@ -64,7 +64,7 @@ async function replace() {
     const db = openDatabase(temp);
     try {
       initialize(db);
-      await seed(db);
+      await seed(db, { activity: true });
     } finally {
       db.close();
     }
@@ -102,7 +102,7 @@ async function main() {
   const db = openDatabase();
   try {
     if (op === 'init') initialize(db);
-    else if (op === 'seed') await seed(db);
+    else if (op === 'seed') await seed(db, { activity: true });
     else if (op === 'backup') await snapshot(db, 'banstay');
     else if (op === 'stats') {
       for (const [key, rows] of Object.entries(statistics(db))) {

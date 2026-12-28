@@ -1,6 +1,6 @@
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
@@ -45,6 +45,7 @@ before(async () => {
       import App from './src/App.jsx';
       export * as store from './src/lib/store.js';
       export { homestayApi } from './src/api/client.js';
+      export { seasonOf } from './src/lib/season.js';
       import { createElement } from 'react';
       import useResource from './src/api/useResource.js';
       export function probe() {
@@ -125,6 +126,23 @@ test('Đăng nhập từ trang chủ vào tài khoản, vẫn xem được trang
   brand.click();
   await waitFor(() => el('header.top .public-bell'));
   assert.equal(el('#location').textContent, '/');
+});
+
+test('Bấm Đăng nhập trên thanh đầu trang ở trang công khai vẫn vào tổng quan', async () => {
+  (await show('/homestay', '.top-login')).click();
+  const card = await waitFor(() => el('.auth-demo button:enabled'));
+  card.click();
+  await waitFor(() => el('.dashboard'));
+  assert.equal(el('#location').textContent, '/tai-khoan');
+});
+
+test('Để trống ô đăng nhập thì báo đúng ô cần nhập', async () => {
+  await show('/dang-nhap', '.auth-page button.green:enabled');
+  el('.auth-page button.green').click();
+  await waitFor(() => el('#auth-error'));
+  assert.equal(el('#auth-error').textContent, 'Vui lòng nhập email.');
+  assert.equal(document.activeElement.name, 'email');
+  assert.equal(el('input[name=email]').getAttribute('aria-invalid'), 'true');
 });
 
 test('Đăng ký chủ homestay từ trang đặt chỗ sẽ vào trang quản lý', async () => {
@@ -884,7 +902,8 @@ test('Hết phiên ở trang công khai thì ở lại trang, trang cần đăng
     await show(path, selector);
     window.dispatchEvent(new window.Event('banstay:unauthorized'));
     await waitFor(() => el('a[aria-label="Đăng nhập"]') || el('.auth-page'));
-    assert.ok(el('#location').textContent.startsWith(target), path);
+    // Nút đăng nhập hiện trước khi bộ định tuyến chuyển trang xong.
+    await waitFor(() => el('#location').textContent.startsWith(target));
   }
 });
 
@@ -912,9 +931,9 @@ test('Số khách ngoài 1–10 trên URL vẫn hiện đúng trong ô chọn', 
 test('C2 – Yêu cầu chờ đã qua ngày nhận phòng: khoá Chấp nhận, vẫn Từ chối được', async () => {
   await login('chu1');
   await show('/quan-ly', '.dashboard');
-  const db = JSON.parse(localStorage.getItem('banstay.demo.v2'));
+  const db = JSON.parse(localStorage.getItem('banstay.demo.v4'));
   db.requests.find(r => r.id === 'BS-0001').checkIn = shiftDate(todayVN(), -1);
-  localStorage.setItem('banstay.demo.v2', JSON.stringify(db));
+  localStorage.setItem('banstay.demo.v4', JSON.stringify(db));
   await show('/quan-ly/yeu-cau/BS-0001', '.mg-timeline');
   assert.equal((await waitFor(() => button('Chấp nhận'))).disabled, true);
   assert.equal(button('Từ chối').disabled, false);
@@ -925,10 +944,10 @@ test('Tin nhắn – tải lại định kỳ không mở lại hội thoại v�
   t.mock.timers.enable({ apis: ['setInterval'] });
   await login('khach2');
   await show('/tai-khoan/tin-nhan?homestay=nha-co-chu-than', '.conversation');
-  const read = () => JSON.parse(localStorage.getItem('banstay.demo.v2'));
+  const read = () => JSON.parse(localStorage.getItem('banstay.demo.v4'));
   const db = read();
   db.conversations = [];
-  localStorage.setItem('banstay.demo.v2', JSON.stringify(db));
+  localStorage.setItem('banstay.demo.v4', JSON.stringify(db));
   const pause = () => new Promise(resolve => setTimeout(resolve, 50));
   Object.defineProperty(document, 'hidden', { configurable: true, value: true });
   t.mock.timers.tick(30000);
@@ -941,4 +960,150 @@ test('Tin nhắn – tải lại định kỳ không mở lại hội thoại v�
   delete document.hidden;
   root.unmount();
   root = null;
+});
+
+test('tranh trang đăng nhập đổi theo mùa', () => {
+  const months = Array.from({ length: 12 }, (_, i) => app.seasonOf(i + 1, null)).join(' ');
+  assert.equal(months, 'xuan xuan xuan ha ha ha ha ha thu thu dong dong');
+  assert.equal(app.seasonOf(12, 'ha'), 'ha');
+  assert.equal(app.seasonOf(12, 'khong-co'), 'dong');
+  assert.equal(app.seasonOf(12, null, 'thu'), 'thu');
+  assert.equal(app.seasonOf(12, 'ha', 'thu'), 'ha');
+  assert.equal(app.seasonOf(12, null, 'auto'), 'dong');
+});
+
+test('mọi tài khoản đổi màu theo mùa, tranh đầu trang chỉ ở Tổng quan', async () => {
+  for (const [id, base] of [['khach1', '/tai-khoan'], ['chu1', '/quan-ly'], ['admin', '/quan-tri']]) {
+    await login(id);
+    await show(base + '?mua=thu', 'main .metrics');
+    assert.equal(el('.dashboard').dataset.season, 'thu', id);
+    assert.equal(document.querySelectorAll('.season-banner').length, 1, id);
+    assert.equal(el('.season-banner h1').textContent, 'Tổng quan', id);
+    assert.match(el('.season-banner').textContent, /Mùa thu/);
+    assert.equal(document.querySelectorAll('.arts .metric img').length, 4, id);
+    assert.ok(el('.arts img[src="/images/account/thu/nha.webp"]'), id);
+    assert.ok(el('.side .season-foot[aria-hidden=true] .season-drift'), id);
+    await show(base + '/yeu-cau?mua=thu', '.mg-timeline');
+    assert.equal(el('.dashboard').dataset.season, 'thu', id);
+    assert.equal(el('.season-banner'), null, id);
+  }
+});
+
+test('quản trị viên chọn giao diện mùa, trang chủ, mọi tài khoản và trang đăng nhập đổi theo', async () => {
+  await login('khach1');
+  await assert.rejects(app.store.management.saveSiteSettings({ season: 'thu' }));
+  await login('admin');
+  await assert.rejects(app.store.management.saveSiteSettings({ season: 'mua-mua' }), /không hợp lệ/);
+  const auto = app.seasonOf(new Date().getMonth() + 1);
+  const chosen = auto === 'thu' ? 'xuan' : 'thu';
+  await show('/quan-tri/cai-dat', '.season-picks');
+  assert.equal(el('input[name=season]:checked').value, 'auto');
+  assert.ok(button('Áp dụng').disabled);
+  el(`input[name=season][value=${chosen}]`).click();
+  await waitFor(() => !button('Áp dụng').disabled);
+  assert.equal(el('.dashboard').dataset.season, auto, 'chưa bấm Áp dụng thì chưa đổi');
+  button('Áp dụng').click();
+  await waitFor(() => el('.dashboard').dataset.season === chosen);
+  assert.equal((await app.store.management.auditAll({ action: 'settings.update' })).length, 1);
+  for (const [id, base] of [['khach1', '/tai-khoan'], ['chu1', '/quan-ly']]) {
+    await login(id);
+    await show(base, 'main .metrics');
+    await waitFor(() => el('.dashboard').dataset.season === chosen);
+  }
+  await app.store.logout();
+  await show('/dang-nhap', '.auth-page form');
+  await waitFor(() => el('.auth-page').dataset.season === chosen);
+  const root = document.documentElement;
+  assert.equal(root.dataset.season, undefined, 'trang đăng nhập tự đặt mùa');
+  await show('/', '.stay-home');
+  await waitFor(() => root.dataset.season === chosen);
+});
+
+test('quản trị viên xem hoa hồng theo phòng khách đặt, đổi tỷ lệ và ghi nhận đã thu', async () => {
+  await login('admin');
+  const key = 'banstay.demo.v4', db = JSON.parse(localStorage.getItem(key));
+  const month = shiftDate(todayVN().slice(0, 7) + '-01', -1).slice(0, 7);
+  const stay = db.requests.find(r => r.status === 'accepted');
+  Object.assign(stay, { checkIn: month + '-10', checkOut: month + '-12', price: 500000, rooms: 1 });
+  db.requests = [stay];
+  localStorage.setItem(key, JSON.stringify(db));
+  await show('/quan-tri/hoa-hong', 'main .bar-chart');
+  assert.ok(el('.side a[href="/quan-tri/hoa-hong"].current'));
+  assert.match(el('.metrics').textContent, /Còn phải thu100\.000 ₫/);
+  document.querySelectorAll('.bar-column')[4].click();
+  await waitFor(() => button('Ghi nhận thu'));
+  assert.match(el('#khach-dat').textContent, /1\.000\.000 ₫.*100\.000 ₫10%/);
+  button('Ghi nhận thu').click();
+  (await waitFor(() => button('Đã thu'))).click();
+  await waitFor(() => button('Bỏ ghi nhận') && !el('.action-dialog'));
+  assert.match(el('.metrics').textContent, /Còn phải thu0 ₫/);
+  await assert.rejects(app.store.management.setCommissionRate(51), /0 đến 50/);
+  await app.store.management.setCommissionRate(20);
+  const data = await app.store.management.commissions(month);
+  assert.deepEqual([data.rate, data.stays[0].commission], [20, 100000], 'yêu cầu cũ giữ tỷ lệ cũ');
+  await assert.rejects(app.store.management.markCommission(stay.slug, todayVN().slice(0, 7), true), /đã kết thúc/);
+  await login('chu1');
+  await assert.rejects(app.store.management.commissions(month));
+});
+
+test('quản trị viên thêm homestay cho đối tác mới, sửa thay chủ nhà mà không phải duyệt lại', async () => {
+  await login('admin');
+  await show('/quan-tri/kiem-duyet/tao', 'select[name=ownerId]');
+  const type = (name, value) => {
+    const field = el(`form [name=${name}]`), proto = Object.getPrototypeOf(field);
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(field, value);
+    field.dispatchEvent(new window.Event(field.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+  };
+  button('Tạo homestay').click();
+  await waitFor(() => el('#err-ownerId'));
+  type('ownerId', 'new');
+  await waitFor(() => el('[name=ownerEmail]'));
+  const area = el('[name=areaId]').options[1].value;
+  for (const [name, value] of Object.entries({ ownerName: 'Đối tác thử', ownerEmail: 'doitac@banstay.example', name: 'Nhà mới',
+    areaId: area, address: 'Thôn thử', description: 'Nhà thử nghiệm', hotline: '0000000001', email: 'nha@banstay.example' })) type(name, value);
+  button('Tạo homestay').click();
+  (await waitFor(() => button('Xác nhận'))).click();
+  const link = await waitFor(() => el('.action-dialog [name=link]'));
+  const token = new URL(link.value).searchParams.get('token');
+  button('Tiếp tục thêm phòng').click();
+  await waitFor(() => /\/kiem-duyet\/\w+\/sua\?tab=rooms$/.test(el('#location').textContent) && button('+ Thêm loại phòng'));
+  const key = el('#location').textContent.match(/kiem-duyet\/(\w+)/)[1];
+  const { management } = app.store;
+  await management.moderate(key, 'approved');
+  await management.saveRoom(key, undefined, { name: 'Phòng đôi', capacity: 2, price: 400000, quantity: 2 });
+  assert.equal((await management.home(key)).status, 'approved');
+  await assert.rejects(app.store.login({ email: 'doitac@banstay.example', password: demoPassword }));
+  await app.store.resetPassword(token, 'Doitac2026');
+  await app.store.login({ email: 'doitac@banstay.example', password: 'Doitac2026' });
+  assert.deepEqual((await management.homes(false)).map(h => h.id), [key]);
+  assert.equal((await management.saveHome(key, { ...(await management.home(key)), name: 'Chủ sửa' })).status, 'pending');
+  await login('chu1');
+  await assert.rejects(management.home(key), /không có quyền/);
+  await assert.rejects(management.createPartnerHome({ ownerId: 'chu1' }));
+});
+
+test('dữ liệu bản phát hành chỉ có thông tin giả lập, các dòng khớp nhau và mở được ở cả ba vai trò', async () => {
+  const snapshot = JSON.parse(await readFile(new URL('../src/lib/demoSnapshot.json', import.meta.url), 'utf8'));
+  const { users, properties, rooms, requests, conversations, reviews } = snapshot;
+  assert.ok(users.every(u => /^(admin|chu\d+|khach\d+)@banstay\.example$/.test(u.email) && !u.hash));
+  assert.ok(requests.every(r => !r.guest.phone || /^00000\d{5}$/.test(r.guest.phone)));
+  assert.ok(properties.every(h => /^000000\d+$/.test(h.hotline) && h.email.endsWith('@example.test')));
+  assert.doesNotMatch(JSON.stringify(snapshot), /password|token|"ip"/i);
+  const ids = new Set(users.map(u => u.id)), slugs = new Set(properties.map(h => h.slug)), types = new Map(rooms.map(r => [r.id, r]));
+  assert.ok(requests.every(r => ids.has(r.guestId) && ids.has(r.ownerId) && types.get(r.roomId)?.slug === r.slug && slugs.has(r.slug)));
+  assert.ok(conversations.every(c => slugs.has(c.slug) && c.messages.every(m => [c.guestId, c.ownerId].includes(m.senderId))));
+  assert.ok(reviews.every(v => v.isDemo && requests.some(r => r.id === v.bookingId && r.status === 'accepted')));
+
+  localStorage.setItem('banstay.demo.v4', JSON.stringify(snapshot));
+  await login('admin');
+  const { management } = app.store;
+  const { months } = await management.commissions('2026-11');
+  const expected = requests.filter(r => r.status === 'accepted' && r.checkOut.startsWith('2026-11'))
+    .reduce((n, r) => n + Math.round(r.total * r.commissionRate / 100), 0);
+  assert.equal(months.find(m => m.month === '2026-11').amount, expected);
+  assert.equal((await management.violations({})).data.every(r => r.target), true);
+  for (const [id, path] of [['admin', '/quan-tri'], ['chu1', '/quan-ly'], ['khach1', '/tai-khoan']]) {
+    await login(id);
+    await show(path, 'main .metrics');
+  }
 });

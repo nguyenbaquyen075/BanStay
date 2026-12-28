@@ -10,7 +10,7 @@ import { fail } from '../validate.js';
 const router = Router();
 const select = `SELECT c.id,c.guest_id guestId,c.owner_id ownerId,c.homestay_id homestayId,
   h.name homestayName,g.name guestName,o.name ownerName,c.is_demo isDemo,
-  CASE WHEN ${publicHome} THEN h.slug END slug,
+  CASE WHEN ${publicHome} THEN h.slug END slug,h.area_id areaId,
   CASE WHEN ${publicHome} THEN (SELECT path FROM images WHERE homestay_id=h.id ORDER BY id LIMIT 1) END image,
   (SELECT count(*) FROM messages m WHERE m.conversation_id=c.id AND m.sender_id<>$user
     AND m.id>coalesce((SELECT last_id FROM message_reads WHERE conversation_id=c.id AND user_id=$user),0)) unread

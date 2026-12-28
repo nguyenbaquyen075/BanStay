@@ -13,6 +13,7 @@
     "db:reset": "node --env-file-if-exists=.env scripts/db.js reset",
     "db:backup": "node --env-file-if-exists=.env scripts/db.js backup",
     "db:restore": "node --env-file-if-exists=.env scripts/db.js restore",
+    "demo:snapshot": "node --env-file-if-exists=.env scripts/demo-snapshot.js",
     "db:stats": "node --env-file-if-exists=.env scripts/db.js stats",
     "test": "node --test test/*.test.js",
     "bench:search": "node scripts/benchmark.js"

@@ -32,7 +32,7 @@ Các danh sách ghi “phân trang” nhận `page` (1–10.000, mặc định 1
 | `GET /health` | — | Công khai | Trả trực tiếp `{"status":"ok"}` |
 | `POST /auth/register` | `{name,email,password,role?}` | Công khai | 201, phiên mới. Vai trò mặc định `guest`, được chọn `owner`, không được tự cấp `admin` |
 | `POST /auth/login` | `{email,password}` | Công khai | Phiên mới |
-| `GET /auth/me` | — | Đã đăng nhập | Người dùng hiện tại |
+| `GET /auth/me` | — | Đã đăng nhập | Người dùng hiện tại, có `createdAt` là ngày tạo tài khoản |
 | `POST /auth/logout` | — | Đã đăng nhập | `{success:true}`, phiên hiện tại bị thu hồi |
 
 Phiên có `{token,expiresAt,user}`. `expiresAt` tính bằng mili giây từ Unix epoch. Người dùng có `{id,name,email,role,isDemo,locked,phone,avatar}` (`phone`, `avatar` là `null` khi chưa đặt). Mật khẩu và bản băm không có trong phản hồi. Khi đăng ký, tên dài 1–100 ký tự, email hợp lệ tối đa 254 ký tự, mật khẩu dài 8–128 ký tự và còn ít nhất 8 ký tự sau khi loại khoảng trắng ở hai đầu.
@@ -134,7 +134,7 @@ Chỉ hai thành viên là khách và đúng chủ của homestay được xem h
 | `PATCH /conversations/:id/messages` | `{lastId}` | Thành viên | Đánh dấu đã đọc đến ID tin thuộc hội thoại, không lùi mốc. Trả `{success:true}` |
 | `POST /conversations/:id/messages` | `{content}`, 1–2.000 ký tự, không chỉ gồm khoảng trắng | Thành viên | 201, tin nhắn mới |
 
-Hội thoại có `{id,guestId,guestName,ownerId,ownerName,homestayId,homestayName,isDemo,unread,slug,image}`; riêng `GET /conversations` có thêm `lastMessage`, `POST /conversations` không trả trường này. `slug,image` là `null` khi nhà không còn công khai. `lastMessage` là tin cuối (tin bị ẩn chỉ còn thông báo) hoặc `null`. Trường `unread` đếm tin từ người kia sau mốc đọc của người đang đăng nhập. Mở danh sách không đổi mốc này. Tin nhắn có `{id,conversationId,senderId,content,hidden,createdAt}`; `hidden` là `1` khi tin bị quản trị ẩn (`content` chỉ còn thông báo), ngược lại là `0`. Máy chủ xác định người gửi từ phiên.
+Hội thoại có `{id,guestId,guestName,ownerId,ownerName,homestayId,homestayName,isDemo,unread,slug,areaId,image}`; riêng `GET /conversations` có thêm `lastMessage`, `POST /conversations` không trả trường này. `slug,image` là `null` khi nhà không còn công khai. `lastMessage` là tin cuối (tin bị ẩn chỉ còn thông báo) hoặc `null`. Trường `unread` đếm tin từ người kia sau mốc đọc của người đang đăng nhập. Mở danh sách không đổi mốc này. Tin nhắn có `{id,conversationId,senderId,content,hidden,createdAt}`; `hidden` là `1` khi tin bị quản trị ẩn (`content` chỉ còn thông báo), ngược lại là `0`. Máy chủ xác định người gửi từ phiên.
 
 ## Quản lý của chủ nhà
 
@@ -199,9 +199,10 @@ Giao diện bắt buộc nhập lý do khi từ chối homestay hoặc yêu cầ
 | `GET /reviews/mine` | Chủ | — | Đánh giá các nhà của mình |
 | `PATCH /reviews/:id` | Khách | `{rating?,comment?}` | Trong 7 ngày |
 | `PUT /reviews/:id/reply` | Chủ | `{reply}` | Chỉ chủ của homestay |
+| `GET/DELETE /me/recent`, `PUT /me/recent/:homestayId` | Đã đăng nhập | Không | 12 homestay công khai xem gần nhất, mới nhất đứng đầu, kèm `viewedAt`; `DELETE` xoá toàn bộ lịch sử |
 | `GET/PUT/DELETE /me/favorites[/:homestayId]`, `POST /me/favorites/merge` | Đã đăng nhập | `{slugs}` khi gộp | Chỉ thêm được nhà công khai. Nhà đã lưu không còn công khai trả `{id,unavailable:true}` |
 | `GET /me/notifications`, `PATCH /me/notifications/:id/read`, `POST /me/notifications/read-all` | Đã đăng nhập | — | Trả `{data,unread}` |
-| `GET/POST /me/reports` | Đã đăng nhập | `{targetType,targetId,reason,description?}` | Chống báo cáo trùng. `description` là chuỗi tối đa 1.000 ký tự |
+| `GET/POST /me/reports` | Đã đăng nhập | `{targetType,targetId,reason,description?}` | Chống báo cáo trùng. GET trả thêm `targetName` (tên homestay, hoặc người gửi nếu là tin nhắn). `description` là chuỗi tối đa 1.000 ký tự |
 
 ## Chủ nhà: chặn ngày, tạm ngừng, mẫu trả lời (D2)
 
@@ -228,7 +229,40 @@ Giao diện bắt buộc nhập lý do khi từ chối homestay hoặc yêu cầ
 | `GET /admin/reviews` | Phân trang. `view?` (`reported`, `hidden`), `home?,rating?,q?` | Thêm `reportCount`, `counts: {total,reported,hidden}`, `homes: [{id,name}]` |
 | `GET /admin/stats` | — | Thêm `reports` theo trạng thái và `reportedReviews` |
 
-Mọi thao tác nhạy cảm (đăng nhập, đổi/đặt lại mật khẩu, khoá, đổi vai trò, buộc đăng xuất, kiểm duyệt, ẩn đánh giá, xử lý báo cáo, danh mục, sao lưu) được ghi vào `audit_log`.
+Mọi thao tác nhạy cảm (đăng nhập, đổi/đặt lại mật khẩu, khoá, đổi vai trò, buộc đăng xuất, kiểm duyệt, ẩn đánh giá, xử lý báo cáo, danh mục, sao lưu, đổi cài đặt) được ghi vào `audit_log`.
+
+## Cài đặt giao diện mùa
+
+| Phương thức và đường dẫn | Quyền | Body | Kết quả |
+|---|---|---|---|
+| `GET /settings` | công khai | — | `{season}`, mặc định `auto`. Dùng chung cho trang chủ, các trang công khai, đăng nhập và mọi tài khoản |
+| `PATCH /admin/settings` | admin | `{season}` | `{season}` vừa lưu |
+
+- `season` nhận `auto` (theo tháng), `xuan`, `ha`, `thu` hoặc `dong`. Giá trị khác trả 400.
+- Lược đồ v8 bổ sung bảng `settings(key,value)`. Mỗi lần đổi ghi nhật ký `settings.update` trong cùng giao dịch.
+- Tài khoản đang mở tải lại cài đặt mỗi 30 giây; trang đăng nhập đọc khi mở trang.
+
+## Hoa hồng
+
+| Phương thức và đường dẫn | Quyền | Body | Kết quả |
+|---|---|---|---|
+| `GET /admin/commissions?month=YYYY-MM` | admin | — | `{month,rate,stays,payments,months}`, mặc định tháng hiện tại |
+| `PATCH /admin/commissions` | admin | `{rate}` | Tỷ lệ mới, số nguyên 0–50 (%), mặc định 10 |
+| `PUT /admin/commissions/:homestayId` | admin | `{month,paid}` | Ghi nhận hoặc bỏ ghi nhận đã thu; gọi lặp lại không tạo thêm dòng |
+
+- Hoa hồng = giá lúc đặt × số đêm × số phòng × tỷ lệ, làm tròn đến đồng, cho yêu cầu `accepted`, vào tháng khách trả phòng. Khách chưa trả phòng là phần dự kiến.
+- Tỷ lệ chốt vào `booking_requests.commission_rate` lúc khách gửi yêu cầu, đổi tỷ lệ không ảnh hưởng yêu cầu cũ.
+- Chỉ ghi nhận đã thu cho tháng đã kết thúc (khách không còn huỷ được nên số tiền không đổi). Hệ thống không thu tiền; chủ nhà chuyển ngoài hệ thống.
+- Lược đồ v9 bổ sung cột `commission_rate` (yêu cầu cũ nhận 10) và bảng `commission_payments`. Nhật ký: `commission.rate`, `commission.paid`, `commission.unpaid`.
+
+## Quản trị viên quản lý homestay đối tác
+
+| Phương thức và đường dẫn | Quyền | Body | Kết quả |
+|---|---|---|---|
+| `POST /admin/homestays` | admin | Các trường homestay và đúng một trong hai: `ownerId` hoặc `owner: {name,email,phone?}` | 201, homestay `pending`. Đối tác mới kèm `inviteLink` để tự đặt mật khẩu, dùng một lần trong 7 ngày. Email đã có tài khoản trả 409 |
+
+- Các đường dẫn `/owner/homestays/:id` (sửa, tiện nghi, ảnh, loại phòng, cài đặt), `/owner/room-types/:id` và `/owner/images/:id` nhận cả `admin`. Quản trị viên sửa thì giữ trạng thái duyệt, ghi `home.update` và báo chủ nhà nếu nhà đang hiển thị.
+- Danh sách của chủ, tạo, xoá homestay, chặn ngày, mẫu trả lời và hội thoại vẫn chỉ dành cho `owner`.
 
 ## Thông báo hệ thống và liên hệ khách hàng (D3)
 

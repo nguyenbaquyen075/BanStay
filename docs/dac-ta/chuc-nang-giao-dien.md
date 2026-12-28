@@ -224,8 +224,10 @@ API: `GET/PATCH /api/auth/me`, `PUT /api/auth/me/avatar`, `PUT /api/auth/passwor
 - **Biểu đồ cột:** người dùng theo vai trò, homestay theo trạng thái duyệt, yêu cầu theo trạng thái, homestay theo khu vực.
 - ⬜ Chọn khoảng thời gian, top homestay, xuất CSV (đợt 2).
 
-### 5.2 Kiểm duyệt homestay ✅
-- **Danh sách:** lọc Chờ duyệt, Đã duyệt, Bị từ chối, Đã ẩn.
+### 5.2 Homestay đối tác (quản lý và kiểm duyệt) ✅
+- **Thêm homestay:** chọn chủ đã có tài khoản hoặc tạo đối tác mới, hệ thống cấp đường dẫn tự đặt mật khẩu.
+- **Chỉnh sửa thay chủ nhà:** thông tin, tiện nghi, ảnh, loại phòng, chính sách; không phải duyệt lại.
+- **Danh sách:** lọc Tất cả, Chờ duyệt, Đã duyệt, Bị từ chối, Đã ẩn.
 - **Chi tiết:** ảnh, mô tả, loại phòng, tiện nghi, chủ sở hữu.
 - **Thao tác:** **Duyệt**, **Từ chối** (bắt buộc lý do), **Ẩn** (lý do), **Hiện lại**. Mỗi thao tác tự gửi thông báo cho chủ nhà.
 
@@ -254,6 +256,11 @@ API: `GET/PATCH /api/auth/me`, `PUT /api/auth/me/avatar`, `PUT /api/auth/passwor
 
 ### 5.8 Danh mục ⬜ (đợt 2)
 - Khu vực, tiện nghi và nhóm tiện nghi: thêm, sửa, xoá. Không cho xoá mục đang được dùng.
+
+### 5.10 Hoa hồng ✅
+- Chọn tháng, xem hoa hồng theo homestay và theo từng phòng khách đặt, phần dự kiến, đã thu, còn phải thu; biểu đồ 6 tháng; xuất CSV.
+- Đổi tỷ lệ chung (mặc định 10%), ghi nhận đã thu khi tháng kết thúc.
+- Chỉ để đối chiếu, **không thanh toán trực tuyến**.
 
 ### 5.9 Sao lưu ⬜ (đợt 2)
 - Tạo bản sao lưu, xem danh sách, tải về. Khôi phục làm qua lệnh `npm run db:restore`.
