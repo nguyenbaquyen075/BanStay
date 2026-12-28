@@ -255,6 +255,15 @@ Mọi thao tác nhạy cảm (đăng nhập, đổi/đặt lại mật khẩu, k
 - Chỉ ghi nhận đã thu cho tháng đã kết thúc (khách không còn huỷ được nên số tiền không đổi). Hệ thống không thu tiền; chủ nhà chuyển ngoài hệ thống.
 - Lược đồ v9 bổ sung cột `commission_rate` (yêu cầu cũ nhận 10) và bảng `commission_payments`. Nhật ký: `commission.rate`, `commission.paid`, `commission.unpaid`.
 
+## Quản trị viên quản lý homestay đối tác
+
+| Phương thức và đường dẫn | Quyền | Body | Kết quả |
+|---|---|---|---|
+| `POST /admin/homestays` | admin | Các trường homestay và đúng một trong hai: `ownerId` hoặc `owner: {name,email,phone?}` | 201, homestay `pending`. Đối tác mới kèm `inviteLink` để tự đặt mật khẩu, dùng một lần trong 7 ngày. Email đã có tài khoản trả 409 |
+
+- Các đường dẫn `/owner/homestays/:id` (sửa, tiện nghi, ảnh, loại phòng, cài đặt), `/owner/room-types/:id` và `/owner/images/:id` nhận cả `admin`. Quản trị viên sửa thì giữ trạng thái duyệt, ghi `home.update` và báo chủ nhà nếu nhà đang hiển thị.
+- Danh sách của chủ, tạo, xoá homestay, chặn ngày, mẫu trả lời và hội thoại vẫn chỉ dành cho `owner`.
+
 ## Thông báo hệ thống và liên hệ khách hàng (D3)
 
 | Phương thức và đường dẫn | Quyền | Body | Kết quả |

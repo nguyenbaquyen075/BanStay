@@ -343,7 +343,8 @@ const features = [...new Set(catalogHomes.flatMap(h => h.amenities))].map((name,
 const find = (rows, key) => rows.find(row => row.id === key) || fail('Không tìm thấy dữ liệu.');
 const owned = (db, slug) => {
   const h = property(db, slug);
-  if (h.ownerId !== actor(db, 'owner').id) fail('Bạn không có quyền sửa homestay này.');
+  const user = actor(db);
+  if (user.role !== 'admin' && h.ownerId !== user.id) fail('Bạn không có quyền sửa homestay này.');
   return h;
 };
 function managedHome(db, h) {
@@ -371,9 +372,16 @@ export function publicHomes() {
     return withPhoto(home);
   });
 }
+// Cùng quy tắc với máy chủ: quản trị viên sửa thì giữ trạng thái duyệt và báo chủ nhà.
+function edited(db, h) {
+  const user = actor(db);
+  if (user.role !== 'admin') return void (h.status = 'pending');
+  audit(db, user, 'home.update', 'homestay', h.slug, h.name);
+  if (published(h)) notify(db, h.ownerId, 'moderation', `Quản trị viên đã cập nhật homestay ${h.name}.`, '/quan-ly/homestay/' + h.slug);
+}
 function saveEdit(db, h) {
-  h.status = 'pending';
-  delete h.reason;
+  edited(db, h);
+  if (h.status === 'pending') delete h.reason;
   save(db);
   return managedHome(db, h);
 }
@@ -442,6 +450,29 @@ export const management = {
     if (!key) db.properties.push(h);
     Object.assign(h, { name, description, address, hotline, email, areaId });
     return saveEdit(db, h);
+  },
+  async createPartnerHome({ ownerId, ownerName, ownerEmail, ownerPhone, name, description, address, hotline, email, areaId }) {
+    const db = adminDB(), admin = actor(db);
+    let owner, inviteLink;
+    if (ownerId === 'new') {
+      const address = ownerEmail.trim().toLowerCase();
+      if (!ownerName.trim() || !validEmail(address)) fail('Nhập họ tên và email hợp lệ của đối tác.');
+      checkPhone(ownerPhone);
+      if (db.users.some(u => u.email === address)) conflict('Email này đã có tài khoản.');
+      const token = id() + id();
+      // hash không khớp mật khẩu nào cho tới khi đối tác tự đặt qua đường dẫn.
+      owner = { id: id(), name: ownerName.trim(), email: address, phone: ownerPhone ? normalizePhone(ownerPhone) : undefined, role: 'owner',
+        salt: id(), hash: '-', createdAt: now(), reset: { token, until: Date.now() + 7 * 86400000 } };
+      inviteLink = '/dat-lai-mat-khau?token=' + token;
+      db.users.push(owner);
+      audit(db, admin, 'user.create', 'user', owner.id, address);
+    } else owner = db.users.find(u => u.id === ownerId && u.role === 'owner' && !u.locked) ?? fail('Chủ homestay không tồn tại hoặc đã bị khoá.');
+    const h = { slug: id(), ownerId: owner.id, name, description, address, hotline, email, areaId, status: 'pending' };
+    db.properties.push(h);
+    audit(db, admin, 'home.create', 'homestay', h.slug, name);
+    notify(db, owner.id, 'moderation', `Quản trị viên đã thêm homestay ${name} cho bạn.`, '/quan-ly/homestay/' + h.slug);
+    save(db);
+    return { ...managedHome(db, h), inviteLink };
   },
   async setAmenities(key, ids) {
     const db = read();
@@ -715,7 +746,7 @@ export const management = {
     const old = managedHome(db, h);
     const changed = ['rules', 'cancellation'].some(k => fields[k] !== undefined && fields[k] !== (old[k] ?? ''));
     for (const k of ['paused', 'instantBook', 'checkIn', 'checkOut', 'rules', 'cancellation']) if (fields[k] !== undefined) h[k] = fields[k];
-    if (changed && old.status === 'approved') h.status = 'pending';
+    if (actor(db).role === 'admin' || (changed && old.status === 'approved')) edited(db, h);
     save(db);
     return managedHome(db, h);
   },

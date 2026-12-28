@@ -224,8 +224,10 @@ API: `GET/PATCH /api/auth/me`, `PUT /api/auth/me/avatar`, `PUT /api/auth/passwor
 - **Biểu đồ cột:** người dùng theo vai trò, homestay theo trạng thái duyệt, yêu cầu theo trạng thái, homestay theo khu vực.
 - ⬜ Chọn khoảng thời gian, top homestay, xuất CSV (đợt 2).
 
-### 5.2 Kiểm duyệt homestay ✅
-- **Danh sách:** lọc Chờ duyệt, Đã duyệt, Bị từ chối, Đã ẩn.
+### 5.2 Homestay đối tác (quản lý và kiểm duyệt) ✅
+- **Thêm homestay:** chọn chủ đã có tài khoản hoặc tạo đối tác mới, hệ thống cấp đường dẫn tự đặt mật khẩu.
+- **Chỉnh sửa thay chủ nhà:** thông tin, tiện nghi, ảnh, loại phòng, chính sách; không phải duyệt lại.
+- **Danh sách:** lọc Tất cả, Chờ duyệt, Đã duyệt, Bị từ chối, Đã ẩn.
 - **Chi tiết:** ảnh, mô tả, loại phòng, tiện nghi, chủ sở hữu.
 - **Thao tác:** **Duyệt**, **Từ chối** (bắt buộc lý do), **Ẩn** (lý do), **Hiện lại**. Mỗi thao tác tự gửi thông báo cho chủ nhà.
 

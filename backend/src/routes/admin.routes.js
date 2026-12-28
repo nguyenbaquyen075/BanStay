@@ -1,8 +1,11 @@
 import { Router } from 'express';
 import { statistics, transaction } from '../db.js';
 import { listings } from '../services/homestay.service.js';
-import { check, date, fields, found, id, permit, statusChange } from '../validate.js';
-import { requireRole } from './auth.routes.js';
+import { check, date, fields, found, id, integer, permit, statusChange } from '../validate.js';
+import { phone, requireRole, resetLink } from './auth.routes.js';
+import { createHome, homeValues } from './owner.routes.js';
+import { hashPassword } from '../password.js';
+import { randomBytes } from 'node:crypto';
 import { notify } from '../notify.js';
 import { bookingPage, bookingSelect, changeStatus, getBooking, reviewSelect } from './booking.routes.js';
 import { filters, paginate } from '../paginate.js';
@@ -12,7 +15,7 @@ import { commissionRate, commissionStays } from '../commission.js';
 import { backup } from 'node:sqlite';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { fail, string } from '../validate.js';
+import { email, fail, string } from '../validate.js';
 const roles = { guest: 'Khách hàng', owner: 'Chủ homestay', admin: 'Quản trị viên' };
 
 const router = Router();
@@ -177,6 +180,38 @@ router.get('/homestays', (req, res) => {
     'Trạng thái không hợp lệ.',
   );
   res.json({ data: listings(req.db, req.user, { manage: true, status }) });
+});
+// Thêm homestay cho đối tác: chủ đã có tài khoản hoặc tạo tài khoản chủ mới. Nhà mới chờ duyệt để bổ sung phòng và ảnh.
+router.post('/homestays', async (req, res) => {
+  check(req.body && typeof req.body === 'object');
+  const { ownerId, owner, ...home } = req.body;
+  const values = homeValues(home);
+  check((ownerId === undefined) !== (owner === undefined), 'Chọn chủ homestay đã có hoặc nhập đối tác mới.');
+  let account, hash;
+  if (owner !== undefined) {
+    fields(owner, ['name', 'email', 'phone'], ['name', 'email']);
+    account = { name: string(owner.name), email: email(owner.email), phone: phone(owner.phone ?? null) };
+    // Mật khẩu ngẫu nhiên không ai biết; đối tác tự đặt qua đường dẫn kích hoạt.
+    hash = await hashPassword(randomBytes(32).toString('hex'));
+  } else integer(ownerId);
+  const data = transaction(req.db, () => {
+    let key = ownerId, inviteLink;
+    if (account) {
+      if (req.db.prepare('SELECT 1 FROM users WHERE email=?').get(account.email)) fail(409, 'Email này đã có tài khoản.');
+      key = req.db.prepare("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'owner')")
+        .run(account.name, account.email, hash).lastInsertRowid;
+      if (account.phone) req.db.prepare('INSERT INTO user_profiles(user_id,phone) VALUES(?,?)').run(key, account.phone);
+      inviteLink = resetLink(req.db, key, 7 * 1440);
+      audit(req, 'user.create', 'user', key, account.email);
+    }
+    check(req.db.prepare("SELECT 1 FROM users WHERE id=? AND role='owner' AND locked=0").get(key),
+      'Chủ homestay không tồn tại hoặc đã bị khoá.');
+    const homeId = createHome(req.db, key, values);
+    audit(req, 'home.create', 'homestay', homeId, values[0]);
+    notify(req.db, key, 'moderation', `Quản trị viên đã thêm homestay ${values[0]} cho bạn.`, '/quan-ly/homestay/' + homeId);
+    return { ...listings(req.db, req.user, { manage: true, id: homeId })[0], ...(inviteLink && { inviteLink }) };
+  });
+  res.status(201).json({ data });
 });
 router.patch('/homestays/:id/status', (req, res) => {
   const key = id(req.params.id);

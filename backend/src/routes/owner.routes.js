@@ -1,14 +1,18 @@
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
-import { transaction } from '../db.js';
+import { fold, transaction } from '../db.js';
 import { areaNames, listings } from '../services/homestay.service.js';
 import { peak, spans as occupancy } from '../availability.js';
 import { rawImage, parseImage, saveImage, removeImage } from '../services/upload.js';
 import { check, dates, email, fail, fields, found, id, integer, permit, string } from '../validate.js';
 import { requireRole } from './auth.routes.js';
+import { audit } from '../audit.js';
+import { notify } from '../notify.js';
 
 const router = Router();
-router.use(requireRole('owner'));
+// Quản trị viên sửa homestay thay chủ nhà; phần vận hành hằng ngày và xoá chỉ dành cho chủ.
+router.use(requireRole('owner', 'admin'));
+router.use(['/bookings', '/quick-replies', '/blocks', '/room-types/:id/blocks', '/room-types/:id/availability'], requireRole('owner'));
 
 // Lấy cả khách và homestay từ yêu cầu đã gửi cho chủ đang đăng nhập.
 router.post('/bookings/:id/conversation', (req, res) => {
@@ -27,23 +31,30 @@ router.post('/bookings/:id/conversation', (req, res) => {
 
 function owned(req, key) {
   const home = found(req.db.prepare('SELECT * FROM homestays WHERE id=?').get(key));
-  permit(home.owner_id === req.user.id);
+  permit(req.user.role === 'admin' || home.owner_id === req.user.id);
   return home;
 }
 function detail(req, key) {
-  return found(listings(req.db, req.user, { manage: true, id: key, ownerId: req.user.id })[0]);
+  return found(listings(req.db, req.user, { manage: true, id: key })[0]);
 }
-// Xét quyền, ghi nội dung và chuyển về chờ duyệt trong cùng giao dịch.
+// Chủ nhà sửa nội dung thì chờ duyệt lại; quản trị viên là người duyệt nên giữ trạng thái, ghi nhật ký và báo chủ nhà.
+function edited(req, home) {
+  if (req.user.role !== 'admin') return req.db.prepare("UPDATE homestays SET status='pending' WHERE id=?").run(home.id);
+  audit(req, 'home.update', 'homestay', home.id, home.name);
+  if (home.status === 'approved')
+    notify(req.db, home.owner_id, 'moderation', `Quản trị viên đã cập nhật homestay ${home.name}.`, '/quan-ly/homestay/' + home.id);
+}
+// Xét quyền và ghi nội dung trong cùng giao dịch.
 function edit(req, key, work) {
   return transaction(req.db, () => {
     const home = owned(req, key);
     const result = work(home);
-    req.db.prepare("UPDATE homestays SET status='pending' WHERE id=?").run(key);
+    edited(req, home);
     return result ?? detail(req, key);
   });
 }
 const homeFields = ['name', 'areaId', 'address', 'description', 'hotline', 'email'];
-function homeValues(body, old) {
+export function homeValues(body, old) {
   fields(body, homeFields, old ? [] : homeFields);
   const area = body.areaId === undefined ? old.area_id : body.areaId;
   check(areaNames.has(area), 'Khu vực không hợp lệ.');
@@ -62,7 +73,12 @@ function homeValues(body, old) {
     email(h.email),
   ];
 }
-router.get('/homestays', (req, res) => {
+export function createHome(db, ownerId, values) {
+  const slug = fold(values[0]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'homestay';
+  return db.prepare(`INSERT INTO homestays(owner_id,slug,name,area_id,address,description,hotline,email)
+    VALUES(?,?,?,?,?,?,?,?)`).run(ownerId, slug + '-' + randomUUID(), ...values).lastInsertRowid;
+}
+router.get('/homestays', requireRole('owner'), (req, res) => {
   res.json({ data: listings(req.db, req.user, { manage: true, ownerId: req.user.id }) });
 });
 router.get('/homestays/:id', (req, res) => {
@@ -70,25 +86,11 @@ router.get('/homestays/:id', (req, res) => {
   owned(req, key);
   res.json({ data: detail(req, key) });
 });
-router.post('/homestays', (req, res) => {
+router.post('/homestays', requireRole('owner'), (req, res) => {
   const values = homeValues(req.body);
   if (req.db.prepare("SELECT count(*) n FROM homestays WHERE owner_id=? AND status='pending'").get(req.user.id).n >= 3)
     fail(409, 'Tối đa 3 homestay đang chờ duyệt. Vui lòng đợi quản trị viên duyệt trước khi đăng thêm.');
-  const slug =
-    values[0]
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/\p{M}/gu, '')
-      .replaceAll('đ', 'd')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '') || 'homestay';
-  const row = req.db
-    .prepare(
-      `INSERT INTO homestays(owner_id,slug,name,area_id,address,description,hotline,email)
-    VALUES(?,?,?,?,?,?,?,?)`,
-    )
-    .run(req.user.id, slug + '-' + randomUUID(), ...values);
-  res.status(201).json({ data: detail(req, row.lastInsertRowid) });
+  res.status(201).json({ data: detail(req, createHome(req.db, req.user.id, values)) });
 });
 router.patch('/homestays/:id', (req, res) => {
   const key = id(req.params.id);
@@ -101,7 +103,7 @@ router.patch('/homestays/:id', (req, res) => {
   });
   res.json({ data });
 });
-router.delete('/homestays/:id', (req, res) => {
+router.delete('/homestays/:id', requireRole('owner'), (req, res) => {
   const key = id(req.params.id);
   const photos = transaction(req.db, () => {
     owned(req, key);
@@ -296,8 +298,7 @@ router.patch('/homestays/:id/settings', (req, res) => {
     const old = JSON.parse(home.details);
     const changed = ['rules', 'cancellation'].some((k) => k in patch && patch[k] !== (old[k] ?? null));
     req.db.prepare('UPDATE homestays SET details=json_patch(details,?) WHERE id=?').run(JSON.stringify(patch), key);
-    if (changed && home.status === 'approved')
-      req.db.prepare("UPDATE homestays SET status='pending' WHERE id=?").run(key);
+    if (req.user.role === 'admin' || (changed && home.status === 'approved')) edited(req, home);
     return detail(req, key);
   });
   res.json({ data });
