@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Dialog from './components/Dialog';
@@ -15,7 +15,7 @@ import ExperienceDetail from './pages/ExperienceDetail';
 
 import { CompareBar, ComparePage, RecentlyViewed } from './pages/StayLists';
 import Checkout from './pages/Checkout';
-import { AccountProvider, useAccount } from './components/AccountState';
+import { AccountProvider, useAccount, useSeason } from './components/AccountState';
 import { Recovery } from './pages/Auth';
 import Auth from './pages/Auth';
 import { Protected, SessionProvider, useSession } from './components/Session';
@@ -74,6 +74,15 @@ function Application() {
   const close = () => setModal('');
   const isAuthPage = /^\/(dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)\/*$/i.test(pathname);
   const isDashboard = /^\/(quan-ly|quan-tri|tai-khoan)(\/|$)/.test(pathname);
+  // Trang công khai lấy màu theo mùa từ thẻ html; đăng nhập và khu tài khoản tự đặt mùa riêng.
+  const season = useSeason();
+  const seasonal = !isAuthPage && !isDashboard;
+  useLayoutEffect(() => {
+    if (!seasonal) return;
+    const { dataset } = document.documentElement;
+    dataset.season = season;
+    return () => { delete dataset.season; };
+  }, [season, seasonal]);
   return (
     <>
       {!isAuthPage && !(isDashboard && user) && <Header open={setModal} />}

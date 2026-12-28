@@ -1,16 +1,26 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, startTransition } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { favorites, mergeFavorites, setFavorite, notifications, readNotification, readAllNotifications, management, logout, isStatic } from '../lib/store';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { favorites, mergeFavorites, setFavorite, notifications, readNotification, readAllNotifications, management, siteSettings, logout, isStatic } from '../lib/store';
 import { compareKey, comparison, toggleComparison } from '../lib/stayLists';
 import { useSession } from './Session';
 import Icon from './Icon';
 import useResource from '../api/useResource';
 import { displayTime } from '../lib/booking';
+import { seasonOf } from '../lib/season';
 
 const Account = createContext(null);
 export const useAccount = () => useContext(Account);
+// Mùa do quản trị viên chọn, mặc định theo tháng. Thêm ?mua=xuan|ha|thu|dong để xem trước mùa khác.
+export function useSeason(){
+  const [params]=useSearchParams();
+  return seasonOf(new Date().getMonth()+1,params.get('mua'),useAccount().season);
+}
 export const bases = {guest:'/tai-khoan',owner:'/quan-ly',admin:'/quan-tri'};
 export const roles = {guest:'Khách hàng',owner:'Chủ homestay',admin:'Quản trị viên'};
+const seasonKey='banstay.season';
+function lastSeason(){
+  try{return localStorage.getItem(seasonKey);}catch{return null;}
+}
 const key='hagiang-favorites';
 function localSaved(){
   try {
@@ -77,13 +87,19 @@ export function AccountProvider({children}){
   }
   const alerts=useResource(useCallback(signal=>id?notifications(100,signal):Promise.resolve(null),[id]));
   const unread=useResource(useCallback(signal=>id&&role!=='admin'?management.unread(signal):Promise.resolve(0),[id,role]));
-  const refresh=useCallback(()=>{alerts.retry();unread.retry();},[id]);
+  const settings=useResource(siteSettings);
+  // Dùng mùa của lần trước trong lúc tải để màu không nháy; tải lỗi thì giữ nguyên.
+  const season=settings.data?.season??lastSeason();
+  useEffect(()=>{
+    try{if(settings.data)localStorage.setItem(seasonKey,settings.data.season);}catch{/* Chỉ là bản nhớ tạm. */}
+  },[settings.data]);
+  const refresh=useCallback(()=>{alerts.retry();unread.retry();settings.retry();},[id]);
   useEffect(()=>{
     if(!id)return;
     const timer=setInterval(refresh,30000);
     return ()=>clearInterval(timer);
   },[id,refresh]);
-  return <Account.Provider value={{base:bases[role],notify,compare,compared,savedList,saved,toggle,alerts,unread,refresh}}>
+  return <Account.Provider value={{base:bases[role],notify,compare,compared,savedList,saved,toggle,alerts,unread,settings,season,refresh}}>
     {children}
     {toast&&<div role={toast.error?'alert':'status'} className={'mg-toast'+(toast.error?' failure':'')}>{toast.message}</div>}
   </Account.Provider>;
@@ -128,10 +144,11 @@ export function AccountMenu({dashboard=false}){
   const groups=[
     ['',menuLinks[user.role]],
     ['',[['/yeu-thich','heart','Yêu thích'],['/thong-bao','bell','Thông báo']]],
-    ['Cài đặt',[[user.role==='guest'?'/ho-so':'/tai-khoan','user','Hồ sơ cá nhân'],['/bao-mat','lock','Mật khẩu và bảo mật']]],
+    ['Cài đặt',[[user.role==='guest'?'/ho-so':'/tai-khoan','user','Hồ sơ cá nhân'],['/bao-mat','lock','Mật khẩu và bảo mật'],
+      ...(user.role==='admin'?[['/cai-dat','sliders','Giao diện theo mùa']]:[])]],
   ];
   return <Menu className="user-menu" label={<summary aria-label="Menu tài khoản" className={dashboard?'profile':'top-login'}>
-    <Avatar name={user.name} src={user.avatar}/><span><b>{user.name}</b>{dashboard&&<small>{roles[user.role]}</small>}</span><Icon name="chevron" size={16}/>
+    <Avatar name={user.name} src={user.avatar}/><span>{dashboard&&user.role==='admin'?<b>{roles.admin}</b>:<><b>{user.name}</b>{dashboard&&<small>{roles[user.role]}</small>}</>}</span><Icon name="chevron" size={16}/>
   </summary>}>
     <div className="user-menu-head">
       <Avatar name={user.name} src={user.avatar}/>

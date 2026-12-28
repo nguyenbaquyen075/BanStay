@@ -45,7 +45,7 @@ before(async () => {
       import App from './src/App.jsx';
       export * as store from './src/lib/store.js';
       export { homestayApi } from './src/api/client.js';
-      export { seasonOf } from './src/pages/Auth.jsx';
+      export { seasonOf } from './src/lib/season.js';
       import { createElement } from 'react';
       import useResource from './src/api/useResource.js';
       export function probe() {
@@ -966,4 +966,54 @@ test('tranh trang đăng nhập đổi theo mùa', () => {
   assert.equal(months, 'xuan xuan xuan ha ha ha ha ha thu thu dong dong');
   assert.equal(app.seasonOf(12, 'ha'), 'ha');
   assert.equal(app.seasonOf(12, 'khong-co'), 'dong');
+  assert.equal(app.seasonOf(12, null, 'thu'), 'thu');
+  assert.equal(app.seasonOf(12, 'ha', 'thu'), 'ha');
+  assert.equal(app.seasonOf(12, null, 'auto'), 'dong');
+});
+
+test('mọi tài khoản đổi màu theo mùa, tranh đầu trang chỉ ở Tổng quan', async () => {
+  for (const [id, base] of [['khach1', '/tai-khoan'], ['chu1', '/quan-ly'], ['admin', '/quan-tri']]) {
+    await login(id);
+    await show(base + '?mua=thu', 'main .metrics');
+    assert.equal(el('.dashboard').dataset.season, 'thu', id);
+    assert.equal(document.querySelectorAll('.season-banner').length, 1, id);
+    assert.equal(el('.season-banner h1').textContent, 'Tổng quan', id);
+    assert.match(el('.season-banner').textContent, /Mùa thu/);
+    assert.equal(document.querySelectorAll('.arts .metric img').length, 4, id);
+    assert.ok(el('.arts img[src="/images/account/thu/nha.webp"]'), id);
+    assert.ok(el('.side .season-foot[aria-hidden=true] .season-drift'), id);
+    await show(base + '/yeu-cau?mua=thu', '.mg-timeline');
+    assert.equal(el('.dashboard').dataset.season, 'thu', id);
+    assert.equal(el('.season-banner'), null, id);
+  }
+});
+
+test('quản trị viên chọn giao diện mùa, trang chủ, mọi tài khoản và trang đăng nhập đổi theo', async () => {
+  await login('khach1');
+  await assert.rejects(app.store.management.saveSiteSettings({ season: 'thu' }));
+  await login('admin');
+  await assert.rejects(app.store.management.saveSiteSettings({ season: 'mua-mua' }), /không hợp lệ/);
+  const auto = app.seasonOf(new Date().getMonth() + 1);
+  const chosen = auto === 'thu' ? 'xuan' : 'thu';
+  await show('/quan-tri/cai-dat', '.season-picks');
+  assert.equal(el('input[name=season]:checked').value, 'auto');
+  assert.ok(button('Áp dụng').disabled);
+  el(`input[name=season][value=${chosen}]`).click();
+  await waitFor(() => !button('Áp dụng').disabled);
+  assert.equal(el('.dashboard').dataset.season, auto, 'chưa bấm Áp dụng thì chưa đổi');
+  button('Áp dụng').click();
+  await waitFor(() => el('.dashboard').dataset.season === chosen);
+  assert.equal((await app.store.management.auditAll({ action: 'settings.update' })).length, 1);
+  for (const [id, base] of [['khach1', '/tai-khoan'], ['chu1', '/quan-ly']]) {
+    await login(id);
+    await show(base, 'main .metrics');
+    await waitFor(() => el('.dashboard').dataset.season === chosen);
+  }
+  await app.store.logout();
+  await show('/dang-nhap', '.auth-page form');
+  await waitFor(() => el('.auth-page').dataset.season === chosen);
+  const root = document.documentElement;
+  assert.equal(root.dataset.season, undefined, 'trang đăng nhập tự đặt mùa');
+  await show('/', '.stay-home');
+  await waitFor(() => root.dataset.season === chosen);
 });

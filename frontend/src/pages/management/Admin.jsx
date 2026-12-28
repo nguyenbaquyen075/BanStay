@@ -79,7 +79,7 @@ export function Users(){
       </div></div></>;
   }}</State></>;
 }
-const actions={'announcement.create':'Gửi thông báo hệ thống','auth.login':'Đăng nhập','auth.login_failed':'Đăng nhập thất bại','auth.password':'Đổi mật khẩu','auth.reset':'Đặt lại mật khẩu',
+const actions={'settings.update':'Đổi cài đặt hệ thống','announcement.create':'Gửi thông báo hệ thống','auth.login':'Đăng nhập','auth.login_failed':'Đăng nhập thất bại','auth.password':'Đổi mật khẩu','auth.reset':'Đặt lại mật khẩu',
   'user.lock':'Khoá tài khoản','user.unlock':'Mở khoá tài khoản','user.role':'Đổi vai trò','user.logout':'Buộc đăng xuất',
   'moderation.approved':'Duyệt homestay','moderation.rejected':'Từ chối homestay','moderation.hidden':'Ẩn homestay',
   'review.hide':'Ẩn đánh giá','review.show':'Hiện đánh giá','report.processing':'Nhận xử lý báo cáo','report.resolved':'Xử lý báo cáo','report.dismissed':'Bác bỏ báo cáo',
