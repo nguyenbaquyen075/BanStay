@@ -69,6 +69,18 @@ router.post('/announcements', (req, res) => {
   res.status(201).json({ data });
 });
 
+const seasons = { auto: 'Tự động theo tháng', xuan: 'Mùa xuân', ha: 'Mùa hạ', thu: 'Mùa thu', dong: 'Mùa đông' };
+router.patch('/settings', (req, res) => {
+  const { season } = fields(req.body, ['season'], ['season']);
+  check(Object.keys(seasons).includes(season), 'Giao diện mùa không hợp lệ.');
+  transaction(req.db, () => {
+    req.db.prepare(`INSERT INTO settings(key,value) VALUES('season',?)
+      ON CONFLICT(key) DO UPDATE SET value=excluded.value`).run(season);
+    audit(req, 'settings.update', null, null, 'Giao diện mùa: ' + seasons[season]);
+  });
+  res.json({ data: { season } });
+});
+
 router.get('/stats', (req, res) => {
   const data = statistics(req.db);
   data.reports = Object.fromEntries(req.db.prepare('SELECT status,count(*) n FROM reports GROUP BY status').all().map(r => [r.status, r.n]));

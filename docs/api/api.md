@@ -229,7 +229,18 @@ Giao diện bắt buộc nhập lý do khi từ chối homestay hoặc yêu cầ
 | `GET /admin/reviews` | Phân trang. `view?` (`reported`, `hidden`), `home?,rating?,q?` | Thêm `reportCount`, `counts: {total,reported,hidden}`, `homes: [{id,name}]` |
 | `GET /admin/stats` | — | Thêm `reports` theo trạng thái và `reportedReviews` |
 
-Mọi thao tác nhạy cảm (đăng nhập, đổi/đặt lại mật khẩu, khoá, đổi vai trò, buộc đăng xuất, kiểm duyệt, ẩn đánh giá, xử lý báo cáo, danh mục, sao lưu) được ghi vào `audit_log`.
+Mọi thao tác nhạy cảm (đăng nhập, đổi/đặt lại mật khẩu, khoá, đổi vai trò, buộc đăng xuất, kiểm duyệt, ẩn đánh giá, xử lý báo cáo, danh mục, sao lưu, đổi cài đặt) được ghi vào `audit_log`.
+
+## Cài đặt giao diện mùa
+
+| Phương thức và đường dẫn | Quyền | Body | Kết quả |
+|---|---|---|---|
+| `GET /settings` | công khai | — | `{season}`, mặc định `auto`. Dùng chung cho trang chủ, các trang công khai, đăng nhập và mọi tài khoản |
+| `PATCH /admin/settings` | admin | `{season}` | `{season}` vừa lưu |
+
+- `season` nhận `auto` (theo tháng), `xuan`, `ha`, `thu` hoặc `dong`. Giá trị khác trả 400.
+- Lược đồ v8 bổ sung bảng `settings(key,value)`. Mỗi lần đổi ghi nhật ký `settings.update` trong cùng giao dịch.
+- Tài khoản đang mở tải lại cài đặt mỗi 30 giây; trang đăng nhập đọc khi mở trang.
 
 ## Thông báo hệ thống và liên hệ khách hàng (D3)
 
