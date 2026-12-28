@@ -7,6 +7,7 @@ import { areaNames, publicHome } from '../services/homestay.service.js';
 import { phone, requireRole } from './auth.routes.js';
 import { notify } from '../notify.js';
 import { stayLimitError, todayVN as today } from '../stay.js';
+import { commissionRate } from '../commission.js';
 
 const router = Router();
 export const bookingSelect = `SELECT b.id,b.guest_id guestId,b.room_type_id roomTypeId,b.check_in checkIn,b.check_out checkOut,
@@ -193,9 +194,9 @@ router.post('/', requireRole('guest'), (req, res) => {
     const { lastInsertRowid: key } = db
       .prepare(
         `INSERT INTO booking_requests
-      (guest_id,room_type_id,check_in,check_out,guests,rooms,price) VALUES(?,?,?,?,?,?,?)`,
+      (guest_id,room_type_id,check_in,check_out,guests,rooms,price,commission_rate) VALUES(?,?,?,?,?,?,?,?)`,
       )
-      .run(user.id, roomTypeId, checkIn, checkOut, guests, rooms, room.price);
+      .run(user.id, roomTypeId, checkIn, checkOut, guests, rooms, room.price, commissionRate(db));
     saveContact(db, key, input);
     history(db, key, user.id, null, 'pending');
     // Chính sách của chủ nhà chỉ áp dụng lúc tạo, sau khi đã kiểm tra toàn kỳ trong giao dịch.

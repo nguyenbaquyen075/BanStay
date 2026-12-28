@@ -16,6 +16,7 @@ import QuickSearch from './QuickSearch';
 import Customers from './Customers';
 import Announcements from './Announcements';
 import Settings from './Settings';
+import Commissions from './Commissions';
 import SeasonFoot from './SeasonFoot';
 import { RecentlyViewed } from '../StayLists';
 
@@ -28,7 +29,7 @@ const navigation={
     ['Tài khoản',account],
   ],
   admin:[
-    ['Quản lý',overview,['kiem-duyet','shield','Kiểm duyệt homestay'],['nguoi-dung','users','Người dùng'],requests],
+    ['Quản lý',overview,['kiem-duyet','shield','Kiểm duyệt homestay'],['nguoi-dung','users','Người dùng'],requests,['hoa-hong','coins','Hoa hồng']],
     ['Nội dung',reviews,['bao-cao-vi-pham','flag','Báo cáo vi phạm'],['danh-muc','grid','Danh mục']],
     ['Hệ thống',['thong-bao-he-thong','bell','Thông báo hệ thống'],['nhat-ky','clock','Nhật ký'],['sao-luu','database','Sao lưu'],['cai-dat','sliders','Cài đặt'],account],
   ],
@@ -128,6 +129,7 @@ export default function Management(){
             <Route path="danh-muc" element={<Catalog/>}/>
             <Route path="sao-luu" element={<Backup/>}/>
             <Route path="cai-dat" element={<Settings/>}/>
+            <Route path="hoa-hong" element={<Commissions/>}/>
           </>}
           <Route path="*" element={<Panel title="Không tìm thấy trang"><Link to={base}>Về tổng quan</Link></Panel>}/>
         </Routes>

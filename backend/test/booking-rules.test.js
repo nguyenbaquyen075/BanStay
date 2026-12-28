@@ -134,7 +134,7 @@ test('Seed lấy mốc theo ngày nạp; DB cũ được thêm cột price và �
     fresh.exec('ALTER TABLE booking_requests DROP COLUMN price; PRAGMA user_version=5;');
     initialize(fresh);
     initialize(fresh);
-    assert.equal(fresh.prepare('PRAGMA user_version').get().user_version, 8);
+    assert.equal(fresh.prepare('PRAGMA user_version').get().user_version, 9);
     assert.equal(fresh.prepare(`SELECT count(*) n FROM booking_requests b JOIN room_types r ON r.id=b.room_type_id
       WHERE b.price IS NOT r.price`).get().n, 0);
   } finally {

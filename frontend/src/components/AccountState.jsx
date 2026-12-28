@@ -126,7 +126,7 @@ function Menu({label,children,className=''}) {
 const menuLinks={
   guest:[['','grid','Tổng quan'],['/yeu-cau','document','Yêu cầu đặt chỗ'],['/tin-nhan','chat','Tin nhắn']],
   owner:[['','grid','Tổng quan'],['/yeu-cau','document','Yêu cầu đặt chỗ'],['/lich-phong','calendar','Lịch phòng'],['/homestay','home','Homestay của tôi'],['/tin-nhan','chat','Tin nhắn']],
-  admin:[['','grid','Tổng quan'],['/kiem-duyet','shield','Kiểm duyệt homestay'],['/nguoi-dung','users','Người dùng'],['/yeu-cau','document','Yêu cầu đặt chỗ'],['/bao-cao-vi-pham','flag','Báo cáo vi phạm']],
+  admin:[['','grid','Tổng quan'],['/kiem-duyet','shield','Kiểm duyệt homestay'],['/hoa-hong','coins','Hoa hồng'],['/nguoi-dung','users','Người dùng'],['/yeu-cau','document','Yêu cầu đặt chỗ'],['/bao-cao-vi-pham','flag','Báo cáo vi phạm']],
 };
 export function AccountMenu({dashboard=false}){
   const {user,setUser}=useSession();

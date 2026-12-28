@@ -30,9 +30,9 @@ function validateBackup(source) {
     const additions = new Set(['user_creation', 'record_user_creation', 'booking_reasons',
       'moderation_log', 'moderation_home', 'lock_log', 'message_reads']);
     const previous = version(source);
-    const legacy = [1, 4, 5, 6, 7].includes(previous);
-    // Thêm ở v6, v7 và v8; bản sao cũ có thể chưa có.
-    const added = new Set(['login_ip', 'login_at', 'rate_hits', 'rate_key', 'recent_views', 'settings']);
+    const legacy = [1, 4, 5, 6, 7, 8].includes(previous);
+    // Thêm từ v6 đến v9; bản sao cũ có thể chưa có.
+    const added = new Set(['login_ip', 'login_at', 'rate_hits', 'rate_key', 'recent_views', 'settings', 'commission_payments']);
     const known = rows => rows.filter(row => !(legacy && added.has(row.name)));
     const required = known(objects(expected)).filter(row =>
       !(previous === 1 && additions.has(row.name)) && !([1, 4].includes(previous) && row.name === 'announcements'));

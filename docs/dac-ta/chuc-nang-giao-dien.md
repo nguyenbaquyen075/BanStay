@@ -255,6 +255,11 @@ API: `GET/PATCH /api/auth/me`, `PUT /api/auth/me/avatar`, `PUT /api/auth/passwor
 ### 5.8 Danh mục ⬜ (đợt 2)
 - Khu vực, tiện nghi và nhóm tiện nghi: thêm, sửa, xoá. Không cho xoá mục đang được dùng.
 
+### 5.10 Hoa hồng ✅
+- Chọn tháng, xem hoa hồng theo homestay và theo từng phòng khách đặt, phần dự kiến, đã thu, còn phải thu; biểu đồ 6 tháng; xuất CSV.
+- Đổi tỷ lệ chung (mặc định 10%), ghi nhận đã thu khi tháng kết thúc.
+- Chỉ để đối chiếu, **không thanh toán trực tuyến**.
+
 ### 5.9 Sao lưu ⬜ (đợt 2)
 - Tạo bản sao lưu, xem danh sách, tải về. Khôi phục làm qua lệnh `npm run db:restore`.
 
