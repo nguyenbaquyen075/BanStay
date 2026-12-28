@@ -68,4 +68,4 @@ Chủ thay đổi nội dung, phòng, tiện nghi hoặc ảnh sẽ đưa cơ s�
 
 Biểu mẫu hiện gửi yêu cầu cho một phòng. Chỉ yêu cầu **Đã chấp nhận** được tính vào số phòng đã dùng, từ ngày nhận đến trước ngày trả. Yêu cầu **Chờ xử lý** chưa được xác nhận. Khi huỷ, liên hệ mẫu của chủ sẽ được ẩn và phòng đã tính sẽ được trả lại.
 
-Để tạo lại dữ liệu mẫu của bản tĩnh, xoá riêng mục `banstay.demo.v1` trong localStorage của trang rồi tải lại. Thao tác này xoá các tài khoản tự đăng ký, yêu cầu và tin nhắn đã tạo trong bản demo.
+Để tạo lại dữ liệu mẫu của bản tĩnh, xoá riêng mục `banstay.demo.v2` trong localStorage của trang rồi tải lại. Thao tác này xoá các tài khoản tự đăng ký, yêu cầu và tin nhắn đã tạo trong bản demo.
