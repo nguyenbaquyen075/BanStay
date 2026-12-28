@@ -177,3 +177,40 @@ test('Hoa hồng – tính theo phòng khách đặt, giữ tỷ lệ lúc đặ
     ['commission.rate', 'commission.paid', 'commission.unpaid']);
   await call(url + '?month=abc', 'GET', 'admin', undefined, 400);
 });
+
+test('Quản trị viên thêm homestay cho đối tác và sửa thay chủ nhà', async () => {
+  const home = { name: 'Nhà đối tác mới', areaId: db.prepare('SELECT area_id a FROM homestays LIMIT 1').get().a, address: 'Thôn thử',
+    description: 'Nhà thử nghiệm', hotline: '0000000001', email: 'nha@example.test' };
+  const add = (body, code = 201, who = 'admin') => call('/admin/homestays', 'POST', who, { ...home, ...body }, code);
+  const ownerId = db.prepare("SELECT id FROM users WHERE email='owner1@example.test'").get().id;
+  const guestId = db.prepare("SELECT id FROM users WHERE email='guest1@example.test'").get().id;
+  await add({ ownerId }, 403, 'owner1');
+  for (const body of [{}, { ownerId: guestId }, { ownerId: 999999 }, { ownerId: String(ownerId) }, { ownerId, owner: { name: 'A', email: 'a@example.test' } },
+    { owner: { name: 'A', email: 'sai' } }, { ownerId, name: '' }, { ownerId, status: 'approved' }]) await add(body, 400);
+  await add({ owner: { name: 'Trùng', email: 'owner1@example.test' } }, 409);
+  const old = await add({ ownerId });
+  assert.deepEqual([old.ownerId, old.status, old.inviteLink], [ownerId, 'pending', undefined]);
+
+  // Đối tác mới tự đặt mật khẩu bằng đường dẫn, dùng được một lần.
+  const made = await add({ owner: { name: 'Đối tác thử', email: 'doitac@example.test', phone: '0000000002' } });
+  const token = new URL(made.inviteLink).searchParams.get('token');
+  await call('/auth/reset', 'POST', null, { token, password: 'Doitac2026' });
+  await call('/auth/reset', 'POST', null, { token, password: 'Doitac2027' }, 400);
+  tokens.partner = (await call('/auth/login', 'POST', null, { email: 'doitac@example.test', password: 'Doitac2026' })).token;
+  assert.deepEqual((await call('/owner/homestays', 'GET', 'partner')).map(h => h.id), [made.id]);
+
+  // Quản trị viên sửa thì giữ trạng thái duyệt; chủ nhà sửa thì chờ duyệt lại.
+  const url = '/owner/homestays/' + made.id;
+  const room = await call(url + '/room-types', 'POST', 'admin', { name: 'Phòng đôi', capacity: 2, price: 400000, quantity: 2 }, 201);
+  await call(`/admin/homestays/${made.id}/status`, 'PATCH', 'admin', { status: 'approved' });
+  await call('/owner/room-types/' + room.id, 'PATCH', 'admin', { price: 450000 });
+  assert.equal((await call(url, 'PATCH', 'admin', { name: 'Tên mới' })).status, 'approved');
+  assert.equal((await call(url + '/settings', 'PATCH', 'admin', { rules: 'Giữ yên lặng' })).status, 'approved');
+  assert.equal(db.prepare("SELECT count(*) n FROM audit_log WHERE action='home.update' AND target_id=?").get(made.id).n, 4);
+  assert.equal(db.prepare("SELECT count(*) n FROM notifications WHERE user_id=? AND title LIKE '%đã cập nhật homestay%'").get(made.ownerId).n, 3);
+  await call(url, 'PATCH', 'owner2', { name: 'Chiếm' }, 403);
+  assert.equal((await call(url, 'PATCH', 'partner', { name: 'Chủ sửa' })).status, 'pending');
+  // Việc hằng ngày và xoá vẫn chỉ của chủ nhà.
+  for (const [method, path] of [['GET', '/owner/homestays'], ['POST', '/owner/homestays'], ['DELETE', url], ['GET', '/owner/quick-replies'],
+    ['GET', `/owner/room-types/${room.id}/blocks`], ['POST', '/owner/bookings/1/conversation']]) await call(path, method, 'admin', undefined, 403);
+});

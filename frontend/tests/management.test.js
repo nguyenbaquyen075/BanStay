@@ -1045,3 +1045,39 @@ test('quản trị viên xem hoa hồng theo phòng khách đặt, đổi tỷ l
   await login('chu1');
   await assert.rejects(app.store.management.commissions(month));
 });
+
+test('quản trị viên thêm homestay cho đối tác mới, sửa thay chủ nhà mà không phải duyệt lại', async () => {
+  await login('admin');
+  await show('/quan-tri/kiem-duyet/tao', 'select[name=ownerId]');
+  const type = (name, value) => {
+    const field = el(`form [name=${name}]`), proto = Object.getPrototypeOf(field);
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(field, value);
+    field.dispatchEvent(new window.Event(field.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+  };
+  button('Tạo homestay').click();
+  await waitFor(() => el('#err-ownerId'));
+  type('ownerId', 'new');
+  await waitFor(() => el('[name=ownerEmail]'));
+  const area = el('[name=areaId]').options[1].value;
+  for (const [name, value] of Object.entries({ ownerName: 'Đối tác thử', ownerEmail: 'doitac@banstay.example', name: 'Nhà mới',
+    areaId: area, address: 'Thôn thử', description: 'Nhà thử nghiệm', hotline: '0000000001', email: 'nha@banstay.example' })) type(name, value);
+  button('Tạo homestay').click();
+  (await waitFor(() => button('Xác nhận'))).click();
+  const link = await waitFor(() => el('.action-dialog [name=link]'));
+  const token = new URL(link.value).searchParams.get('token');
+  button('Tiếp tục thêm phòng').click();
+  await waitFor(() => /\/kiem-duyet\/\w+\/sua\?tab=rooms$/.test(el('#location').textContent) && button('+ Thêm loại phòng'));
+  const key = el('#location').textContent.match(/kiem-duyet\/(\w+)/)[1];
+  const { management } = app.store;
+  await management.moderate(key, 'approved');
+  await management.saveRoom(key, undefined, { name: 'Phòng đôi', capacity: 2, price: 400000, quantity: 2 });
+  assert.equal((await management.home(key)).status, 'approved');
+  await assert.rejects(app.store.login({ email: 'doitac@banstay.example', password: demoPassword }));
+  await app.store.resetPassword(token, 'Doitac2026');
+  await app.store.login({ email: 'doitac@banstay.example', password: 'Doitac2026' });
+  assert.deepEqual((await management.homes(false)).map(h => h.id), [key]);
+  assert.equal((await management.saveHome(key, { ...(await management.home(key)), name: 'Chủ sửa' })).status, 'pending');
+  await login('chu1');
+  await assert.rejects(management.home(key), /không có quyền/);
+  await assert.rejects(management.createPartnerHome({ ownerId: 'chu1' }));
+});

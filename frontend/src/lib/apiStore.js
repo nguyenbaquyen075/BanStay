@@ -205,6 +205,8 @@ export const management = {
   areas: signal => readData('/areas', signal),
   amenities: signal => readData('/amenities', signal),
   saveHome: (id, fields) => id ? write('PATCH', ownerHome(id), fields) : write('POST', '/owner/homestays', fields),
+  createPartnerHome: ({ ownerId, ownerName, ownerEmail, ownerPhone, ...home }) => write('POST', '/admin/homestays',
+    { ...home, ...(ownerId === 'new' ? { owner: { name: ownerName, email: ownerEmail, phone: ownerPhone } } : { ownerId: Number(ownerId) }) }),
   setAmenities: (id, amenityIds) => write('PUT', ownerHome(id) + '/amenities', { amenityIds }),
   saveRoom: (homeId, id, fields) => id ? write('PATCH', ownerRoom(id), fields)
     : write('POST', ownerHome(homeId) + '/room-types', fields),

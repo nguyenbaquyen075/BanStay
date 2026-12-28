@@ -29,7 +29,7 @@ const navigation={
     ['Tài khoản',account],
   ],
   admin:[
-    ['Quản lý',overview,['kiem-duyet','shield','Kiểm duyệt homestay'],['nguoi-dung','users','Người dùng'],requests,['hoa-hong','coins','Hoa hồng']],
+    ['Quản lý',overview,['kiem-duyet','home','Homestay đối tác'],['nguoi-dung','users','Người dùng'],requests,['hoa-hong','coins','Hoa hồng']],
     ['Nội dung',reviews,['bao-cao-vi-pham','flag','Báo cáo vi phạm'],['danh-muc','grid','Danh mục']],
     ['Hệ thống',['thong-bao-he-thong','bell','Thông báo hệ thống'],['nhat-ky','clock','Nhật ký'],['sao-luu','database','Sao lưu'],['cai-dat','sliders','Cài đặt'],account],
   ],
@@ -122,7 +122,9 @@ export default function Management(){
             <Route path="homestay" element={<Navigate replace to="/quan-tri/kiem-duyet"/>}/>
             <Route path="homestay/:id" element={<HomeDetail/>}/>
             <Route path="kiem-duyet" element={<Homes/>}/>
+            <Route path="kiem-duyet/tao" element={<NewHome/>}/>
             <Route path="kiem-duyet/:id" element={<HomeDetail/>}/>
+            <Route path="kiem-duyet/:id/sua" element={<HomeDetail editing/>}/>
             <Route path="nguoi-dung/:id?" element={<Users/>}/>
             <Route path="nhat-ky" element={<ModerationLog/>}/>
             <Route path="bao-cao-vi-pham" element={<Violations/>}/>
