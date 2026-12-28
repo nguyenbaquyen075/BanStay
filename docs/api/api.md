@@ -242,6 +242,19 @@ Mọi thao tác nhạy cảm (đăng nhập, đổi/đặt lại mật khẩu, k
 - Lược đồ v8 bổ sung bảng `settings(key,value)`. Mỗi lần đổi ghi nhật ký `settings.update` trong cùng giao dịch.
 - Tài khoản đang mở tải lại cài đặt mỗi 30 giây; trang đăng nhập đọc khi mở trang.
 
+## Hoa hồng
+
+| Phương thức và đường dẫn | Quyền | Body | Kết quả |
+|---|---|---|---|
+| `GET /admin/commissions?month=YYYY-MM` | admin | — | `{month,rate,stays,payments,months}`, mặc định tháng hiện tại |
+| `PATCH /admin/commissions` | admin | `{rate}` | Tỷ lệ mới, số nguyên 0–50 (%), mặc định 10 |
+| `PUT /admin/commissions/:homestayId` | admin | `{month,paid}` | Ghi nhận hoặc bỏ ghi nhận đã thu; gọi lặp lại không tạo thêm dòng |
+
+- Hoa hồng = giá lúc đặt × số đêm × số phòng × tỷ lệ, làm tròn đến đồng, cho yêu cầu `accepted`, vào tháng khách trả phòng. Khách chưa trả phòng là phần dự kiến.
+- Tỷ lệ chốt vào `booking_requests.commission_rate` lúc khách gửi yêu cầu, đổi tỷ lệ không ảnh hưởng yêu cầu cũ.
+- Chỉ ghi nhận đã thu cho tháng đã kết thúc (khách không còn huỷ được nên số tiền không đổi). Hệ thống không thu tiền; chủ nhà chuyển ngoài hệ thống.
+- Lược đồ v9 bổ sung cột `commission_rate` (yêu cầu cũ nhận 10) và bảng `commission_payments`. Nhật ký: `commission.rate`, `commission.paid`, `commission.unpaid`.
+
 ## Thông báo hệ thống và liên hệ khách hàng (D3)
 
 | Phương thức và đường dẫn | Quyền | Body | Kết quả |

@@ -8,6 +8,7 @@ import { bookingPage, bookingSelect, changeStatus, getBooking, reviewSelect } fr
 import { filters, paginate } from '../paginate.js';
 import { todayVN } from '../stay.js';
 import { audit } from '../audit.js';
+import { commissionRate, commissionStays } from '../commission.js';
 import { backup } from 'node:sqlite';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -79,6 +80,59 @@ router.patch('/settings', (req, res) => {
     audit(req, 'settings.update', null, null, 'Giao diện mùa: ' + seasons[season]);
   });
   res.json({ data: { season } });
+});
+
+// Hoa hồng: chỉ ghi nhận và đối chiếu, tiền chủ nhà chuyển ngoài hệ thống.
+const monthOf = (value) => {
+  check(typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value), 'Tháng không hợp lệ.');
+  return value;
+};
+router.get('/commissions', (req, res) => {
+  const month = monthOf(req.query.month ?? todayVN().slice(0, 7));
+  res.json({ data: {
+    month, rate: commissionRate(req.db),
+    // Gồm cả khách chưa trả phòng trong tháng để thấy phần dự kiến.
+    stays: req.db.prepare(commissionStays + ' AND substr(b.check_out,1,7)=? ORDER BY b.check_out DESC,b.id DESC').all(month),
+    payments: req.db.prepare(`SELECT homestay_id homestayId,amount,paid_at paidAt,u.name actorName
+      FROM commission_payments JOIN users u ON u.id=actor_id WHERE month=?`).all(month),
+    months: req.db.prepare(`SELECT s.month,sum(s.commission) amount,
+      coalesce(sum(s.commission) FILTER (WHERE p.month IS NOT NULL),0) paid
+      FROM (${commissionStays} AND b.check_out<=?) s
+      LEFT JOIN commission_payments p ON p.homestay_id=s.homestayId AND p.month=s.month
+      GROUP BY s.month ORDER BY s.month`).all(todayVN()),
+  } });
+});
+router.patch('/commissions', (req, res) => {
+  const { rate } = fields(req.body, ['rate'], ['rate']);
+  check(Number.isInteger(rate) && rate >= 0 && rate <= 50, 'Tỷ lệ hoa hồng phải là số nguyên từ 0 đến 50.');
+  transaction(req.db, () => {
+    const old = commissionRate(req.db);
+    req.db.prepare(`INSERT INTO settings(key,value) VALUES('commission',?)
+      ON CONFLICT(key) DO UPDATE SET value=excluded.value`).run(String(rate));
+    audit(req, 'commission.rate', null, null, `${old}% → ${rate}%`);
+  });
+  res.json({ data: { rate } });
+});
+router.put('/commissions/:homeId', (req, res) => {
+  const key = id(req.params.homeId);
+  const { month, paid } = fields(req.body, ['month', 'paid'], ['month', 'paid']);
+  check(typeof paid === 'boolean', 'Trường paid phải là true hoặc false.');
+  // Tháng đã qua thì khách không huỷ được nữa nên số tiền không đổi.
+  check(monthOf(month) < todayVN().slice(0, 7), 'Chỉ ghi nhận hoa hồng của tháng đã kết thúc.');
+  const data = transaction(req.db, () => {
+    const { name } = found(req.db.prepare('SELECT name FROM homestays WHERE id=?').get(key));
+    const { amount } = req.db.prepare(`SELECT coalesce(sum(commission),0) amount FROM (${commissionStays} AND h.id=?)
+      WHERE month=?`).get(key, month);
+    check(!paid || amount > 0, 'Homestay không có hoa hồng trong tháng này.');
+    const { changes } = paid
+      ? req.db.prepare('INSERT OR IGNORE INTO commission_payments(homestay_id,month,amount,actor_id) VALUES(?,?,?,?)')
+        .run(key, month, amount, req.user.id)
+      : req.db.prepare('DELETE FROM commission_payments WHERE homestay_id=? AND month=?').run(key, month);
+    if (changes) audit(req, paid ? 'commission.paid' : 'commission.unpaid', 'homestay', key,
+      `${name} · ${month.split('-').reverse().join('/')} · ${amount.toLocaleString('vi-VN')} ₫`);
+    return { homestayId: key, month, paid, amount };
+  });
+  res.json({ data });
 });
 
 router.get('/stats', (req, res) => {

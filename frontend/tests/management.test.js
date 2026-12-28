@@ -1018,3 +1018,30 @@ test('quản trị viên chọn giao diện mùa, trang chủ, mọi tài khoả
   await show('/', '.stay-home');
   await waitFor(() => root.dataset.season === chosen);
 });
+
+test('quản trị viên xem hoa hồng theo phòng khách đặt, đổi tỷ lệ và ghi nhận đã thu', async () => {
+  await login('admin');
+  const key = 'banstay.demo.v2', db = JSON.parse(localStorage.getItem(key));
+  const month = shiftDate(todayVN().slice(0, 7) + '-01', -1).slice(0, 7);
+  const stay = db.requests.find(r => r.status === 'accepted');
+  Object.assign(stay, { checkIn: month + '-10', checkOut: month + '-12', price: 500000, rooms: 1 });
+  db.requests = [stay];
+  localStorage.setItem(key, JSON.stringify(db));
+  await show('/quan-tri/hoa-hong', 'main .bar-chart');
+  assert.ok(el('.side a[href="/quan-tri/hoa-hong"].current'));
+  assert.match(el('.metrics').textContent, /Còn phải thu100\.000 ₫/);
+  document.querySelectorAll('.bar-column')[4].click();
+  await waitFor(() => button('Ghi nhận thu'));
+  assert.match(el('#khach-dat').textContent, /1\.000\.000 ₫.*100\.000 ₫10%/);
+  button('Ghi nhận thu').click();
+  (await waitFor(() => button('Đã thu'))).click();
+  await waitFor(() => button('Bỏ ghi nhận') && !el('.action-dialog'));
+  assert.match(el('.metrics').textContent, /Còn phải thu0 ₫/);
+  await assert.rejects(app.store.management.setCommissionRate(51), /0 đến 50/);
+  await app.store.management.setCommissionRate(20);
+  const data = await app.store.management.commissions(month);
+  assert.deepEqual([data.rate, data.stays[0].commission], [20, 100000], 'yêu cầu cũ giữ tỷ lệ cũ');
+  await assert.rejects(app.store.management.markCommission(stay.slug, todayVN().slice(0, 7), true), /đã kết thúc/);
+  await login('chu1');
+  await assert.rejects(app.store.management.commissions(month));
+});

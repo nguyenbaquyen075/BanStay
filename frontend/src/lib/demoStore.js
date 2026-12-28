@@ -194,7 +194,7 @@ export async function createRequest({ slug, roomId, checkIn, checkOut, guests, r
   if (error) fail(error);
   const request = { id: 'BS-' + id().slice(0, 10).toUpperCase(), guestId: user.id, ownerId: home.ownerId,
     guest: { name: guest.name.trim(), phone: guest.phone.trim(), email: guest.email?.trim(), note: guest.note?.trim() },
-    slug, roomId, roomName: room.name, price: room.price, checkIn, checkOut, guests, rooms, ...cost,
+    slug, roomId, roomName: room.name, price: room.price, checkIn, checkOut, guests, rooms, ...cost, commissionRate: db.commissionRate ?? 10,
     status: 'pending', history: [{ status: 'pending', at: now() }] };
   db.requests.unshift(request);
   if (home.instantBook) recordDecision(db, request, 'accepted', 'Tự động xác nhận');
@@ -538,6 +538,38 @@ export const management = {
     save(db);
     return { season };
   },
+  async commissions(month) {
+    const db = adminDB(), payments = db.commissionPayments ?? [], months = {};
+    const stays = commissionStays(db);
+    for (const s of stays.filter(s => s.checkOut <= todayVN())) {
+      const row = months[s.month] ??= { month: s.month, amount: 0, paid: 0 };
+      row.amount += s.commission;
+      if (payments.some(p => p.homestayId === s.homestayId && p.month === s.month)) row.paid += s.commission;
+    }
+    return { month, rate: db.commissionRate ?? 10, stays: stays.filter(s => s.month === month),
+      payments: payments.filter(p => p.month === month),
+      months: Object.values(months).sort((a, b) => a.month.localeCompare(b.month)) };
+  },
+  async setCommissionRate(rate) {
+    const db = adminDB();
+    if (!Number.isInteger(rate) || rate < 0 || rate > 50) fail('Tỷ lệ hoa hồng phải là số nguyên từ 0 đến 50.');
+    audit(db, actor(db), 'commission.rate', null, null, `${db.commissionRate ?? 10}% → ${rate}%`);
+    db.commissionRate = rate;
+    save(db);
+    return { rate };
+  },
+  async markCommission(homestayId, month, paid) {
+    const db = adminDB(), user = actor(db);
+    if (month >= todayVN().slice(0, 7)) fail('Chỉ ghi nhận hoa hồng của tháng đã kết thúc.');
+    const amount = commissionStays(db).filter(s => s.homestayId === homestayId && s.month === month).reduce((n, s) => n + s.commission, 0);
+    if (paid && !amount) fail('Homestay không có hoa hồng trong tháng này.');
+    db.commissionPayments = (db.commissionPayments ?? []).filter(p => p.homestayId !== homestayId || p.month !== month);
+    if (paid) db.commissionPayments.push({ homestayId, month, amount, paidAt: now(), actorName: user.name });
+    audit(db, user, paid ? 'commission.paid' : 'commission.unpaid', 'homestay', homestayId,
+      `${property(db, homestayId).name} · ${month.split('-').reverse().join('/')} · ${amount.toLocaleString('vi-VN')} ₫`);
+    save(db);
+    return { homestayId, month, paid, amount };
+  },
   async announcements() { return adminDB().announcements ?? []; },
   async createAnnouncement({ title, audience, link }) {
     const db = adminDB(), sender = actor(db);
@@ -812,6 +844,16 @@ export const management = {
   async createBackup() { adminDB(); fail('Bản demo tĩnh lưu dữ liệu trong trình duyệt nên không tạo được bản sao lưu máy chủ.'); },
   async downloadBackup() { fail('Bản demo tĩnh không có bản sao lưu máy chủ.'); },
 };
+// Cùng cách tính với backend/src/commission.js; yêu cầu mẫu cũ chưa có tỷ lệ thì dùng 10%.
+function commissionStays(db) {
+  return db.requests.filter(r => r.status === 'accepted').map(r => {
+    const { id, homestayId, homestayName, ownerName, guestName, roomName, rooms, checkIn, checkOut, price } = requestInfo(db, r);
+    const rate = r.commissionRate ?? 10;
+    const total = price * rooms * (Date.parse(checkOut) - Date.parse(checkIn)) / 86400000;
+    return { id, homestayId, homestayName, ownerName, guestName, roomName, rooms, checkIn, checkOut, total, rate,
+      month: checkOut.slice(0, 7), commission: Math.round(total * rate / 100) };
+  }).sort((a, b) => b.checkOut.localeCompare(a.checkOut));
+}
 function allViolations() {
   const db = adminDB();
   return db.users.flatMap(u => (u.reports || []).map(r => violationInfo(db, u, r))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));

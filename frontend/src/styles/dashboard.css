@@ -370,6 +370,10 @@
 .dash .bar-column{display:flex;flex:1;flex-direction:column;justify-content:flex-end;text-align:center;align-items:center;font-size:12px}
 .dash .bar-column>span{width:60%;max-width:40px}
 .dash .bar-column small{font-size:11px}
+.dash button.bar-column{padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}
+.dash button.bar-column:is(:hover,[aria-pressed=true]){background:color-mix(in srgb,var(--action) 9%,transparent)}
+.dash button.bar-column[aria-pressed=true] small{font-weight:700}
+.dash :is(.swatch,.bar-column>span).paid{background:#74b296}.dash :is(.swatch,.bar-column>span).due{background:#f0c669}
 .dash .date{align-items:flex-start}
 .dash .date:hover{border-color:var(--action)}
 .dash .table-wrap{border-radius:inherit}
