@@ -3772,6 +3772,19 @@ main.journal.auth-page {
 .auth-page::after {
   left: 0; bottom: 0; width: calc(var(--scene) * .2033); aspect-ratio: 340 / 330; background: var(--flowers) center / 100% 100%;
 }
+/* Lớp gió phủ đúng lên phần tranh tương ứng, chỉ hiện khi đang chạy. */
+.auth-wind, .auth-still { position: absolute; z-index: -1; visibility: hidden; pointer-events: none; }
+.auth-wind[data-live], .auth-page:has(> [data-part=hoa][data-live]) .auth-still { visibility: visible; }
+.auth-wind[data-part=canh] { right: 0; top: 0; width: calc(var(--scene) * .18002); }
+.auth-wind[data-part=hoa], .auth-still { left: 0; bottom: 0; width: calc(var(--scene) * .33014); }
+.auth-wind[data-part=hoa] { z-index: auto; }
+.auth-page:has(> [data-part=hoa][data-live])::after { visibility: hidden; }
+.auth-wind[data-part=nguoi] { left: 23.2877%; top: calc(100cqw * 400 / 2920); width: 34.9315%; }
+.auth-wind[data-part=dao] { left: 15.411%; top: 0; width: 35.274%; }
+.auth-photo .season-air { inset: 0; overflow: hidden; container-type: size; pointer-events: none; }
+/* Bướm chỉ lượn trên sông, không bay qua chữ. */
+.auth-photo .season-air .season-butterfly { left: 68%; top: 57%; }
+.auth-photo .season-air .season-butterfly + .season-butterfly { left: 64%; top: 69%; }
 .auth-page > small {
   position: relative; display: flex; align-items: center; gap: 8px; color: #112a21; font-size: clamp(16px, 1.2vw, 20px); letter-spacing: -.025em;
   text-shadow: 0 0 5px #fff8e9, 0 0 10px white;
@@ -3785,7 +3798,7 @@ main.journal.auth-page {
 .auth-page .auth-main a:not(.green):hover { text-decoration-color: currentColor; }
 /* Bản vẽ gốc của thẻ rộng 1462px. --u là một pixel của bản vẽ ở cỡ đang hiện. */
 .auth-frame {
-  width: min(100%, max(1000px, min(78vw, 138vh, 1300px))); aspect-ratio: 1460 / 756; container-type: inline-size; isolation: isolate;
+  position: relative; width: min(100%, max(1000px, min(78vw, 138vh, 1300px))); aspect-ratio: 1460 / 756; container-type: inline-size; isolation: isolate;
   display: grid; grid-template-columns: 53.4% minmax(0, 1fr); overflow: clip; border-radius: 2.3% / 4.4%;
   background: var(--card) top / 100% auto no-repeat, #fefaf5;
   box-shadow: 0 6px 18px -4px #73441a40, 0 1px 5px #75451a26;
@@ -3920,7 +3933,7 @@ main.journal.auth-page {
   }
   .auth-main { grid-area: 2 / 1; padding: 24px 6% 20px; font-size: 15px; gap: 14px; }
   .auth-main:has(.account-roles) { gap: 14px; }
-  .auth-page::after, .auth-photo::after, .auth-flight, .auth-heart, .auth-photo ul { display: none; }
+  .auth-wind, .auth-still, .auth-page::after, .auth-photo::after, .auth-flight, .auth-heart, .auth-photo ul { display: none; }
   .account-page .auth-photo {
     --shade: 0 46 41; height: 236px; background:
       linear-gradient(90deg, rgb(var(--shade) / .82), rgb(var(--shade) / .66) 50%, transparent 75%),

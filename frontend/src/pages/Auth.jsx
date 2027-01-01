@@ -6,6 +6,8 @@ import Icon from '../components/Icon';
 import { bases, useSeason } from '../components/AccountState';
 import { useSession } from '../components/Session';
 import { Brand } from '../components/Header';
+import SeasonDrift from '../components/SeasonDrift';
+import AuthWind from '../components/AuthWind';
 
 function authTarget(role, from) {
   const base = bases[role];
@@ -26,8 +28,9 @@ const benefits = [
   ['heart', 'Lưu homestay yêu thích'],
 ];
 
-function AuthArtwork() {
+function AuthArtwork({ season }) {
   return <div className="auth-photo">
+    <span className="season-air" aria-hidden="true"><SeasonDrift season={season} /></span>
     <Brand />
     <h2>Một tài khoản,<br />trọn chuyến <img src="/images/auth/ha-giang.webp" alt="Hà Giang" /></h2>
     <svg className="auth-flight" aria-hidden="true" viewBox="0 0 210 96" fill="none" stroke="white" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5">
@@ -62,14 +65,19 @@ function AuthShell({ title, intro, children, recovery }) {
   const art = `/images/auth/${season}/`;
   return <main className="bk journal account-page auth-page" data-season={season} style={Object.fromEntries(
     ['backdrop', 'card', 'card-end', 'flowers', 'landscape', 'traveler'].map(name => ['--' + name, `url(${art}${name}.webp)`]))}>
+    <AuthWind season={season} part="canh" />
+    <img className="auth-still" src={`${art}gio-hoa-nen.webp`} alt="" />
     <div className="auth-frame">
+      <AuthWind season={season} part="nguoi" />
+      {season === 'xuan' && <AuthWind season={season} part="dao" />}
       <div className="auth-main">
         <header className={recovery ? 'auth-recovery' : undefined}><h1>{title}</h1><p>{intro}</p></header>
         {children}
         <Link className="auth-home" to="/">← Về trang chủ</Link>
       </div>
-      <AuthArtwork />
+      <AuthArtwork season={season} />
     </div>
+    <AuthWind season={season} part="hoa" />
     <small><Icon name="shield" size={26} />Chỉ dùng thông tin thử{isStatic && ' trên trình duyệt này'}, không nhập mật khẩu thật.</small>
   </main>;
 }
